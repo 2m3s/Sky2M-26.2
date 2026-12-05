@@ -1829,6 +1829,16 @@ public final class Sky2MConfig extends Config {
         public boolean emissaryWaypoints = false;
 
         @Expose
+        @ConfigOption(name = "Highlight Completed", desc = "In the Commissions menu, highlight commissions that are done and ready to hand in.")
+        @ConfigEditorBoolean
+        public boolean highlightCompleted = true;
+
+        @Expose
+        @ConfigOption(name = "Completed Colour", desc = "Colour of the Highlight Completed commission highlight.")
+        @ConfigEditorColour
+        public String completedColour = "0:170:85:255:85";
+
+        @Expose
         @ConfigOption(name = "Goblin Raid Colour", desc = "Outline colour for Goblin Raid goblins and golems.")
         @ConfigEditorColour
         public String goblinRaidColour = "0:255:255:85:85";
