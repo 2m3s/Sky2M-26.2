@@ -167,6 +167,12 @@ public class Macro {
     public static final String nameDefault = "";
 
     /**
+     * Sky2M: islands this key works on, as comma-separated {@link KeyConditions} words (like "garden, hub" or
+     * "dungeon"). Empty: everywhere. Elsewhere the key does nothing and is left to Minecraft.
+     */
+    public String islands = "";
+
+    /**
      * MC activator key index
      */
     public int mcActivatorKey;
@@ -270,6 +276,7 @@ public class Macro {
         this.maxRepeats = macro.maxRepeats;
         this.cycleIndex = macro.cycleIndex;
         this.name = macro.name;
+        this.islands = macro.islands;
         this.mcActivatorKey = macro.mcActivatorKey;
         this.keybind = new Keybind(macro.keybind);
         this.altKeybind = new Keybind(macro.altKeybind);
@@ -332,6 +339,13 @@ public class Macro {
 
     public Keybind getAltKeybind() {
         return altKeybind;
+    }
+
+    /**
+     * @return {@code true} if this key works where you are now (its Islands setting is empty or matches).
+     */
+    public boolean allowedHere() {
+        return KeyConditions.allowedHere(islands);
     }
 
     // Keybind utils
@@ -440,6 +454,10 @@ public class Macro {
      * @return {@code true} if ratelimited.
      */
     public boolean trigger(@Nullable Keybind keybind, boolean ratelimited) {
+        // Off its islands the key does nothing (a HOLD/REPEAT key already going still stops when released).
+        if (!active && !allowedHere()) {
+            return false;
+        }
         if (active) {
             if (activationType != ActivationType.RELEASE || !waiting) {
                 singleActionComplete();
@@ -771,7 +789,7 @@ public class Macro {
                     silent
             );
 
-            return new Macro(
+            Macro macro = new Macro(
                     addToHistory,
                     showHudMessage,
                     resumeRepeating,
@@ -787,7 +805,9 @@ public class Macro {
                     keybind,
                     altKeybind,
                     messages
-            ).validate();
+            );
+            macro.islands = JsonUtil.getOrDefault(obj, "islands", "", true);
+            return macro.validate();
         }
 
         /**

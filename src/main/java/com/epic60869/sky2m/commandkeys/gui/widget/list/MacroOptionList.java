@@ -18,6 +18,7 @@
 
 package com.epic60869.sky2m.commandkeys.gui.widget.list;
 
+import com.epic60869.sky2m.commandkeys.KeyConditions;
 import com.epic60869.sky2m.commandkeys.config.Config;
 import com.epic60869.sky2m.commandkeys.config.Macro;
 import com.epic60869.sky2m.commandkeys.config.Message;
@@ -90,6 +91,13 @@ public class MacroOptionList extends MacroBindList {
     protected void addEntries() {
 
         addEntry(new Entry.NameField(
+                dynEntryX,
+                dynEntryWidth,
+                entryHeight,
+                macro
+        ));
+
+        addEntry(new Entry.IslandsField(
                 dynEntryX,
                 dynEntryWidth,
                 entryHeight,
@@ -202,6 +210,49 @@ public class MacroOptionList extends MacroBindList {
                 nameField.setValue(macro.name);
                 nameField.setHint(localized("option", "macro.name.hint"));
                 elements.add(nameField);
+            }
+        }
+
+        /** Sky2M: the islands this key works on (blank: everywhere). */
+        private static class IslandsField extends Entry {
+
+            IslandsField(
+                    int x,
+                    int width,
+                    int height,
+                    Macro macro
+            ) {
+                super();
+
+                int labelWidth = 70;
+                int fieldWidth = width - labelWidth;
+
+                Button label = Button.builder(Component.literal("Islands"), (button) -> {
+                }).pos(x, 0).size(labelWidth, height).build();
+                label.active = false;
+                elements.add(label);
+
+                TextField islandsField = new TextField(
+                        x + labelWidth,
+                        0,
+                        fieldWidth,
+                        height
+                );
+                islandsField.setMaxLength(256);
+                islandsField.setTooltip(Tooltip.create(Component.literal(
+                        "Only use this key on these islands, separated by commas. Blank: everywhere.\n"
+                        + "Off them the key is left to Minecraft.\n\n"
+                        + "Islands: hub, dhub, garden, island, crimson, end, park, spiders, rift, dwarven, "
+                        + "hollows, mineshaft, goldmine, deepcaverns, golemforge, farming, galatea, kuudra, jerry, darkauction\n"
+                        + "Also: mining, dungeon, entrance, f1-f7, m1-m7, mage, tank, healer, archer, berserk")));
+                islandsField.setResponder((val) -> {
+                    macro.islands = val.strip();
+                    islandsField.setTextColor(KeyConditions.hasUnknownWord(macro.islands)
+                            ? TextField.TEXT_COLOR_ERROR : TextField.TEXT_COLOR_DEFAULT);
+                });
+                islandsField.setValue(macro.islands);
+                islandsField.setHint(Component.literal("Everywhere (e.g. garden, hub)").withStyle(ChatFormatting.DARK_GRAY));
+                elements.add(islandsField);
             }
         }
 

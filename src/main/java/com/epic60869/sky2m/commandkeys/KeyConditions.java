@@ -113,6 +113,39 @@ public final class KeyConditions {
         return false;
     }
 
+    /**
+     * The known condition words in a key's Islands setting (comma-separated, any case, spaces and apostrophes ignored).
+     * Unknown words are left out. Public for the game test.
+     */
+    public static Set<String> words(String islands) {
+        Set<String> words = new LinkedHashSet<>();
+        if (islands == null) return words;
+        for (String raw : islands.split(",")) {
+            String word = word(raw.strip());
+            if (!word.isEmpty() && known(word)) words.add(word);
+        }
+        return words;
+    }
+
+    /** True when the Islands text has a word that isn't a known island, area, floor or class. */
+    public static boolean hasUnknownWord(String islands) {
+        if (islands == null) return false;
+        for (String raw : islands.split(",")) {
+            String word = word(raw.strip());
+            if (!word.isEmpty() && !known(word)) return true;
+        }
+        return false;
+    }
+
+    /** True when a key with this Islands setting works where you are now. Blank (or only unknown words): everywhere. */
+    public static boolean allowedHere(String islands) {
+        Set<String> words = words(islands);
+        if (words.isEmpty()) return true;
+        boolean inDungeon = Sky2MLocation.inDungeon();
+        DungeonClass self = inDungeon ? PartyTracker.selfClass() : null;
+        return matches(words, Sky2MLocation.area(), Sky2MLocation.dungeonFloor(), inDungeon, self == null ? null : self.name());
+    }
+
     /** What to send for this message where you are now: its text without the condition, or null when it should be skipped. */
     public static String resolve(String message) {
         Parsed parsed = parse(message);
