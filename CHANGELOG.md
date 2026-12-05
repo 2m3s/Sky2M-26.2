@@ -124,6 +124,9 @@ All notable changes to Sky2M are listed here, newest first.
 - Portfolio: set a row's quantity yourself with the Qty box instead of it being counted (leave it empty and Set qty to count again), and enter copies bought at different prices as "2x1.5m + 1x1.2m" in the buy box; profit uses their average.
 
 ### Changed
+- Get ready for SkyBlock 0.27.4 / 0.28 (Tier 5 Wolf Slayer, Fishing Outpost, Mining Remastered): Tier 5 Sven Packmaster (and its Packmaster Soul phase) is known to slayer times, PBs, leaderboards, RNG meter, boss profit (100k quest cost) and cocoon alerts; the new Restless Cave counts as a Sven area; the Water Hydra is now a Mythic sea creature; the Epic Bait and Legendary Bait renames are hidden by the GOOD CATCH spam filter; the Golemforge counts as a mining island for the Pickaxe Ability HUD, Precision Mining and Command Keys (`golemforge`).
+- The `mining` Command Keys condition now also covers the Gold Mine, Deep Caverns and the Golemforge.
+- `/s2 rng`: the Pet drop note says Beastmaster Crests give Pet Growth instead of Pet Luck after the Pet Luck revamp; the formula is unchanged.
 - Copy Rare Drops copies drops that come together (a mob dropping several items) as one copy, one drop per line, instead of each replacing the last. The chat preview names each drop as it is added.
 - Sack Display: the panel now sits left of the sack menu (Panel Side to put it back on the right), and Panel Background turns its background off. The hovered item's Estimated Item Value moves to the other side when the panel is in its way.
 - Updated for the Magic Find Rework (SkyBlock 0.27.3). `/s2 rng` now applies Magic Find to every mob drop (not just drops under 5%), caps it at 500, and shows the average number of drops when your chance goes over 100% (like x1.50 each). Looting and Luck are part of Magic Find now, so their boxes are gone; enter your total Magic Find.

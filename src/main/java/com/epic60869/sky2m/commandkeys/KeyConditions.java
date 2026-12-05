@@ -26,7 +26,7 @@ public final class KeyConditions {
     private static final Pattern FLOOR = Pattern.compile("[fm][1-7]");
     private static final Set<String> DUNGEON_WORDS = Set.of("dungeon", "dungeons", "catacombs");
     private static final String MINING = "mining";
-    private static final List<String> MINING_AREAS = List.of("Dwarven Mines", "Crystal Hollows", "Mineshaft");
+    private static final List<String> MINING_AREAS = List.of("Dwarven Mines", "Crystal Hollows", "Mineshaft", "Gold Mine", "Deep Caverns", "Golemforge");
     /** Words for a dungeon class. Both spellings of berserker, as the game and players use both. */
     private static final Map<String, String> CLASSES = Map.of(
         "mage", "mage", "tank", "tank", "healer", "healer", "archer", "archer", "berserk", "berserker", "berserker", "berserker");
@@ -47,6 +47,7 @@ public final class KeyConditions {
         area("Mineshaft", "mineshaft");
         area("Gold Mine", "goldmine");
         area("Deep Caverns", "deepcaverns");
+        area("Golemforge", "golemforge");
         area("The Farming Islands", "thefarmingislands", "farmingislands", "farming");
         area("Galatea", "galatea");
         area("Kuudra", "kuudra");

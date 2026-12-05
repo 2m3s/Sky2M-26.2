@@ -291,7 +291,7 @@ public final class CombatFeatures {
     /** Mobs worth a cocoon alert: slayer bosses and minibosses, elusive mobs and important bosses. */
     private static final List<String> IMPORTANT_MOBS = RepoTable.list("combat.CombatFeatures.IMPORTANT_MOBS", List.of(
         // Slayer bosses
-        "Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Conjoined Brood", "Sven Packmaster",
+        "Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Conjoined Brood", "Sven Packmaster", "Packmaster Soul",
         "Voidgloom Seraph", "Inferno Demonlord", "Riftstalker Bloodfiend",
         // Slayer minibosses
         "Revenant Sycophant", "Revenant Champion", "Deformed Revenant", "Atoned Champion", "Atoned Revenant",

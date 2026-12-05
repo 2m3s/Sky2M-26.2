@@ -41,11 +41,11 @@ public final class PickaxeAbility {
         return c == null ? null : c.mining.features;
     }
 
-    /** The mining islands: Gold Mine, Deep Caverns, Dwarven Mines (with the Glacite Tunnels), Crystal Hollows, Mineshafts. */
+    /** The mining islands: Gold Mine, Deep Caverns, the Golemforge (Mining Remastered), Dwarven Mines (with the Glacite Tunnels), Crystal Hollows, Mineshafts. */
     private static boolean inMiningArea() {
         String area = Sky2MLocation.area();
         return Sky2MLocation.inDwarvenMines() || Sky2MLocation.inCrystalHollows() || area.contains("Mineshaft")
-            || area.equals("Gold Mine") || area.equals("Deep Caverns");
+            || area.equals("Gold Mine") || area.equals("Deep Caverns") || area.equals("Golemforge");
     }
 
     public static void init() {

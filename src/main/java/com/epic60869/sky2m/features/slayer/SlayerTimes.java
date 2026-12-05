@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
  */
 public final class SlayerTimes {
     /** "☠ Revenant Horror V 12M❤" -> "Revenant Horror", "V". */
-    private static final RepoPattern BOSS = RepoPattern.of("slayer.SlayerTimes.BOSS", "(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend)(?: ([IVX]+))?");
+    private static final RepoPattern BOSS = RepoPattern.of("slayer.SlayerTimes.BOSS", "(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Packmaster Soul|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend)(?: ([IVX]+))?");
     private static final Gson GSON = new Gson();
 
     /** Minecraft username (lowercase) -> boss key ("Revenant Horror V") -> best kill time in ms. */
@@ -168,6 +168,8 @@ public final class SlayerTimes {
         String base = name.trim().replaceFirst("(?i)\\s+[IVX]+$", "");
         if (base.equalsIgnoreCase("Conjoined Brood")) return "Tarantula Broodfather V";
         if (base.equalsIgnoreCase("Atoned Horror")) return "Revenant Horror V";
+        // Tier 5 Sven (0.27.4): its second phase is the Packmaster Soul.
+        if (base.equalsIgnoreCase("Packmaster Soul")) return "Sven Packmaster V";
         return name;
     }
 

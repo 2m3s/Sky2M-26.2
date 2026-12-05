@@ -127,7 +127,7 @@ public final class SpamFilters {
         p("^Your (?:Implosion|Molten Wave|Spirit Sceptre) hit (.*) for (.*) damage.$"),
         p("^You need a tool with a Breaking Power of (\\d+) to mine (.*)! Speak to Fragilis by the entrance to the Crystal Hollows to learn more!$"),
         p("^Your Blessing enchant got you double drops!$"),
-        p("^GOOD CATCH! You found a (?:Fish Bait|Grand Experience Bottle|Blessed Bait|Dark Bait|Light Bait|Hot Bait|Spooky Bait)\\.$"),
+        p("^GOOD CATCH! You found a (?:Fish Bait|Grand Experience Bottle|Blessed Bait|Dark Bait|Light Bait|Epic Bait|Legendary Bait|Hot Bait|Spooky Bait)\\.$"),
         p("^\\[NPC] Jacob: My contest has started!$"),
         p("^Obtain a Booster Cookie from the community shop in the hub!$"));
     /** Only outside the Garden, like SkyHanni. */

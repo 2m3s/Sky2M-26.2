@@ -34,6 +34,7 @@ public final class SlayerArea {
         Map.entry("Howling Cave", "Sven Packmaster"),
         Map.entry("Soul Cave", "Sven Packmaster"),
         Map.entry("Spirit Cave", "Sven Packmaster"),
+        Map.entry("Restless Cave", "Sven Packmaster"),
         Map.entry("Void Sepulture", "Voidgloom Seraph"),
         Map.entry("Zealot Bruiser Hideout", "Voidgloom Seraph"),
         Map.entry("Stronghold", "Inferno Demonlord"),

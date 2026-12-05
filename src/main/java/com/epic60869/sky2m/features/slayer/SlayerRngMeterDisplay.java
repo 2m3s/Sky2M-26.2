@@ -55,7 +55,7 @@ public final class SlayerRngMeterDisplay {
     /** "Enchanted Book (Duplex I)" (SkyHanni's book.format) -> "Duplex I". */
     private static final RepoPattern BOOK = RepoPattern.of("slayer.SlayerRngMeterDisplay.BOOK", "^Enchanted Book \\((.*)\\)$");
     /** The quest's tier on the scoreboard, "Revenant Horror IV". */
-    private static final RepoPattern TIER = RepoPattern.of("slayer.SlayerRngMeterDisplay.TIER", "(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend) ([IVX]+)");
+    private static final RepoPattern TIER = RepoPattern.of("slayer.SlayerRngMeterDisplay.TIER", "(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Packmaster Soul|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend) ([IVX]+)");
     private static final Set<String> SLAYERS = RepoTable.set("slayer.SlayerRngMeterDisplay.SLAYERS", Set.of("Revenant Horror", "Tarantula Broodfather", "Sven Packmaster",
         "Voidgloom Seraph", "Inferno Demonlord", "Riftstalker Bloodfiend"));
     /** Slayer XP per boss for tiers I-V (Hypixel's values), used until two meter updates give the real gain. */
@@ -359,13 +359,13 @@ public final class SlayerRngMeterDisplay {
         return out;
     }
 
-    /** The quest's tier from the scoreboard (1-5), 5 for Atoned Horror / Conjoined Brood, 0 if unknown. */
+    /** The quest's tier from the scoreboard (1-5), 5 for Atoned Horror / Conjoined Brood / Packmaster Soul, 0 if unknown. */
     private static int questTier(String slayer) {
         for (String line : Sky2MLocation.scoreboard()) {
             Matcher m = TIER.matcher(line);
             if (!m.find()) continue;
             String name = m.group(1);
-            if (name.equals("Atoned Horror") || name.equals("Conjoined Brood")) return 5;
+            if (name.equals("Atoned Horror") || name.equals("Conjoined Brood") || name.equals("Packmaster Soul")) return 5;
             if (!name.equals(slayer)) continue;
             return switch (m.group(2)) {
                 case "I" -> 1;

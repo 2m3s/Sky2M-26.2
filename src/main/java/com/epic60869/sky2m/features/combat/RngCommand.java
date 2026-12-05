@@ -25,7 +25,8 @@ import java.util.regex.Pattern;
  *     capped at 500. Looting, Luck and Chance are now one Looting enchant that gives Magic Find, so they are part of the
  *     stat. Above 100% the extra is a chance of another roll that doubles the stack, so the value is kept uncapped as
  *     the expected number of base stacks.</li>
- * <li>Pet drops: chance = base x (1 + (MF + Pet Luck) / 100). Whether 0.27.3 changed Pet Luck isn't known.</li>
+ * <li>Pet drops: chance = base x (1 + (MF + Pet Luck) / 100). The Pet Luck revamp (0.28) changed where Pet Luck comes from
+ * (Beastmaster Crests give Pet Growth instead), not the formula.</li>
  * <li>Pests / rare crops: https://hypixelskyblock.minecraft.wiki/w/Overbloom : chance = base x (1 + Overbloom / 100);
  *     Overbloom replaces Magic Find there.</li>
  * </ul>
@@ -41,7 +42,7 @@ public final class RngCommand {
         MOB("Mob", "base x (1 + MF / 100)",
             "Since 0.27.3 Magic Find (max 500) applies to every mob drop, and Looting is part of it. Over 100% gives extra drops."),
         PET("Pet", "base x (1 + (MF + Pet Luck) / 100)",
-            "Pet Luck adds to Magic Find for pet drops. Pets no longer give Magic Find themselves (0.27.3)."),
+            "Pet Luck adds to Magic Find for pet drops. Pets no longer give Magic Find themselves (0.27.3), and Beastmaster Crests give Pet Growth, not Pet Luck (0.28)."),
         PEST("Pest", "base x (1 + Overbloom / 100)",
             "Garden pests and rare crops use Overbloom instead of Magic Find. Wiki: Overbloom."),
         PEST_PET("Pest pet", "base x (1 + Overbloom / 100 + Pet Luck / 600)",

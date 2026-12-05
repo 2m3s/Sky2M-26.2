@@ -178,6 +178,7 @@ public final class SlayerBossProfit {
         return switch (name) {
             case "Atoned Horror" -> "Revenant Horror";
             case "Conjoined Brood" -> "Tarantula Broodfather";
+            case "Packmaster Soul" -> "Sven Packmaster";
             default -> name;
         };
     }
@@ -185,7 +186,7 @@ public final class SlayerBossProfit {
     /** "Tarantula Broodfather V" -> "T5 Tara", "Atoned Horror" -> "T5 Rev", for the chat line. */
     private static String shortName(String boss) {
         String tier = boss.matches(".* [IVX]+$") ? boss.substring(boss.lastIndexOf(' ') + 1) : "";
-        if (boss.startsWith("Atoned Horror") || boss.startsWith("Conjoined Brood")) tier = "V";
+        if (boss.startsWith("Atoned Horror") || boss.startsWith("Conjoined Brood") || boss.startsWith("Packmaster Soul")) tier = "V";
         String slayer = switch (slayer(boss)) {
             case "Revenant Horror" -> "Rev";
             case "Tarantula Broodfather" -> "Tara";

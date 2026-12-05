@@ -68,7 +68,7 @@ public final class FishingData {
     }
 
     static {
-        add("Water Hydra", Rarity.LEGENDARY, "^The Water Hydra has come to test your strength\\.$", true, true);
+        add("Water Hydra", Rarity.MYTHIC, "^The Water Hydra has come to test your strength\\.$", true, true);
         add("Carrot King", Rarity.RARE, "^Is this even a fish\\? It\\'s the Carrot King\\!$", true, true);
         add("Squid", Rarity.COMMON, "^A Squid appeared\\.$", false, true);
         add("Night Squid", Rarity.COMMON, "^Pitch darkness reveals a Night Squid\\.$", false, true);

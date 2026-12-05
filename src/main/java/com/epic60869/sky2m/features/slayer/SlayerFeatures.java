@@ -433,7 +433,7 @@ public final class SlayerFeatures {
     }
 
     private static final List<String> BOSSES = List.of("Revenant Horror", "Atoned Horror", "Tarantula Broodfather",
-        "Conjoined Brood", "Sven Packmaster", "Voidgloom Seraph", "Inferno Demonlord", "Riftstalker Bloodfiend");
+        "Conjoined Brood", "Sven Packmaster", "Packmaster Soul", "Voidgloom Seraph", "Inferno Demonlord", "Riftstalker Bloodfiend");
 
     /** "☠ Voidgloom Seraph IV 45M❤" (or "... 15 Hits" while its shield is up). */
     private static boolean isBossHealth(String text) {
