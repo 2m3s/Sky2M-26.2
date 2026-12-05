@@ -6464,6 +6464,11 @@ public final class FeatureConfigs {
         @ConfigOption(name = "HUD Range", desc = "Only count damage numbers this close to you (blocks).")
         @ConfigEditorSlider(minValue = 3, maxValue = 30, minStep = 1)
         public int range = 12;
+
+        @Expose
+        @ConfigOption(name = "Rend Damage in Chat", desc = "When you left-click with a Rend bow, add up the damage numbers around your target for the next second and say the total in chat.")
+        @ConfigEditorBoolean
+        public boolean rendChat = true;
     }
 
     public static final class LowStats {

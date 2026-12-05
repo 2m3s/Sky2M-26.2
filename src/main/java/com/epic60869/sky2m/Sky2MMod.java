@@ -309,6 +309,7 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.mining.OrderedWaypoints.init(configDir); lap("OrderedWaypoints.init");
         com.epic60869.sky2m.features.slayer.VoidgloomLasers.init(); lap("VoidgloomLasers.init");
         com.epic60869.sky2m.features.combat.DamageNumbers.init(); lap("DamageNumbers.init");
+        com.epic60869.sky2m.features.combat.RendDamage.init(); lap("RendDamage.init");
         com.epic60869.sky2m.features.combat.extra.CombatExtras.init(configDir); lap("CombatExtras.init");
         com.epic60869.sky2m.features.combat.LowStats.init(); lap("LowStats.init");
         com.epic60869.sky2m.features.combat.ArmorStacks.init(); lap("ArmorStacks.init");

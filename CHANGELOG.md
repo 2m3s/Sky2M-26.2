@@ -7,6 +7,7 @@ All notable changes to Sky2M are listed here, newest first.
 ### Added
 - Add an Islands setting to each Command Key (`/s2 keys`, under the key's name): list islands like `garden, hub` (or `dungeon`, `mining`, `f7`...) and the key only works there. Elsewhere it does nothing and the key is left to Minecraft. Unknown words show red.
 - Add Highlight Completed (Mining > Mining Commissions, on by default): in the Commissions menu, commissions that are done and ready to hand in are highlighted green. The colour can be changed.
+- Add Rend Damage in Chat (Combat > Damage Numbers, on by default): after you left-click with a Rend bow, chat says how much damage the rend did, like `Rend: 12.40M damage (8 hits)`, adding up the damage numbers around your target for a second.
 - Add Catches Since Last Drop (Fishing > Rare Drops, on by default): when a fishing rare drop drops, Sky2M says how many sea creatures you caught since your last one and how long ago that was ("Took 7 catches, 45d 23h since last"), and adds it to the party message when sharing is on. It starts counting from your first drop of each item.
 - Add [+ Add Item] to profit trackers (over a menu): pick a drop the tracker missed from your inventory, then set how many. It counts as the item it is, so it gets its normal price.
 - Add "If Not in a Party" to Sea Creature sharing: when you're not in a party, a shared sea creature can go to all chat or Sky2M Global Chat instead.
