@@ -213,6 +213,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
+- Fix protected items being blocked in the Loadouts Reclaim menu and in the Wardrobe or Equipment opened from a Loadout: a menu whose Go Back arrow leads to Loadouts, the Wardrobe or another item menu now counts as safe.
 - Fix the Command Keys profile you switch to going back to the default after a restart: a profile you pick becomes the default for multiplayer (or singleplayer, in a world) and is used on this server from then on.
 - Fix Slayer Items on Ground labels showing all in white: the amount, the name in its rarity colour and the price in gold now show, bigger, on a dark backing, and growing a little with distance.
 - Fix the game crashing when you open an item in /s2 portfolio that has no repo icon (enchanted books, shards, runes, pets), and give every portfolio item its icon (pet skins and runes too, from the NEU repo).
