@@ -117,6 +117,11 @@ public final class VisualTweaks {
         public boolean hideClouds = false;
 
         @Expose
+        @ConfigOption(name = "Custom Skies", desc = "Draw skies from your resource packs in the OptiFine/MCPatcher format (optifine/sky/world0/sky1.properties ...): fading in and out with the time of day, blend modes, rotation and weather. Packs without a custom sky keep the normal sky.")
+        @ConfigEditorBoolean
+        public boolean customSkies = false;
+
+        @Expose
         @ConfigOption(name = "Hide Lightning", desc = "Don't draw lightning bolts (Storm, the Thunder sea creature and Hypixel's lightning effects).")
         @ConfigEditorBoolean
         public boolean hideLightning = false;
@@ -219,6 +224,11 @@ public final class VisualTweaks {
     }
 
     // ------------------------------------------------------------------------------------------ hiding
+
+    public static boolean customSkies() {
+        Config c = config();
+        return c != null && c.customSkies;
+    }
 
     public static boolean hideClouds() {
         Config c = config();

@@ -116,6 +116,7 @@
     "render.Sky2MVisualLightmapMixin",
     "render.Sky2MVisualFogMixin",
     "render.Sky2MVisualCloudMixin",
+    "render.Sky2MCustomSkyMixin",
     "render.Sky2MVisualFireMixin",
     "render.Sky2MVisualEntityMixin",
     "render.Sky2MVisualEntityFireMixin",

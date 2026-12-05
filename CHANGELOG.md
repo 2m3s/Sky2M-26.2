@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## 1.0.5
 
 ### Added
+- Add Custom Skies (QoL > Visual Tweaks, off by default): skies from your resource packs in the OptiFine/MCPatcher format (`optifine/sky/world0/sky1.properties` ...) are drawn over the sky colour and under the sun, moon and stars, fading in and out with the time of day, with their blend mode, rotation and weather. Biomes, heights and days settings aren't supported yet; packs without a custom sky keep the normal sky.
 - Add an Islands setting to each Command Key (`/s2 keys`, under the key's name): list islands like `garden, hub` (or `dungeon`, `mining`, `f7`...) and the key only works there. Elsewhere it does nothing and the key is left to Minecraft. Unknown words show red.
 - Add Highlight Completed (Mining > Mining Commissions, on by default): in the Commissions menu, commissions that are done and ready to hand in are highlighted green. The colour can be changed.
 - Add Rend Damage in Chat (Combat > Damage Numbers, on by default): after you left-click with a Rend bow, chat says how much damage the rend did, like `Rend: 12.40M damage (8 hits)`, adding up the damage numbers around your target for a second.
