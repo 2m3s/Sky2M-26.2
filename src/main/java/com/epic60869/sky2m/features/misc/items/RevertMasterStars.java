@@ -19,8 +19,13 @@ public final class RevertMasterStars {
     private static final char FIRST_PIP = '➊';
     private static final char LAST_PIP = '➎';
 
-    /** Results by the name that went in. Item names are asked for constantly, and Hypixel keeps the same component. */
+    /**
+     * Results by the name that went in. Item names are asked for constantly, and Hypixel keeps the same component.
+     * A name with no master stars is stored as {@link #UNCHANGED}, never as itself: a value that points at its own weak
+     * key keeps the key alive, so every item name ever seen stayed in memory.
+     */
     private static final Map<Component, Component> CACHE = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+    private static final Component UNCHANGED = Component.empty();
 
     private RevertMasterStars() {}
 
@@ -29,9 +34,9 @@ public final class RevertMasterStars {
         Sky2MConfig config = Sky2MConfig.current();
         if (config == null || !config.inventory.revertMasterStars) return name;
         Component cached = CACHE.get(name);
-        if (cached != null) return cached;
+        if (cached != null) return cached == UNCHANGED ? name : cached;
         Component result = revert(name);
-        CACHE.put(name, result);
+        CACHE.put(name, result == name ? UNCHANGED : result);
         return result;
     }
 
