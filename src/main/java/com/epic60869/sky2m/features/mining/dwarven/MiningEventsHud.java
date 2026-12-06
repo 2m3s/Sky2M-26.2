@@ -156,6 +156,7 @@ public final class MiningEventsHud {
             Matcher active = BAR_ACTIVE.matcher(name);
             if (passive.matches()) {
                 found = title(passive.group(1));
+                ends = parseTime(passive.group(2));
             } else if (active.matches()) {
                 found = title(active.group(1));
                 ends = parseTime(active.group(3));
@@ -252,6 +253,16 @@ public final class MiningEventsHud {
         }
         if (out.isEmpty() && fetching) out.add(Component.literal("Loading mining events...").withStyle(ChatFormatting.GRAY));
         return out;
+    }
+
+    /** The mining event running on this server (from the boss bar), like "2x Powder", or null. */
+    public static String here() {
+        return currentEvent;
+    }
+
+    /** Milliseconds left of the event on this server, or 0 when the boss bar doesn't say. */
+    public static long hereLeftMs() {
+        return currentEnds > 0 ? Math.max(0, currentEnds - System.currentTimeMillis()) : 0;
     }
 
     private static String format(long ms) {

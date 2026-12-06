@@ -60,7 +60,7 @@ public final class MiningExtrasConfig {
 
     public static final class PowderTracker {
         @Expose
-        @ConfigOption(name = "Enabled", desc = "HUD with the Mithril, Gemstone and Glacite powder you gained this session and per hour, read from the sidebar. Only gains count, spending does not. Pauses when you stop gaining powder. Move it in /s2 gui.")
+        @ConfigOption(name = "Enabled", desc = "HUD with the Mithril, Gemstone and Glacite powder you gained this session and per hour, read from the sidebar, plus the treasure chests you opened, their loot and what it is worth. Only gains count, spending does not. Pauses when you stop gaining powder. Move it in /s2 gui.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
@@ -74,7 +74,32 @@ public final class MiningExtrasConfig {
         @ConfigEditorBoolean
         public boolean perHour = true;
 
-        @ConfigOption(name = "Reset Powder Tracker", desc = "Set the session's powder gains back to 0.")
+        @Expose
+        @ConfigOption(name = "Show Chests", desc = "Show the treasure chests you lockpicked and per hour, and the Enchanted Hard Stone you compacted.")
+        @ConfigEditorBoolean
+        public boolean showChests = true;
+
+        @Expose
+        @ConfigOption(name = "Show Chest Loot", desc = "Show what the treasure chests gave: gemstones as Flawless-Fine-Flawed-Rough, Goblin Eggs, Robot Parts, essence and the rest.")
+        @ConfigEditorBoolean
+        public boolean showLoot = true;
+
+        @Expose
+        @ConfigOption(name = "Show Loot Value", desc = "Show what the chest loot sells for (bazaar, lowest BIN or NPC) and per hour.")
+        @ConfigEditorBoolean
+        public boolean showLootValue = true;
+
+        @Expose
+        @ConfigOption(name = "Show 2x Powder", desc = "Show when 2x Powder is running on your server and how long it has left.")
+        @ConfigEditorBoolean
+        public boolean showDoublePowder = true;
+
+        @Expose
+        @ConfigOption(name = "Only When Grinding", desc = "Only show the HUD while you are opening treasure chests (until a minute after the last one).")
+        @ConfigEditorBoolean
+        public boolean onlyWhenGrinding = false;
+
+        @ConfigOption(name = "Reset Powder Tracker", desc = "Set the session's powder, chests and loot back to 0.")
         @ConfigEditorButton(buttonText = "Reset")
         public Runnable reset = com.epic60869.sky2m.features.mining.extras.PowderTrackerHud::reset;
     }
