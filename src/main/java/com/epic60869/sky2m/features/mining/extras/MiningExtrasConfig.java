@@ -104,6 +104,33 @@ public final class MiningExtrasConfig {
         public Runnable reset = com.epic60869.sky2m.features.mining.extras.PowderTrackerHud::reset;
     }
 
+    public static final class PowderChests {
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "In the Crystal Hollows, track the treasure chests you uncover (within 15 blocks) until they are opened or despawn after 60 seconds.")
+        @ConfigEditorBoolean
+        public boolean enabled = true;
+
+        @Expose
+        @ConfigOption(name = "Timer", desc = "Show the seconds each chest has left over it, green when new and red when about to despawn.")
+        @ConfigEditorBoolean
+        public boolean timer = true;
+
+        @Expose
+        @ConfigOption(name = "Highlight Chests", desc = "Outline each chest in its timer colour, through walls.")
+        @ConfigEditorBoolean
+        public boolean highlight = true;
+
+        @Expose
+        @ConfigOption(name = "Line To Oldest", desc = "Draw a line from your crosshair to the chest that despawns first, so you open that one next.")
+        @ConfigEditorBoolean
+        public boolean lineToOldest = true;
+
+        @Expose
+        @ConfigOption(name = "Where To Look", desc = "Mark the lockpick spot (the particles Hypixel shows on the chest) with a green box, and point the line at it.")
+        @ConfigEditorBoolean
+        public boolean aimHelper = true;
+    }
+
     public static final class FossilExcavator {
         @Expose
         @ConfigOption(name = "Solver", desc = "In the Fossil Excavator, highlight the best tile to chisel next and show its chance and which fossils are still possible.")

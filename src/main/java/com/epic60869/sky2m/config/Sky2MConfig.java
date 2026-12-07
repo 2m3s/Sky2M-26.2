@@ -758,6 +758,11 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
+        @ConfigOption(name = "Powder Chests", desc = "Treasure chest timers, a line to the oldest chest and where to look to lockpick it.")
+        public com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.PowderChests powderChests = new com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.PowderChests();
+
+        @Expose
+        @Accordion
         @ConfigOption(name = "Fossil Excavator", desc = "Excavator solver and excavation profit tracker in the Fossil Research Center.")
         public com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.FossilExcavator fossilExcavator = new com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.FossilExcavator();
 
