@@ -18,7 +18,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -35,6 +37,11 @@ public final class PowderChestHelper {
     private static final double MAX_DISTANCE = 15;
     private static final double NEAR_PLAYER = 25;
     private static final long CHAT_WINDOW_MS = 1_500;
+    /** A chest the world never showed as one is dropped after this (a block update we misread). */
+    private static final long UNCONFIRMED_MS = 3_000;
+    /** How long after "You uncovered a treasure chest!" the blocks around you are checked for it, and how far. */
+    private static final long SCAN_MS = 2_000;
+    private static final int SCAN_RADIUS = 6;
     /** How long a lockpick particle keeps marking the spot after the last one landed. */
     private static final long AIM_MS = 1_000;
     /** How far outside the chest block a particle still counts as on it. */
@@ -49,7 +56,17 @@ public final class PowderChestHelper {
     /** Chests that appeared before we knew they were ours, and when. */
     private static final Map<BlockPos, Long> pending = new LinkedHashMap<>();
     private static final Map<BlockPos, Aim> aims = new LinkedHashMap<>();
+    /**
+     * Tracked chests the world has shown as a chest at least once. The server's chest on the block you just broke can
+     * wait in Minecraft's block-break prediction until the break is confirmed, so the world shows air there for a
+     * moment: a chest is only dropped for not being a chest once it has been seen as one.
+     */
+    private static final Set<BlockPos> confirmed = new HashSet<>();
+    /** Chests already around when "You uncovered a treasure chest!" came, which the scan after it must skip. */
+    private static final Set<BlockPos> baseline = new HashSet<>();
     private static long lastUncovered;
+    /** Until when the area around you is scanned for the chest the last "uncovered" message was about. */
+    private static long scanUntil;
 
     private PowderChestHelper() {}
 
@@ -74,6 +91,9 @@ public final class PowderChestHelper {
         chests.clear();
         pending.clear();
         aims.clear();
+        confirmed.clear();
+        baseline.clear();
+        scanUntil = 0;
     }
 
     // ------------------------------------------------------------------------------------------------------ tracking
@@ -86,6 +106,23 @@ public final class PowderChestHelper {
             Map.Entry<BlockPos, Long> e = it.next();
             if (now - e.getValue() <= CHAT_WINDOW_MS) chests.putIfAbsent(e.getKey(), e.getValue());
             it.remove();
+        }
+        // Backup for a missed block update: chests that show up around you in the next moment are this one.
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        baseline.clear();
+        forEachChestNear(mc, pos -> {
+            if (!chests.containsKey(pos)) baseline.add(pos);
+        });
+        scanUntil = now + SCAN_MS;
+    }
+
+    /** Every chest block within {@link #SCAN_RADIUS} of you. */
+    private static void forEachChestNear(Minecraft mc, java.util.function.Consumer<BlockPos> action) {
+        BlockPos centre = mc.player.blockPosition();
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-SCAN_RADIUS, -SCAN_RADIUS, -SCAN_RADIUS),
+            centre.offset(SCAN_RADIUS, SCAN_RADIUS, SCAN_RADIUS))) {
+            if (mc.level.getBlockState(p).is(Blocks.CHEST)) action.accept(p.immutable());
         }
     }
 
@@ -120,25 +157,35 @@ public final class PowderChestHelper {
         chests.remove(pos);
         pending.remove(pos);
         aims.remove(pos);
+        confirmed.remove(pos);
     }
 
     private static void tick(Minecraft mc) {
-        if (chests.isEmpty() && pending.isEmpty()) return;
-        if (mc.level == null || !active()) {
+        long now = System.currentTimeMillis();
+        if (chests.isEmpty() && pending.isEmpty() && now > scanUntil) return;
+        if (mc.level == null || mc.player == null || !active()) {
             clear();
             return;
         }
-        long now = System.currentTimeMillis();
         pending.values().removeIf(t -> now - t > CHAT_WINDOW_MS);
+        if (now <= scanUntil) {
+            forEachChestNear(mc, pos -> {
+                if (!baseline.contains(pos)) chests.putIfAbsent(pos, now);
+            });
+        }
         for (Iterator<Map.Entry<BlockPos, Long>> it = chests.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<BlockPos, Long> e = it.next();
             BlockPos pos = e.getKey();
-            boolean gone = now - e.getValue() > LIFETIME_MS
-                || mc.level.isLoaded(pos) && !mc.level.getBlockState(pos).is(Blocks.CHEST)
+            boolean loaded = mc.level.isLoaded(pos);
+            boolean isChest = loaded && mc.level.getBlockState(pos).is(Blocks.CHEST);
+            if (isChest) confirmed.add(pos);
+            boolean notChest = loaded && !isChest && (confirmed.contains(pos) || now - e.getValue() > UNCONFIRMED_MS);
+            boolean gone = now - e.getValue() > LIFETIME_MS || notChest
                 || mc.level.getBlockEntity(pos) instanceof LidBlockEntity lid && lid.getOpenNess(1f) > 0f;
             if (gone) {
                 it.remove();
                 aims.remove(pos);
+                confirmed.remove(pos);
             }
         }
     }

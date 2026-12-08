@@ -216,6 +216,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
+- Fix Powder Chests sometimes missing a treasure chest: a chest on the block you just mined was dropped before Minecraft showed it, and right after "You uncovered a treasure chest!" the blocks around you are now checked for the new chest too.
 - Fix the game slowly filling its memory and stuttering more and more the longer it runs: with Revert Master Stars on, every item name seen was kept in memory.
 - Fix protected items being blocked in the Loadouts Reclaim menu and in the Wardrobe or Equipment opened from a Loadout: a menu whose Go Back arrow leads to Loadouts, the Wardrobe or another item menu now counts as safe.
 - Fix the Command Keys profile you switch to going back to the default after a restart: a profile you pick becomes the default for multiplayer (or singleplayer, in a world) and is used on this server from then on.
