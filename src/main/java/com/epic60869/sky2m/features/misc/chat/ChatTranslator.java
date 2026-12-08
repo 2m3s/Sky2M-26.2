@@ -5,9 +5,12 @@ import com.epic60869.sky2m.features.core.RepoPattern;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.FeatureConfigs;
+import com.epic60869.sky2m.sim.util.ModNet;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -18,6 +21,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 
 import java.net.URI;
 import java.net.URLEncoder;
@@ -26,19 +30,39 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
- * Click to translate, like SkyHanni's Translator: player chat messages can be clicked to translate them into your
- * language, and /s2 translate &lt;language&gt; &lt;message&gt; translates your own message and copies it, ready to
- * paste. Uses Google Translate's free endpoint (the same as SkyHanni); only what you click or type is sent.
+ * Click to translate, like SkyHanni's Translator: player chat messages can be clicked (or their [T] button) to
+ * translate them into your language, and /s2 translate &lt;language&gt; &lt;message&gt; translates your own message
+ * and copies it, ready to paste. Uses Google Translate's free endpoint (the same as SkyHanni), and MyMemory when
+ * Google fails; only what you click or type is sent.
+ * <p>
+ * The click runs {@code /s2 translatechat <id>}: the message itself stays here under that id, so no character in it
+ * can break the command. Clicks Hypixel already put on the message (a player's profile, an item link) win over the
+ * message's own click, which is why the [T] button exists.
  */
 public final class ChatTranslator {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-    /** "[289] ✭ [MVP++] ☘ Name: message", "Party > Name: message", "Guild > [VIP] Name [Rank]: message", "From Name: message". */
-    private static final RepoPattern PLAYER_CHAT = RepoPattern.of("misc.chat.ChatTranslator.PLAYER_CHAT", "^(?:\\[\\d+\\] .*?|(?:Party|Guild|Officer|Co-op) > .*?|(?:From|To) .*?)\\b(?<name>\\w{1,16})(?: \\[[^]]+])?: (?<message>.+)$");
+    /**
+     * "[289] ✭ [MVP++] ☘ Name ♲: message", "Party > Name: message", "Guild > [VIP] Name [Rank]: message",
+     * "From Name: message". A symbol after the name (Ironman ♲, Bingo Ⓑ...) is allowed.
+     */
+    private static final RepoPattern PLAYER_CHAT = RepoPattern.of("misc.chat.ChatTranslator.PLAYER_CHAT",
+        "^(?:\\[\\d+\\] .*?|(?:Party|Guild|Officer|Co-op) > .*?|(?:From|To) .*?)\\b(?<name>\\w{1,16})(?: \\[[^]]+])?(?: [^\\w\\s:\\[\\]]+)?: (?<message>.+)$");
+    /** Messages that can be clicked, by id; the oldest are forgotten. */
+    private static final int KEEP = 500;
+    private static final Map<Integer, String> MESSAGES = new LinkedHashMap<>(16, 0.75f, false) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Integer, String> eldest) {
+            return size() > KEEP;
+        }
+    };
+    private static int nextId = 1;
 
     private ChatTranslator() {}
 
@@ -47,33 +71,53 @@ public final class ChatTranslator {
         return c == null ? null : c.chat.translator;
     }
 
+    /** The message part of a player chat line (colours removed), or null when it isn't one. */
+    public static String playerMessage(String text) {
+        Matcher m = PLAYER_CHAT.matcher(text.trim());
+        if (!m.matches() || m.group("message").isBlank()) return null;
+        return m.group("message").trim();
+    }
+
     public static void init() {
         ClientReceiveMessageEvents.MODIFY_GAME.register((component, overlay) -> {
             FeatureConfigs.Translator c = config();
             if (overlay || c == null || !c.enabled || !Compat.isOnSkyblock()) return component;
             String text = ChatFormatting.stripFormatting(component.getString());
             if (text == null) return component;
-            Matcher m = PLAYER_CHAT.matcher(text.trim());
-            if (!m.matches() || m.group("message").isBlank()) return component;
-            String message = m.group("message").trim();
-            // A clicked command can be at most 256 characters.
-            if (message.length() > 200) message = message.substring(0, 200);
-            String clicked = message;
-            // Each part keeps its own click (an item link, a [Party Finder] button); the rest translates.
+            String message = playerMessage(text);
+            if (message == null) return component;
+            int id;
+            synchronized (MESSAGES) {
+                id = nextId++;
+                MESSAGES.put(id, message);
+            }
+            ClickEvent click = new ClickEvent.RunCommand("/s2 translatechat " + id);
+            HoverEvent hover = new HoverEvent.ShowText(Component.literal("Click to translate into " + c.language).withStyle(ChatFormatting.GRAY));
+            // Each part keeps its own click (a profile, an item link, a [Party Finder] button); the rest translates.
             MutableComponent out = component.copy();
-            out.withStyle(style -> style.getClickEvent() != null ? style : style
-                .withClickEvent(new ClickEvent.RunCommand("/s2 translatechat " + clicked))
-                .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to translate into " + c.language).withStyle(ChatFormatting.GRAY))));
+            out.withStyle(style -> style.getClickEvent() != null ? style : style.withClickEvent(click).withHoverEvent(hover));
+            if (c.button) {
+                out.append(Component.literal(" [T]").setStyle(Style.EMPTY.withColor(ChatFormatting.DARK_AQUA)
+                    .withBold(false).withItalic(false).withUnderlined(false).withStrikethrough(false).withObfuscated(false)
+                    .withClickEvent(click).withHoverEvent(hover)));
+            }
             return out;
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
             for (String root : Compat.COMMAND_ROOTS) {
                 dispatcher.register(ClientCommands.literal(root)
-                    .then(ClientCommands.literal("translatechat").then(ClientCommands.argument("message", StringArgumentType.greedyString())
+                    .then(ClientCommands.literal("translatechat").then(ClientCommands.argument("id", IntegerArgumentType.integer(1))
                         .executes(ctx -> {
+                            String message;
+                            synchronized (MESSAGES) {
+                                message = MESSAGES.get(IntegerArgumentType.getInteger(ctx, "id"));
+                            }
+                            if (message == null) {
+                                say(Component.literal("That message is too old to translate now.").withStyle(ChatFormatting.RED));
+                                return 0;
+                            }
                             FeatureConfigs.Translator c = config();
-                            String language = c == null ? "en" : c.language.code;
-                            translate(StringArgumentType.getString(ctx, "message"), language, false);
+                            translate(message, c == null ? "en" : c.language.code, false);
                             return 1;
                         })))
                     .then(ClientCommands.literal("translate").then(ClientCommands.argument("language", StringArgumentType.word())
@@ -93,29 +137,64 @@ public final class ChatTranslator {
         return typed.toLowerCase(Locale.ROOT);
     }
 
+    private record Translation(String text, String from) {}
+
     private static void translate(String text, String target, boolean copy) {
-        String url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + target + "&dt=t&q="
-            + URLEncoder.encode(text, StandardCharsets.UTF_8);
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10)).header("User-Agent", "Sky2M").GET().build();
-        HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString()).whenComplete((response, error) -> Minecraft.getInstance().execute(() -> {
-            if (error != null || response.statusCode() != 200) {
-                say(Component.literal("Couldn't translate that right now.").withStyle(ChatFormatting.RED));
-                return;
-            }
-            try {
-                JsonArray root = JsonParser.parseString(response.body()).getAsJsonArray();
-                StringBuilder out = new StringBuilder();
-                for (JsonElement part : root.get(0).getAsJsonArray()) out.append(part.getAsJsonArray().get(0).getAsString());
-                String from = root.size() > 2 && !root.get(2).isJsonNull() ? root.get(2).getAsString() : "?";
-                String translated = out.toString();
-                if (copy) Minecraft.getInstance().keyboardHandler.setClipboard(translated);
-                say(Component.literal("[" + from + " → " + target + "] ").withStyle(ChatFormatting.DARK_AQUA)
-                    .append(Component.literal(translated).withStyle(ChatFormatting.WHITE))
+        say(Component.literal("Translating...").withStyle(ChatFormatting.GRAY));
+        google(text, target)
+            .exceptionallyCompose(error -> {
+                System.err.println("[Sky2M] Google Translate failed, trying MyMemory: " + error);
+                return myMemory(text, target);
+            })
+            .whenComplete((result, error) -> Minecraft.getInstance().execute(() -> {
+                if (error != null || result == null) {
+                    System.err.println("[Sky2M] Translation failed: " + error);
+                    say(Component.literal("Couldn't translate that right now.").withStyle(ChatFormatting.RED)
+                        .withStyle(s -> s.withHoverEvent(new HoverEvent.ShowText(Component.literal(String.valueOf(error))))));
+                    return;
+                }
+                if (copy) Minecraft.getInstance().keyboardHandler.setClipboard(result.text());
+                say(Component.literal("[" + result.from() + " → " + target + "] ").withStyle(ChatFormatting.DARK_AQUA)
+                    .append(Component.literal(result.text()).withStyle(ChatFormatting.WHITE))
                     .append(Component.literal(copy ? " (copied)" : "").withStyle(ChatFormatting.GRAY)));
-            } catch (Exception e) {
-                say(Component.literal("Couldn't read the translation.").withStyle(ChatFormatting.RED));
+            }));
+    }
+
+    private static CompletableFuture<Translation> google(String text, String target) {
+        String url = ModNet.url("google-translate", "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="
+            + URLEncoder.encode(target, StandardCharsets.UTF_8) + "&dt=t&q=" + URLEncoder.encode(text, StandardCharsets.UTF_8));
+        return get(url).thenApply(body -> {
+            JsonArray root = JsonParser.parseString(body).getAsJsonArray();
+            StringBuilder out = new StringBuilder();
+            for (JsonElement part : root.get(0).getAsJsonArray()) {
+                JsonArray piece = part.getAsJsonArray();
+                if (!piece.get(0).isJsonNull()) out.append(piece.get(0).getAsString());
             }
-        }));
+            if (out.isEmpty()) throw new IllegalStateException("Google sent an empty translation");
+            String from = root.size() > 2 && !root.get(2).isJsonNull() ? root.get(2).getAsString() : "?";
+            return new Translation(out.toString(), from);
+        });
+    }
+
+    private static CompletableFuture<Translation> myMemory(String text, String target) {
+        String to = target.equals("iw") ? "he" : target;
+        String url = ModNet.url("mymemory", "https://api.mymemory.translated.net/get?q=" + URLEncoder.encode(text, StandardCharsets.UTF_8)
+            + "&langpair=" + URLEncoder.encode("Autodetect|" + to, StandardCharsets.UTF_8));
+        return get(url).thenApply(body -> {
+            JsonObject data = JsonParser.parseString(body).getAsJsonObject().getAsJsonObject("responseData");
+            String translated = data == null || !data.has("translatedText") ? null : data.get("translatedText").getAsString();
+            if (translated == null || translated.isBlank()) throw new IllegalStateException("MyMemory sent no translation");
+            String from = data.has("detectedLanguage") && !data.get("detectedLanguage").isJsonNull() ? data.get("detectedLanguage").getAsString() : "?";
+            return new Translation(translated, from);
+        });
+    }
+
+    private static CompletableFuture<String> get(String url) {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10)).header("User-Agent", "Sky2M").GET().build();
+        return ModNet.sendAsync(HTTP, request, HttpResponse.BodyHandlers.ofString()).thenApply(response -> {
+            if (response.statusCode() != 200) throw new IllegalStateException("HTTP " + response.statusCode());
+            return response.body();
+        });
     }
 
     private static void say(Component text) {

@@ -4569,7 +4569,7 @@ public final class FeatureConfigs {
         }
 
         @Expose
-        @ConfigOption(name = "Click to Translate", desc = "Click a player's chat message to translate it into your language below. /s2 translate <language> <message> translates your own message and copies it, ready to paste. Uses Google Translate: only what you click or type is sent.")
+        @ConfigOption(name = "Click to Translate", desc = "Click a player's chat message (or its [T] button) to translate it into your language below. /s2 translate <language> <message> translates your own message and copies it, ready to paste. Uses Google Translate, with MyMemory when Google fails: only what you click or type is sent.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
@@ -4578,6 +4578,11 @@ public final class FeatureConfigs {
         @ConfigEditorDropdown
         public Language language = Language.ENGLISH;
     }
+        @Expose
+        @ConfigOption(name = "Translate Button", desc = "Add a small [T] at the end of each player message that translates it, which works even where Hypixel's own click (like opening the player's profile) takes the message.")
+        @ConfigEditorBoolean
+        public boolean button = true;
+
 
     /** Odin's Better Party Finder. */
     public static final class PartyFinderStats {

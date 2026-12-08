@@ -217,6 +217,7 @@ All notable changes to Sky2M are listed here, newest first.
 
 ### Fixed
 - Fix Powder Chests sometimes missing a treasure chest: a chest on the block you just mined was dropped before Minecraft showed it, and right after "You uncovered a treasure chest!" the blocks around you are now checked for the new chest too.
+- Fix Click to Translate (Chat > Translator) doing nothing: each player message now gets a [T] button (Translate Button, on by default) that translates it even when Hypixel's own click takes the message, the click no longer breaks on symbols in the message, public chat with a symbol after the name (♲) can be translated, MyMemory is tried when Google Translate fails, and a failed translation now says so in chat.
 - Fix the game slowly filling its memory and stuttering more and more the longer it runs: with Revert Master Stars on, every item name seen was kept in memory.
 - Fix protected items being blocked in the Loadouts Reclaim menu and in the Wardrobe or Equipment opened from a Loadout: a menu whose Go Back arrow leads to Loadouts, the Wardrobe or another item menu now counts as safe.
 - Fix the Command Keys profile you switch to going back to the default after a restart: a profile you pick becomes the default for multiplayer (or singleplayer, in a world) and is used on this server from then on.
