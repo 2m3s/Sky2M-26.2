@@ -147,6 +147,7 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.dungeons.SecretChime.init(); lap("SecretChime.init");
         com.epic60869.sky2m.features.mining.MiningFeatures.init(); lap("MiningFeatures.init");
         com.epic60869.sky2m.features.mining.CrystalHollowsWaypoints.init(); lap("CrystalHollowsWaypoints.init");
+        com.epic60869.sky2m.features.mining.WishingCompassSolver.init(); lap("WishingCompassSolver.init");
         com.epic60869.sky2m.features.mining.MiningEventHighlight.init(); lap("MiningEventHighlight.init");
         com.epic60869.sky2m.features.mining.PickaxeAbility.init(); lap("PickaxeAbility.init");
         com.epic60869.sky2m.features.mining.DrillFuel.init(); lap("DrillFuel.init");

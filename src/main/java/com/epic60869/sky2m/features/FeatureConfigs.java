@@ -2110,6 +2110,11 @@ public final class FeatureConfigs {
         public boolean crystalWaypointsPartyShare = false;
 
         @Expose
+        @ConfigOption(name = "Wishing Compass Solver", desc = "Use a Wishing Compass in the Crystal Hollows, walk 8+ blocks and use it again in the same zone: where the two trails cross becomes a waypoint (Odawa or the Jungle Temple, King Yolkar or the Goblin Queen's Den, Mines of Divan, Lost Precursor City or Khazad-dûm). Needs Crystal Hollows Waypoints. Uses that would waste a compass are cancelled.")
+        @ConfigEditorBoolean
+        public boolean wishingCompassSolver = true;
+
+        @Expose
         @ConfigOption(name = "Pickaxe Ability HUD", desc = "Cooldown of your pickaxe ability (Mining Speed Boost, Pickobulus, ...) on the mining islands (Gold Mine, Deep Caverns, Dwarven Mines, Crystal Hollows, Mineshafts). Move it in /s2 gui.")
         @ConfigEditorBoolean
         public boolean pickaxeAbilityHud = true;
@@ -4574,15 +4579,15 @@ public final class FeatureConfigs {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Your Language", desc = "What clicked messages are translated into.")
-        @ConfigEditorDropdown
-        public Language language = Language.ENGLISH;
-    }
-        @Expose
         @ConfigOption(name = "Translate Button", desc = "Add a small [T] at the end of each player message that translates it, which works even where Hypixel's own click (like opening the player's profile) takes the message.")
         @ConfigEditorBoolean
         public boolean button = true;
 
+        @Expose
+        @ConfigOption(name = "Your Language", desc = "What clicked messages are translated into.")
+        @ConfigEditorDropdown
+        public Language language = Language.ENGLISH;
+    }
 
     /** Odin's Better Party Finder. */
     public static final class PartyFinderStats {

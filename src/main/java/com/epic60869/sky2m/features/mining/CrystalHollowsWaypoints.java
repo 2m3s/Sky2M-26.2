@@ -196,6 +196,12 @@ public final class CrystalHollowsWaypoints {
         ACTIVE.put(place, pos.immutable());
     }
 
+    /** A place the Wishing Compass Solver worked out, by its waypoint name ("Mines of Divan", "Unknown"...). */
+    static void addSolved(String label, BlockPos pos) {
+        Place place = Place.of(label);
+        add(place == null ? Place.UNKNOWN : place, pos);
+    }
+
     /** A place you found yourself (not one read from chat): mark it and, if enabled, tell your party. */
     private static void found(Place place, BlockPos pos) {
         add(place, pos);
