@@ -217,6 +217,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
+- Fix the Item List showing the old pet drops from before 0.28: Bal, Enderman, Flying Fish, Ghoul, Magma Cube, Megalodon, Scatha, Slug, Squid and Tarantula pets now drop as Common (e.g. Scatha 0.75%, Loch Emperor 5%, Magma Boss 2.5%, Great White Shark 2.5%, Inkling 0.5%), the missing Common / Uncommon / Rare pets are in the Item List, and every pet's Kat upgrades up to Legendary use the new costs (Hound too). The Scatha Tracker counts Common pet drops and shows the older Rare / Epic / Legendary counts only when you have any.
 - Fix Click to Translate (Chat > Translator) doing nothing: each player message now gets a [T] button (Translate Button, on by default) that translates it even when Hypixel's own click takes the message, the click no longer breaks on symbols in the message, public chat with a symbol after the name (♲) can be translated, MyMemory is tried when Google Translate fails, and a failed translation now says so in chat.
 - Fix Powder Chests sometimes missing a treasure chest: a chest on the block you just mined was dropped before Minecraft showed it, and right after "You uncovered a treasure chest!" the blocks around you are now checked for the new chest too.
 - Fix the game slowly filling its memory and stuttering more and more the longer it runs: with Revert Master Stars on, every item name seen was kept in memory.

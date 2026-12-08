@@ -329,7 +329,14 @@ public final class ItemListData {
                 if (!e.getValue().isJsonObject()) continue;
                 try {
                     JsonObject item = e.getValue().getAsJsonObject();
-                    if (!byId.containsKey(e.getKey())) addItem(item, byId, recipes, usages, craftText);
+                    // "replaceRecipes": NEU's recipes for this id are out of date (0.28's pets that now drop as
+                    // Common): drop every recipe it owns, then add these instead.
+                    if (item.has("replaceRecipes") && item.get("replaceRecipes").getAsBoolean() && byId.containsKey(e.getKey())) {
+                        String owner = e.getKey();
+                        recipes.values().forEach(list -> list.removeIf(r -> owner.equals(r.owner())));
+                        usages.values().forEach(list -> list.removeIf(r -> owner.equals(r.owner())));
+                        addRecipes(owner, item, recipes, usages, craftText);
+                    } else if (!byId.containsKey(e.getKey())) addItem(item, byId, recipes, usages, craftText);
                     else if (recipes.getOrDefault(e.getKey(), List.of()).isEmpty()) addRecipes(e.getKey(), item, recipes, usages, craftText);
                 } catch (Exception bad) {
                     System.err.println("[Sky2M] Item List: skipping extra item " + e.getKey() + ": " + bad);
