@@ -311,27 +311,27 @@ public final class Sky2MPriceTooltip {
             }
         }
         int count = Math.max(1, stack.getCount());
+        // For a sack in the Sacks menu, price everything stored in it.
+        int amount = count;
+        for (Component line : lines) {
+            Matcher m = SACK_STORED.matcher(ChatFormatting.stripFormatting(line.getString()).trim());
+            if (m.find()) {
+                amount = Math.max(1, Integer.parseInt(m.group(1).replace(",", "")));
+                break;
+            }
+        }
 
         // Order: NPC sell price, then auction prices, or for bazaar items (not on the auction house) the bazaar
         // insta-buy and insta-sell price in their place.
         if (config.npcPrice) {
             Double price = npcPrices.get(id);
-            if (price != null) lines.add(line("NPC Sell Price: ", ChatFormatting.YELLOW, price, count));
+            if (price != null) lines.add(line("NPC Sell Price: ", ChatFormatting.YELLOW, price, amount));
         }
         boolean onAuctionHouse = lowestBins().containsKey(apiId) || threeDayAverage().containsKey(apiId) || PriceHistory.get(apiId) != null;
         if (!onAuctionHouse && bazaarBuy().containsKey(apiId)) {
             if (!config.bazaar && !config.lowestBin && !config.threeDayAverage) {
                 Sky2MRecipeCost.addLines(config, id, apiId, count, lines);
                 return;
-            }
-            // For a sack in the Sacks menu, price everything stored in it.
-            int amount = count;
-            for (Component line : lines) {
-                Matcher m = SACK_STORED.matcher(ChatFormatting.stripFormatting(line.getString()).trim());
-                if (m.find()) {
-                    amount = Math.max(1, Integer.parseInt(m.group(1).replace(",", "")));
-                    break;
-                }
             }
             Double buy = bazaarBuy().get(apiId), sell = bazaarSell().get(apiId);
             lines.add(buy == null || buy <= 0 ? noData("Bazaar Insta-Buy: ") : line("Bazaar Insta-Buy: ", ChatFormatting.GOLD, buy, amount));
