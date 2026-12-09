@@ -51,6 +51,20 @@ public final class ProfileViewerScreen extends Screen {
     /** The space between skill bars on the main page. */
     static final int SKILL_STEP = 18;
 
+    /**
+     * A pet's head: NEU's item at its rarity, else the same pet at another rarity (a Special or tier-boosted one NEU
+     * only has at others), else the head seen in game (PetHeads, for pets NEU doesn't have at all), else a bone.
+     */
+    static ItemStack petIcon(Pet pet) {
+        ItemStack stack = ProfileItems.icon(pet.itemId());
+        for (int tier = 5; stack.is(Items.BARRIER) && tier >= 0; tier--) stack = ProfileItems.icon(pet.type() + ";" + tier);
+        if (stack.is(Items.BARRIER)) {
+            ItemStack seen = PetHeads.head(pet.type());
+            stack = seen != null ? seen : new ItemStack(Items.BONE);
+        }
+        return stack;
+    }
+
     enum Page {
         MAIN("Main", Items.PLAYER_HEAD), DUNGEONS("Dungeons", Items.WITHER_SKELETON_SKULL), SLAYERS("Slayers", Items.GOLDEN_SWORD),
         INVENTORIES("Inventories", Items.CHEST), PETS("Pets", Items.BONE), COLLECTIONS("Collections", Items.ITEM_FRAME),
@@ -786,8 +800,7 @@ public final class ProfileViewerScreen extends Screen {
             if (index >= pets.size()) continue;
             Pet pet = pets.get(index);
             if (pet.active()) g.outline(x, y, SLOT, SLOT, 0xFF55FF55);
-            ItemStack stack = ProfileItems.icon(pet.itemId());
-            if (stack.is(Items.BARRIER)) stack = new ItemStack(Items.BONE);
+            ItemStack stack = petIcon(pet);
             g.item(stack, x + 1, y + 1);
             String lv = String.valueOf(pet.shownLevel());
             g.pose().pushMatrix();

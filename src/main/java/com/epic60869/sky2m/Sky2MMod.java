@@ -214,6 +214,7 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.misc.chat.PetDropRarity.init(); lap("PetDropRarity.init");
         com.epic60869.sky2m.features.misc.chat.ChatTranslator.init(); lap("ChatTranslator.init");
         com.epic60869.sky2m.features.profileviewer.ProfileViewer.init(); lap("ProfileViewer.init");
+        com.epic60869.sky2m.features.profileviewer.PetHeads.init(configDir); lap("PetHeads.init");
         com.epic60869.sky2m.features.misc.system.SearchOverlay.register(); lap("SearchOverlay.register");
         com.epic60869.sky2m.features.itemlist.ItemList.init(); lap("ItemList.init");
         com.epic60869.sky2m.features.slayer.SlayerTargetHighlight.init(); lap("SlayerTargetHighlight.init");
