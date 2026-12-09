@@ -161,7 +161,8 @@ public final class PowderChestChat {
         if (chest == null) return;
         boolean ready = true;
         for (int i = 0; i < 3; i++) {
-            if (chest.base[i] > 0 && last[i] >= 0 && gained(chest, i, false) < chest.base[i]) ready = false;
+            // Not read from the tab list yet counts as not caught up: wait (up to WAIT_MS) rather than show no real amount.
+            if (chest.base[i] > 0 && (last[i] < 0 || gained(chest, i, false) < chest.base[i])) ready = false;
         }
         if (ready || now - chest.closedAt > WAIT_MS) post(waiting.poll(), true);
     }
@@ -180,7 +181,7 @@ public final class PowderChestChat {
     }
 
     private static void post(Chest chest, boolean measure) {
-        MutableComponent line = Component.literal("Chest: ").withStyle(ChatFormatting.GOLD);
+        MutableComponent line = Component.empty();
         boolean first = true;
         for (int i = 0; i < 3; i++) {
             if (chest.base[i] <= 0) continue;
@@ -190,17 +191,19 @@ public final class PowderChestChat {
             line.append(Component.literal(NAMES[i] + " Powder ").withStyle(COLOURS[i]))
                 .append(Component.literal("x" + format(chest.base[i])).withStyle(ChatFormatting.DARK_GRAY));
             // Only a real amount at least the base one is believable: less means the tab list hadn't caught up.
-            if (real > chest.base[i]) {
+            if (real >= chest.base[i]) {
                 line.append(Component.literal(" (").withStyle(ChatFormatting.GRAY))
                     .append(Component.literal(format(real)).withStyle(COLOURS[i]))
                     .append(Component.literal(")").withStyle(ChatFormatting.GRAY));
             }
         }
-        if (first) line.append(Component.literal("no powder").withStyle(ChatFormatting.GRAY));
         for (String rare : chest.rare) {
-            line.append(Component.literal(" | ").withStyle(ChatFormatting.DARK_GRAY))
-                .append(Component.literal(rare).withStyle(ChatFormatting.DARK_PURPLE));
+            if (!first) line.append(Component.literal(" | ").withStyle(ChatFormatting.DARK_GRAY));
+            first = false;
+            line.append(Component.literal(rare).withStyle(ChatFormatting.DARK_PURPLE));
         }
+        // A chest with no powder and nothing rare shows no line at all.
+        if (first) return;
         MutableComponent hover = Component.literal("Chest loot").withStyle(ChatFormatting.GOLD);
         for (Component loot : chest.loot) hover.append(Component.literal("\n")).append(loot);
         hover.append(Component.literal("\n\nIn brackets: the powder you really got,\nwith every bonus, from your tab list.").withStyle(ChatFormatting.DARK_GRAY));
