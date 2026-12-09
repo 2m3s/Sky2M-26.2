@@ -176,6 +176,8 @@ public final class GardenVisitors {
         int entityId = -1;
         int nameTagEntityId = -1;
         Status status = Status.NEW;
+        /** The tab list marks a visitor you've never had before with "NEW!" after its name. */
+        boolean neverSeen;
         final Map<String, Integer> shoppingList = new LinkedHashMap<>();
         Integer offersAccepted;
         Integer pricePerCopper;
@@ -554,13 +556,26 @@ public final class GardenVisitors {
                 if (!inTab.containsKey(name)) visitors.remove(name);
             }
         }
-        for (Map.Entry<String, String> e : inTab.entrySet()) addVisitor(e.getKey(), e.getValue());
+        for (Map.Entry<String, String> e : inTab.entrySet()) addVisitor(e.getKey(), e.getValue()).neverSeen = TAB_NEW.contains(e.getKey());
         if (config.timer.enabled) updateTimer(lines, inTab.size(), config.timer);
+    }
+
+    /** Visitors the tab list last marked "NEW!" (never had before), by plain name. */
+    private static final Set<String> TAB_NEW = new HashSet<>();
+
+    /**
+     * A tab list visitor line's plain name: "Jotraeline Greatforge NEW!" (a visitor you've never had) is
+     * "Jotraeline Greatforge", the name its menu uses. Public for the game test.
+     */
+    public static String tabVisitorName(String line) {
+        String name = line.trim();
+        return name.endsWith(" NEW!") ? name.substring(0, name.length() - " NEW!".length()).trim() : name;
     }
 
     /** Visitor name -> its colour code, from the Visitors widget. */
     private static Map<String, String> visitorsInTab(List<Component> tab) {
         Map<String, String> out = new LinkedHashMap<>();
+        TAB_NEW.clear();
         int remaining = 0;
         boolean found = false;
         for (Component line : tab) {
@@ -576,7 +591,8 @@ public final class GardenVisitors {
                 found = false;
                 continue;
             }
-            String name = text.trim();
+            String name = tabVisitorName(text);
+            if (!name.equals(text.trim())) TAB_NEW.add(name);
             if (!name.isEmpty()) out.put(name, firstColour(SbcItems.legacy(line)));
             remaining--;
         }
@@ -599,10 +615,17 @@ public final class GardenVisitors {
         return visitor;
     }
 
+    /** When each visitor was last announced, so one visitor is announced once however it gets re-added. */
+    private static final Map<String, Long> ANNOUNCED = new HashMap<>();
+    private static final long ANNOUNCE_AGAIN_MS = 60_000;
+
     private static void onVisitorArrival(Visitor visitor) {
         visitorJustArrived = true;
         update();
-        if (System.currentTimeMillis() - lastWorldSwitch < 3000) return;
+        long now = System.currentTimeMillis();
+        if (now - lastWorldSwitch < 3000) return;
+        Long last = ANNOUNCED.put(visitor.name, now);
+        if (last != null && now - last < ANNOUNCE_AGAIN_MS) return;
         VisitorConfig config = config();
         if (config == null) return;
         if (config.notificationTitle) Sky2MAlerts.title(SbcItems.parseLegacy("§eNew Visitor"), Component.empty(), false);
@@ -1589,6 +1612,7 @@ public final class GardenVisitors {
                 continue;
             }
             StringBuilder line = new StringBuilder(" §7- ").append(visitor.displayName());
+            if (visitor.neverSeen) line.append(" §e§lNEW!");
             if (config.itemPreview) {
                 GardenVisitorData data = repoVisitors.get(visitor.name);
                 if (data == null) line.append(" §7(§c?§7)");
