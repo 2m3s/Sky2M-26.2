@@ -33,6 +33,8 @@ public final class CrystalHollowsWalls {
     private static final float ALPHA = 60 / 255f;
     /** A wall shows from this many blocks away, at full strength from {@link #FULL} in. */
     private static final double RANGE = 24, FULL = 6;
+    /** Walls are cut to this many blocks around you (well past {@link #RANGE}, so the cut is never seen). */
+    private static final double CLIP = 64;
     /** Where you are this frame, for each wall's distance. */
     private static Vec3 viewer = Vec3.ZERO;
     /** Walls are pushed this far out of the zone you're in, so they don't flicker against each other. */
@@ -143,13 +145,38 @@ public final class CrystalHollowsWalls {
         quad(out, corner, up, alongZ, area);
     }
 
-    /** The parallelogram with corners a, b, c and b + c - a, drawn from both sides, when you're near it. */
+    /**
+     * The rectangle with corners a, b, c and b + c - a, drawn from both sides when you're near it. Every wall here is
+     * flat along one axis, so it's cut down to the part within {@link #CLIP} blocks of you: a quad hundreds of blocks
+     * long gets clipped badly against the camera and seems to slide as you turn. It's drawn with depth, so blocks in
+     * front of it hide it, like SkyHanni's, which is what keeps it looking fixed in place.
+     */
     private static void quad(PrimitiveCollector out, Vec3 a, Vec3 b, Vec3 c, Area area) {
         Vec3 d = b.add(c).subtract(a);
         float alpha = (float) (ALPHA * fade(distance(viewer, a, b, c, d)));
         if (alpha <= 0) return;
-        out.submitQuad(new Vec3[]{a, b, d, c}, area.rgb, alpha, true);
-        out.submitQuad(new Vec3[]{a, c, d, b}, area.rgb, alpha, true);
+        double minX = Math.max(min(a.x, b.x, c.x, d.x), viewer.x - CLIP), maxX = Math.min(max(a.x, b.x, c.x, d.x), viewer.x + CLIP);
+        double minY = Math.max(min(a.y, b.y, c.y, d.y), viewer.y - CLIP), maxY = Math.min(max(a.y, b.y, c.y, d.y), viewer.y + CLIP);
+        double minZ = Math.max(min(a.z, b.z, c.z, d.z), viewer.z - CLIP), maxZ = Math.min(max(a.z, b.z, c.z, d.z), viewer.z + CLIP);
+        if (minX > maxX || minY > maxY || minZ > maxZ) return;
+        Vec3[] rect;
+        if (maxX - minX < 1e-6) {
+            rect = new Vec3[]{new Vec3(minX, minY, minZ), new Vec3(minX, maxY, minZ), new Vec3(minX, maxY, maxZ), new Vec3(minX, minY, maxZ)};
+        } else if (maxZ - minZ < 1e-6) {
+            rect = new Vec3[]{new Vec3(minX, minY, minZ), new Vec3(minX, maxY, minZ), new Vec3(maxX, maxY, minZ), new Vec3(maxX, minY, minZ)};
+        } else {
+            rect = new Vec3[]{new Vec3(minX, minY, minZ), new Vec3(maxX, minY, minZ), new Vec3(maxX, minY, maxZ), new Vec3(minX, minY, maxZ)};
+        }
+        out.submitQuad(rect, area.rgb, alpha, false);
+        out.submitQuad(new Vec3[]{rect[0], rect[3], rect[2], rect[1]}, area.rgb, alpha, false);
+    }
+
+    private static double min(double a, double b, double c, double d) {
+        return Math.min(Math.min(a, b), Math.min(c, d));
+    }
+
+    private static double max(double a, double b, double c, double d) {
+        return Math.max(Math.max(a, b), Math.max(c, d));
     }
 
     /** 1 within {@link #FULL} blocks, 0 from {@link #RANGE}, in between linearly. Public for the game test. */
