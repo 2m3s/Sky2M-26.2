@@ -37,14 +37,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 
 /**
- * Click to translate, like SkyHanni's Translator: player chat messages can be clicked (or their [T] button) to
+ * Click to translate, like SkyHanni's Translator: player chat messages can be clicked (or their optional [T] button) to
  * translate them into your language, and /s2 translate &lt;language&gt; &lt;message&gt; translates your own message
  * and copies it, ready to paste. Uses Google Translate's free endpoint (the same as SkyHanni), and MyMemory when
  * Google fails; only what you click or type is sent.
  * <p>
  * The click runs {@code /s2 translatechat <id>}: the message itself stays here under that id, so no character in it
- * can break the command. Clicks Hypixel already put on the message (a player's profile, an item link) win over the
- * message's own click, which is why the [T] button exists.
+ * can break the command. Before the ": " Hypixel's own clicks stay (the player's name opens their profile); after it,
+ * the message text translates, even where Hypixel put a click on the whole line. Item links and web links keep theirs.
  */
 public final class ChatTranslator {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
@@ -78,6 +78,43 @@ public final class ChatTranslator {
         return m.group("message").trim();
     }
 
+    /**
+     * The line rebuilt part by part: up to the first ": " (rank and name) every part keeps its own click; after it the
+     * message text gets the translate click, even when Hypixel set a click on the whole line (which every part would
+     * otherwise inherit). Parts showing an item or opening a link keep theirs.
+     */
+    public static MutableComponent clickable(Component component, ClickEvent click, HoverEvent hover) {
+        MutableComponent out = Component.empty();
+        boolean[] body = {false};
+        StringBuilder seen = new StringBuilder();
+        component.visit((style, text) -> {
+            if (text.isEmpty()) return java.util.Optional.empty();
+            Style own = style;
+            if (body[0]) own = keepsClick(style) ? style : style.withClickEvent(click).withHoverEvent(hover);
+            else {
+                int before = seen.length();
+                seen.append(text);
+                int colon = seen.indexOf(": ");
+                if (colon >= 0) {
+                    // The part holding the ": " splits: name side as Hypixel made it, message side translates.
+                    int cut = Math.max(0, Math.min(text.length(), colon + 2 - before));
+                    if (cut > 0) out.append(Component.literal(text.substring(0, cut)).setStyle(style));
+                    body[0] = true;
+                    text = text.substring(cut);
+                    if (text.isEmpty()) return java.util.Optional.empty();
+                    own = keepsClick(style) ? style : style.withClickEvent(click).withHoverEvent(hover);
+                }
+            }
+            out.append(Component.literal(text).setStyle(own));
+            return java.util.Optional.empty();
+        }, Style.EMPTY);
+        return out;
+    }
+
+    private static boolean keepsClick(Style style) {
+        return style.getHoverEvent() instanceof HoverEvent.ShowItem || style.getClickEvent() instanceof ClickEvent.OpenUrl;
+    }
+
     public static void init() {
         ClientReceiveMessageEvents.MODIFY_GAME.register((component, overlay) -> {
             FeatureConfigs.Translator c = config();
@@ -93,9 +130,7 @@ public final class ChatTranslator {
             }
             ClickEvent click = new ClickEvent.RunCommand("/s2 translatechat " + id);
             HoverEvent hover = new HoverEvent.ShowText(Component.literal("Click to translate into " + c.language).withStyle(ChatFormatting.GRAY));
-            // Each part keeps its own click (a profile, an item link, a [Party Finder] button); the rest translates.
-            MutableComponent out = component.copy();
-            out.withStyle(style -> style.getClickEvent() != null ? style : style.withClickEvent(click).withHoverEvent(hover));
+            MutableComponent out = clickable(component, click, hover);
             if (c.button) {
                 out.append(Component.literal(" [T]").setStyle(Style.EMPTY.withColor(ChatFormatting.DARK_AQUA)
                     .withBold(false).withItalic(false).withUnderlined(false).withStrikethrough(false).withObfuscated(false)

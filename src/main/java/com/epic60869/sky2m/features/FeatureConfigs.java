@@ -4574,14 +4574,14 @@ public final class FeatureConfigs {
         }
 
         @Expose
-        @ConfigOption(name = "Click to Translate", desc = "Click a player's chat message (or its [T] button) to translate it into your language below. /s2 translate <language> <message> translates your own message and copies it, ready to paste. Uses Google Translate, with MyMemory when Google fails: only what you click or type is sent.")
+        @ConfigOption(name = "Click to Translate", desc = "Click a player's chat message to translate it into your language below. /s2 translate <language> <message> translates your own message and copies it, ready to paste. Uses Google Translate, with MyMemory when Google fails: only what you click or type is sent.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Translate Button", desc = "Add a small [T] at the end of each player message that translates it, which works even where Hypixel's own click (like opening the player's profile) takes the message.")
+        @ConfigOption(name = "Translate Button", desc = "Also add a small [T] at the end of each player message that translates it. Off by default: clicking the message itself translates it.")
         @ConfigEditorBoolean
-        public boolean button = true;
+        public boolean button = false;
 
         @Expose
         @ConfigOption(name = "Your Language", desc = "What clicked messages are translated into.")

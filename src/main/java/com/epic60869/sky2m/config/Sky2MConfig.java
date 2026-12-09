@@ -150,7 +150,7 @@ public final class Sky2MConfig extends Config {
 
         /** Which changed defaults this config has already been given (see migrateConfigShape). */
         @Expose
-        public int defaultsVersion = 9;
+        public int defaultsVersion = 10;
     }
 
     public static final class Gui {
@@ -2963,6 +2963,13 @@ public final class Sky2MConfig extends Config {
             String right = itemList.has("rightClick") ? itemList.get("rightClick").getAsString() : "WIKI";
             if (right.equals("WIKI") || right.equals("RECIPE")) itemList.addProperty("rightClick", "USAGE");
             general.addProperty("defaultsVersion", 9);
+            changed = true;
+        }
+        if (defaults < 10) {
+            // Chat > Translator: clicking the message itself translates it now, so the [T] button is off by default.
+            JsonObject translator = childObject(childObject(root, "chat"), "translator");
+            translator.addProperty("button", false);
+            general.addProperty("defaultsVersion", 10);
             changed = true;
         }
 
