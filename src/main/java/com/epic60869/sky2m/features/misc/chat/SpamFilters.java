@@ -262,11 +262,13 @@ public final class SpamFilters {
 
         // Powder mining chest blocks: the ▬ lines open and close them, everything in between belongs to them.
         if (c.powderMining != Mode.SHOW && Sky2MLocation.inMiningIsland()) {
-            if (POWDER_WRAPPER.matcher(text).matches()) {
+            // Mining > Powder Chests' Hide Other Loot / Compact Powder handle the reward block themselves.
+            boolean chestChat = com.epic60869.sky2m.features.mining.extras.PowderChestChat.active();
+            if (!chestChat && POWDER_WRAPPER.matcher(text).matches()) {
                 inPowderRewards = !inPowderRewards;
                 return c.powderMining;
             }
-            if (inPowderRewards) {
+            if (inPowderRewards && !chestChat) {
                 if (POWDER_INSIDE.matcher(raw).matches()) return c.powderMining;
                 inPowderRewards = false;
             }

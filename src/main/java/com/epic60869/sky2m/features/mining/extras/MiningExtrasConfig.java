@@ -129,6 +129,21 @@ public final class MiningExtrasConfig {
         @ConfigOption(name = "Where To Look", desc = "Mark the lockpick spot (the particles Hypixel shows on the chest) with a green box, and point the line at it.")
         @ConfigEditorBoolean
         public boolean aimHelper = true;
+
+        @Expose
+        @ConfigOption(name = "Hide Other Loot", desc = "In the chest reward message, hide everything but the powder: gemstones, Goblin Eggs, essence, Treasurite, Robot Parts and the rest. Hover the reward line to see all of it.")
+        @ConfigEditorBoolean
+        public boolean hideLoot = true;
+
+        @Expose
+        @ConfigOption(name = "Keep Rare Loot", desc = "With Hide Other Loot, still show the rare rewards: Flawless gemstones, Pickonimbus 2000, Prehistoric Egg and Blue Goblin Egg.")
+        @ConfigEditorBoolean
+        public boolean keepRare = true;
+
+        @Expose
+        @ConfigOption(name = "Compact Powder", desc = "Squash the whole chest reward message into one line with the powder you really got (2x Powder, HOTM, Sky Mall and pet bonuses included, read from your tab list) next to the amount the message says.")
+        @ConfigEditorBoolean
+        public boolean compact = true;
     }
 
     public static final class FossilExcavator {

@@ -11,6 +11,7 @@ public final class MiningExtras {
         MineshaftStats.init();
         PowderTrackerHud.init();
         PowderChestHelper.init();
+        PowderChestChat.init();
         FossilSolver.init();
         ExcavatorProfit.init(configDir);
     }

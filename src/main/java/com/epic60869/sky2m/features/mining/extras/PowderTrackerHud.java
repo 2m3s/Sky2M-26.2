@@ -198,7 +198,8 @@ public final class PowderTrackerHud {
         return new long[]{flawless, fine, flawed, rough % 80};
     }
 
-    private static void read(long now) {
+    /** The powder the sidebar and tab list show now, {Mithril, Gemstone, Glacite}; -1 where none is shown. */
+    public static long[] shownPowder() {
         List<String> all = new ArrayList<>(Sky2MLocation.scoreboard());
         all.addAll(Sky2MLocation.teamLines());
         long[] seen = {-1, -1, -1};
@@ -215,6 +216,11 @@ public final class PowderTrackerHud {
                 } catch (NumberFormatException ignored) {}
             }
         }
+        return seen;
+    }
+
+    private static void read(long now) {
+        long[] seen = shownPowder();
         for (Type type : Type.values()) {
             int i = type.ordinal();
             if (seen[i] < 0) continue;
