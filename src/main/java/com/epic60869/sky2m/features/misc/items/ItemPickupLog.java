@@ -365,8 +365,9 @@ public final class ItemPickupLog {
         String legacy = com.epic60869.sky2m.features.sbc.SbcItems.legacy(stack.getHoverName());
         // A Prehistoric Egg's name is gold whatever its rarity; the rarity it's at now is in its lore.
         if (id.equals("PREHISTORIC_EGG")) {
-            String eggTier = loreRarity(stack);
-            if (eggTier != null) return hatchName(legacy, eggTier);
+            String eggTier = eggRarity(AttributeShards.lore(stack));
+            if (eggTier == null) eggTier = RepoItems.tier(id);
+            return hatchName(legacy, eggTier == null ? "COMMON" : eggTier);
         }
         if (legacy.startsWith("§") && legacy.length() > 1 && isColour(legacy.charAt(1))) return legacy;
         // The item's own lore first: some items change rarity (a Prehistoric Egg is Common until it walks far enough),
@@ -378,6 +379,20 @@ public final class ItemPickupLog {
 
     private static boolean isColour(char code) {
         return "0123456789abcdefABCDEF".indexOf(code) >= 0;
+    }
+
+    /**
+     * A Prehistoric Egg's rarity from its lore, or null: the last line anywhere in it that is a rarity in capitals
+     * ("COMMON", or "a COMMON a" once recombobulated), so lines added after it don't hide it. Public for the game test.
+     */
+    public static String eggRarity(List<String> lore) {
+        for (int i = lore.size() - 1; i >= 0; i--) {
+            String line = lore.get(i).replaceAll("^\\S\\s+|\\s+\\S$", "").trim();
+            if (line.isEmpty() || !line.equals(line.toUpperCase(Locale.ROOT))) continue;
+            var rarity = Sky2MItemRarity.containsName(line);
+            if (rarity.isPresent() && rarity.get() != Sky2MItemRarity.UNKNOWN) return rarity.get().name();
+        }
+        return null;
     }
 
     /** The rarity in the item's last lore lines ("LEGENDARY ACCESSORY"), or null. */
