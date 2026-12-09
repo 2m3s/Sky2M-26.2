@@ -75,6 +75,10 @@ public final class MiningEventsHud {
     /** The event on this server from the boss bar, with the time it says is left. */
     private static String currentEvent;
     private static long currentEnds;
+    /** When the boss bar last named the event: the bar takes turns with other text, so the event is kept in between. */
+    private static long currentSeenAt;
+    /** How long the event is kept while the boss bar shows something else, as long as its time hasn't run out. */
+    private static final long BAR_GAP_MS = 30_000;
     private static long lastStartAlert;
 
     private MiningEventsHud() {}
@@ -162,8 +166,18 @@ public final class MiningEventsHud {
                 ends = parseTime(active.group(3));
             }
         }
+        long now = System.currentTimeMillis();
+        if (found == null) {
+            // The bar is showing something else for a moment: keep the event until its time is up.
+            boolean stillRunning = currentEnds <= 0 || now < currentEnds;
+            if (currentEvent != null && stillRunning && now - currentSeenAt < BAR_GAP_MS) return;
+            currentEvent = null;
+            currentEnds = 0;
+            return;
+        }
         currentEvent = found;
-        currentEnds = ends > 0 ? System.currentTimeMillis() + ends : 0;
+        currentEnds = ends > 0 ? now + ends : 0;
+        currentSeenAt = now;
     }
 
     /** "01:03" -> 63000 ms, "1:02:03" too; 0 when it isn't a time. */
