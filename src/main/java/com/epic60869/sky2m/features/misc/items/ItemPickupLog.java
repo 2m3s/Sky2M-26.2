@@ -57,6 +57,13 @@ public final class ItemPickupLog {
 
     /** SkyHanni's shop pattern: "Mite Gel x33" in a shop is the same item as "Mite Gel". */
     private static final RepoPattern SHOP_AMOUNT = RepoPattern.of("misc.items.ItemPickupLog.SHOP_AMOUNT", "^(?<name>.+?)(?: x\\d+)?$");
+    /** "CONGRATULATIONS! Your prehistoric egg hatched into a Common Armadillo!": the rarity both log lines take. */
+    private static final RepoPattern EGG_HATCHED = RepoPattern.of("misc.items.ItemPickupLog.EGG_HATCHED",
+        "^CONGRATULATIONS! Your prehistoric egg hatched into an? (\\w+) Armadillo!$");
+    /** How long around the hatch message the egg and Armadillo lines are recoloured. */
+    private static final long HATCH_MS = 5_000;
+    private static String hatchTier;
+    private static long hatchedAt;
     private static final RepoPattern PET_LEVEL = RepoPattern.of("misc.items.ItemPickupLog.PET_LEVEL", "^\\[Lvl \\d+] ");
     private static final List<String> PET_TIERS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
     private static final String COINS = "coins";
@@ -110,6 +117,18 @@ public final class ItemPickupLog {
             String id = idFromName(name);
             String display = repoName(id, titleCase(name));
             add(key(id, display), display, icon(id, null), id, delta);
+        });
+        Sky2MChat.onChat(message -> {
+            Matcher hatched = EGG_HATCHED.matcher(message.text().trim());
+            if (!hatched.matches()) return;
+            hatchTier = hatched.group(1).toUpperCase(Locale.ROOT);
+            hatchedAt = System.currentTimeMillis();
+            // The log may already show them (the items can change before the message comes).
+            for (Map<String, Entry> side : List.of(ADDED, REMOVED)) {
+                side.forEach((key, entry) -> {
+                    if (hatchItem(key) && System.currentTimeMillis() - entry.changedAt < HATCH_MS) entry.name = hatchName(entry.name);
+                });
+            }
         });
         Sky2MChat.onChat(message -> {
             FeatureConfigs.ItemPickupLog c = config();
@@ -280,6 +299,8 @@ public final class ItemPickupLog {
         Entry other = opposite.get(key);
         if (other != null) other.changedAt = now;
         Entry e = target.computeIfAbsent(key, k -> new Entry());
+        // A hatching Prehistoric Egg and its Armadillo show their rarity as gold for a moment: use the hatch message's.
+        if (hatchTier != null && hatchItem(key) && now - hatchedAt < HATCH_MS) name = hatchName(name);
         e.name = name;
         e.icon = icon;
         e.priceId = priceId;
@@ -295,6 +316,20 @@ public final class ItemPickupLog {
     }
 
     // ------------------------------------------------------------------------------------------------ names
+
+    /** Whether a log key is the Prehistoric Egg or an Armadillo pet. */
+    private static boolean hatchItem(String key) {
+        return key.startsWith("PREHISTORIC_EGG|") || key.contains("armadillo");
+    }
+
+    /** {@code name} without its colour codes, in the hatch message's rarity colour. Public for the game test. */
+    public static String hatchName(String name) {
+        return hatchName(name, hatchTier);
+    }
+
+    public static String hatchName(String name, String tier) {
+        return RepoItems.tierColour(tier) + name.replaceAll("§.", "");
+    }
 
     /**
      * The item's name in its rarity colour, like SkyHanni's dynamicName: pets as "Slug" (without "[Lvl 1]") in the
@@ -328,6 +363,11 @@ public final class ItemPickupLog {
             return repo != null ? repo : "§c?";
         }
         String legacy = com.epic60869.sky2m.features.sbc.SbcItems.legacy(stack.getHoverName());
+        // A Prehistoric Egg's name is gold whatever its rarity; the rarity it's at now is in its lore.
+        if (id.equals("PREHISTORIC_EGG")) {
+            String eggTier = loreRarity(stack);
+            if (eggTier != null) return hatchName(legacy, eggTier);
+        }
         if (legacy.startsWith("§") && legacy.length() > 1 && isColour(legacy.charAt(1))) return legacy;
         // The item's own lore first: some items change rarity (a Prehistoric Egg is Common until it walks far enough),
         // while the item list only knows one.
