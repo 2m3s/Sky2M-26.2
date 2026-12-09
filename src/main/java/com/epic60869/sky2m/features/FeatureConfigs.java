@@ -2115,6 +2115,16 @@ public final class FeatureConfigs {
         public boolean wishingCompassSolver = true;
 
         @Expose
+        @ConfigOption(name = "Area Walls", desc = "In the Crystal Hollows, show see-through coloured walls between its zones: Jungle (pink), Mithril Deposits (green), Goblin Holdout (gold), Precursor Remnants (blue), the Nucleus (white) and the Magma Fields' heat line (red). After SkyHanni's Area Walls.")
+        @ConfigEditorBoolean
+        public boolean areaWalls = true;
+
+        @Expose
+        @ConfigOption(name = "Area Walls In Nucleus", desc = "Also show the Area Walls while you're inside the Nucleus.")
+        @ConfigEditorBoolean
+        public boolean areaWallsInNucleus = false;
+
+        @Expose
         @ConfigOption(name = "Pickaxe Ability HUD", desc = "Cooldown of your pickaxe ability (Mining Speed Boost, Pickobulus, ...) on the mining islands (Gold Mine, Deep Caverns, Dwarven Mines, Crystal Hollows, Mineshafts). Move it in /s2 gui.")
         @ConfigEditorBoolean
         public boolean pickaxeAbilityHud = true;
