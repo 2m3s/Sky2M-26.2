@@ -23,8 +23,14 @@ import java.util.regex.Matcher;
  * Mining > Powder Chests' chat options, like SkyHanni's Powder Mining filter and Actual Gemstone Powder: the treasure
  * chest reward message (between its two ▬ lines) is held back, then shown with only the powder (and rare loot), or
  * squashed into one line. That line gives the powder you really got next to what the message says: Hypixel writes the
- * base amount, while 2x Powder, HOTM, Sky Mall and pet bonuses are added on top. The real amount is read from the tab
- * list's powder, which goes up just before or after the message, rather than rebuilt from every bonus.
+ * base amount, while 2x Powder, HOTM, the drill, Sky Mall, the Scatha pet and attribute shards are added on top.
+ * <p>
+ * SkyHanni adds those bonuses up from your HOTM, pet and shard levels. Sky2M doesn't track all of those, so it learns
+ * the steady part (HOTM, drill, pet, shards) from the tab list instead: a chest that opened on its own is checked
+ * against how much the tab list's powder went up, and the middle of the last few of those is kept per powder type.
+ * 2x Powder and Sky Mall's +15% come and go, so they're divided out of what was learned and applied as they are now.
+ * The line is posted straight away with the amount that gives; until a chest has been measured only 2x Powder and Sky
+ * Mall are counted.
  */
 public final class PowderChestChat {
     private static final RepoPattern WRAPPER = RepoPattern.of("mining.extras.PowderChestChat.WRAPPER", "^▬{64}$");
@@ -37,25 +43,38 @@ public final class PowderChestChat {
         "^ {4}(?:\\S )?(?:Flawless \\w+ Gemstone|Pickonimbus 2000|Prehistoric Egg|Blue Goblin Egg)(?: x[\\d,]+)?\\s*$");
     private static final String[] NAMES = {"Mithril", "Gemstone", "Glacite"};
     private static final ChatFormatting[] COLOURS = {ChatFormatting.DARK_GREEN, ChatFormatting.LIGHT_PURPLE, ChatFormatting.AQUA};
-    /** A block that never closes is let through after this; a summary waits this long for the tab list to catch up. */
+    /** A block that never closes is let through after this; the tab list is watched this long after a chest. */
     private static final long BLOCK_MS = 2_000, WAIT_MS = 3_000;
     /** Tab list powder that went up this long before the message still counts for it. */
     private static final long EARLY_MS = 1_500;
+    /** A chest is only measured when no other chest opened this close to it. */
+    private static final long ALONE_MS = 4_000;
+    private static final RepoPattern SKY_MALL = RepoPattern.of("mining.extras.PowderChestChat.SKY_MALL", "^New buff: (.+)$");
+    private static final RepoPattern SKY_MALL_POWDER = RepoPattern.of("mining.extras.PowderChestChat.SKY_MALL_POWDER",
+        "^Gain \\+(\\d+)% more Powder while mining\\.?$");
 
     private record Gain(long at, int type, long amount) {}
 
-    /** A chest's message, waiting for the tab list to show its real powder. */
+    /** A chest's message, kept a few seconds to learn the multiplier from the tab list. */
     private static final class Chest {
         final long closedAt = System.currentTimeMillis();
         final long[] base = new long[3];
         final List<Component> loot = new ArrayList<>();
         final List<String> rare = new ArrayList<>();
+        /** 2x Powder times Sky Mall when it opened, divided out of what it teaches. */
+        double passing = 1;
     }
 
     private static final List<Component> block = new ArrayList<>();
     private static boolean inBlock;
     private static long blockStart;
     private static final Deque<Chest> waiting = new ArrayDeque<>();
+    /** Multipliers measured per powder type (2x Powder and Sky Mall taken out), newest last. */
+    @SuppressWarnings("unchecked")
+    private static final Deque<Double>[] samples = new Deque[]{new ArrayDeque<Double>(), new ArrayDeque<Double>(), new ArrayDeque<Double>()};
+    private static final int SAMPLES = 5;
+    /** Sky Mall's powder bonus right now (0.15), 0 for another buff or while unknown. */
+    private static double skyMall;
     private static final Deque<Gain> gains = new ArrayDeque<>();
     private static final long[] last = {-1, -1, -1};
     private static int ticks;
@@ -75,6 +94,12 @@ public final class PowderChestChat {
 
     public static void init() {
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || allow(message));
+        com.epic60869.sky2m.features.core.Sky2MChat.onChat(message -> {
+            Matcher buff = SKY_MALL.matcher(message.text().trim());
+            if (!buff.matches()) return;
+            Matcher powder = SKY_MALL_POWDER.matcher(buff.group(1).trim());
+            skyMall = powder.matches() ? Integer.parseInt(powder.group(1)) / 100.0 : 0;
+        });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> tick(mc));
     }
 
@@ -127,7 +152,9 @@ public final class PowderChestChat {
                 } else if (!c.hideLoot) kept.add(line);
             } else if (!raw.isBlank()) kept.add(line);
         }
-        if (c.compact) waiting.add(chest);
+        chest.passing = passing();
+        waiting.add(chest);
+        if (c.compact) post(chest);
         else kept.forEach(PowderChestChat::show);
     }
 
@@ -145,7 +172,7 @@ public final class PowderChestChat {
         if (mc.player == null || !Sky2MLocation.inMiningIsland()) {
             java.util.Arrays.fill(last, -1);
             gains.clear();
-            while (!waiting.isEmpty()) post(waiting.poll(), false);
+            waiting.clear();
             return;
         }
         if (++ticks % 5 == 0) {
@@ -157,14 +184,40 @@ public final class PowderChestChat {
             }
             while (!gains.isEmpty() && now - gains.peek().at() > 15_000) gains.poll();
         }
-        Chest chest = waiting.peek();
-        if (chest == null) return;
-        boolean ready = true;
-        for (int i = 0; i < 3; i++) {
-            // Not read from the tab list yet counts as not caught up: wait (up to WAIT_MS) rather than show no real amount.
-            if (chest.base[i] > 0 && (last[i] < 0 || gained(chest, i, false) < chest.base[i])) ready = false;
+        // Learn from chests once the tab list has had time to catch up; only one opened on its own says anything.
+        while (!waiting.isEmpty() && now - waiting.peek().closedAt > WAIT_MS) {
+            Chest chest = waiting.poll();
+            boolean alone = chest.closedAt - previous >= ALONE_MS
+                && waiting.stream().noneMatch(o -> o.closedAt - chest.closedAt < ALONE_MS);
+            for (int i = 0; i < 3; i++) {
+                if (chest.base[i] <= 0 || last[i] < 0) continue;
+                long real = gained(chest, i, true);
+                double ratio = real / (double) chest.base[i] / chest.passing;
+                // Bonuses only add, and never more than a few times over: anything else is a mixed-up reading.
+                if (alone && ratio >= 1 && ratio <= 6) {
+                    samples[i].add(ratio);
+                    while (samples[i].size() > SAMPLES) samples[i].poll();
+                }
+            }
+            previous = chest.closedAt;
         }
-        if (ready || now - chest.closedAt > WAIT_MS) post(waiting.poll(), true);
+    }
+
+    /** When the chest before this one closed, to skip measuring chests opened right after another. */
+    private static long previous;
+
+    /** 2x Powder and Sky Mall, the bonuses that come and go. */
+    private static double passing() {
+        double m = "2x Powder".equals(com.epic60869.sky2m.features.mining.dwarven.MiningEventsHud.here()) ? 2 : 1;
+        return m * (1 + skyMall);
+    }
+
+    /** The middle of the measured multipliers for a powder type, or 1 before any chest was measured. */
+    private static double learned(int type) {
+        if (samples[type].isEmpty()) return 1;
+        List<Double> sorted = new ArrayList<>(samples[type]);
+        sorted.sort(null);
+        return sorted.get(sorted.size() / 2);
     }
 
     /** Tab list powder of {@code type} gained around this chest's message; {@code take} uses it up for the next chest. */
@@ -180,18 +233,18 @@ public final class PowderChestChat {
         return sum;
     }
 
-    private static void post(Chest chest, boolean measure) {
+    private static void post(Chest chest) {
         MutableComponent line = Component.empty();
         boolean first = true;
         for (int i = 0; i < 3; i++) {
             if (chest.base[i] <= 0) continue;
-            long real = measure && last[i] >= 0 ? gained(chest, i, true) : 0;
+            double multiplier = learned(i) * chest.passing;
+            long real = Math.round(chest.base[i] * multiplier);
             if (!first) line.append(Component.literal(" | ").withStyle(ChatFormatting.DARK_GRAY));
             first = false;
             line.append(Component.literal(NAMES[i] + " Powder ").withStyle(COLOURS[i]))
                 .append(Component.literal("x" + format(chest.base[i])).withStyle(ChatFormatting.DARK_GRAY));
-            // Only a real amount at least the base one is believable: less means the tab list hadn't caught up.
-            if (real >= chest.base[i]) {
+            if (multiplier > 1.001) {
                 line.append(Component.literal(" (").withStyle(ChatFormatting.GRAY))
                     .append(Component.literal(format(real)).withStyle(COLOURS[i]))
                     .append(Component.literal(")").withStyle(ChatFormatting.GRAY));
@@ -206,7 +259,9 @@ public final class PowderChestChat {
         if (first) return;
         MutableComponent hover = Component.literal("Chest loot").withStyle(ChatFormatting.GOLD);
         for (Component loot : chest.loot) hover.append(Component.literal("\n")).append(loot);
-        hover.append(Component.literal("\n\nIn brackets: the powder you really got,\nwith every bonus, from your tab list.").withStyle(ChatFormatting.DARK_GRAY));
+        hover.append(Component.literal("\n\nIn brackets: the powder you really got, with").withStyle(ChatFormatting.DARK_GRAY))
+            .append(Component.literal("\nevery bonus: 2x Powder and Sky Mall as they are").withStyle(ChatFormatting.DARK_GRAY))
+            .append(Component.literal("\nnow, the rest learned from earlier chests.").withStyle(ChatFormatting.DARK_GRAY));
         show(line.withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(hover))));
     }
 

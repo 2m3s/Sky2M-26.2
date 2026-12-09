@@ -141,7 +141,7 @@ public final class MiningExtrasConfig {
         public boolean keepRare = true;
 
         @Expose
-        @ConfigOption(name = "Compact Powder", desc = "Squash the whole chest reward message into one line with the powder you really got (2x Powder, HOTM, Sky Mall and pet bonuses included, read from your tab list) next to the amount the message says.")
+        @ConfigOption(name = "Compact Powder", desc = "Squash the whole chest reward message into one line with the powder you really got (2x Powder and Sky Mall as they are now, HOTM, drill, pet and shard bonuses learned from how much your tab list's powder went up on earlier chests) next to the amount the message says.")
         @ConfigEditorBoolean
         public boolean compact = true;
     }
