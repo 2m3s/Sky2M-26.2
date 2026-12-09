@@ -87,7 +87,16 @@ public final class PowderChestChat {
     private static Path file;
     private static final Gson GSON = new Gson();
 
-    private record Saved(double[][] samples, double skyMall, long skyMallAt) {}
+    private record Saved(double[][] samples, double skyMall, long skyMallAt, double[] hotm) {}
+    /**
+     * Each powder's steady bonus as the Heart of the Mountain item in /hotm states it ("Gemstone Powder: 98,814" then
+     * "(+29% more powder)"), as a multiplier with Sky Mall taken out, or 0 until /hotm has been opened. Saved, so it's
+     * known straight after a relaunch. Used before anything learned from the tab list.
+     */
+    private static final double[] hotm = new double[3];
+    private static final RepoPattern HOTM_POWDER = RepoPattern.of("mining.extras.PowderChestChat.HOTM_POWDER", "^(Mithril|Gemstone|Glacite) Powder: [\\d,]+$");
+    private static final RepoPattern HOTM_MORE = RepoPattern.of("mining.extras.PowderChestChat.HOTM_MORE", "^\\(\\+(\\d+(?:\\.\\d+)?)% more powder\\)$");
+    private static long lastHotmRead;
     private static final Deque<Gain> gains = new ArrayDeque<>();
     private static final long[] last = {-1, -1, -1};
     private static int ticks;
@@ -202,6 +211,10 @@ public final class PowderChestChat {
 
     private static void tick(Minecraft mc) {
         long now = System.currentTimeMillis();
+        if (now - lastHotmRead > 500) {
+            lastHotmRead = now;
+            readHotm(mc);
+        }
         if (inBlock && now - blockStart > BLOCK_MS) flush();
         if (mc.player == null || !Sky2MLocation.inMiningIsland()) {
             java.util.Arrays.fill(last, -1);
@@ -258,6 +271,7 @@ public final class PowderChestChat {
             }
             skyMall = read.skyMall();
             skyMallAt = read.skyMallAt();
+            if (read.hotm() != null) for (int i = 0; i < 3 && i < read.hotm().length; i++) if (read.hotm()[i] >= 1 && read.hotm()[i] <= 6) hotm[i] = read.hotm()[i];
         } catch (Exception ignored) {}
     }
 
@@ -267,8 +281,42 @@ public final class PowderChestChat {
             double[][] out = new double[3][];
             for (int i = 0; i < 3; i++) out[i] = samples[i].stream().mapToDouble(Double::doubleValue).toArray();
             Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(new Saved(out, skyMall, skyMallAt)), StandardCharsets.UTF_8);
+            Files.writeString(file, GSON.toJson(new Saved(out, skyMall, skyMallAt, hotm.clone())), StandardCharsets.UTF_8);
         } catch (Exception ignored) {}
+    }
+
+    /** While /hotm is open: reads each powder's "+N% more powder" off the Heart of the Mountain item. */
+    private static void readHotm(Minecraft mc) {
+        if (!(mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen)) return;
+        if (!"Heart of the Mountain".equals(Sky2MLocation.strip(screen.getTitle().getString()).trim())) return;
+        for (net.minecraft.world.inventory.Slot slot : screen.getMenu().slots) {
+            net.minecraft.world.item.ItemStack stack = slot.getItem();
+            if (stack.isEmpty() || !"Heart of the Mountain".equals(Sky2MLocation.strip(stack.getHoverName().getString()).trim())) continue;
+            double[] read = hotmBonus(com.epic60869.sky2m.features.hunting.AttributeShards.lore(stack));
+            boolean changed = false;
+            for (int i = 0; i < 3; i++) {
+                if (read[i] <= 0) continue;
+                double steady = read[i] / (1 + skyMall());
+                if (Math.abs(steady - hotm[i]) > 1e-6) {
+                    hotm[i] = steady;
+                    changed = true;
+                }
+            }
+            if (changed) save();
+            return;
+        }
+    }
+
+    /** {Mithril, Gemstone, Glacite} multipliers from the Heart of the Mountain item's lore (1.29 for +29%), 0 if not listed. Public for the game test. */
+    public static double[] hotmBonus(List<String> lore) {
+        double[] out = new double[3];
+        for (int i = 0; i + 1 < lore.size(); i++) {
+            Matcher type = HOTM_POWDER.matcher(lore.get(i).trim());
+            if (!type.matches()) continue;
+            Matcher more = HOTM_MORE.matcher(lore.get(i + 1).trim());
+            if (more.matches()) out[index(type.group(1))] = 1 + Double.parseDouble(more.group(1)) / 100;
+        }
+        return out;
     }
 
     /** 2x Powder and Sky Mall, the bonuses that come and go. */
@@ -279,6 +327,7 @@ public final class PowderChestChat {
 
     /** The middle of the measured multipliers for a powder type, or 1 before any chest was measured. */
     private static double learned(int type) {
+        if (hotm[type] > 0) return hotm[type];
         if (samples[type].isEmpty()) return 1;
         List<Double> sorted = new ArrayList<>(samples[type]);
         sorted.sort(null);

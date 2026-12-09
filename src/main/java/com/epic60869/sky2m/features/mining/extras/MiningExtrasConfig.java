@@ -141,7 +141,7 @@ public final class MiningExtrasConfig {
         public boolean keepRare = true;
 
         @Expose
-        @ConfigOption(name = "Compact Powder", desc = "Squash the whole chest reward message into one line with the powder you really got (2x Powder and Sky Mall as they are now, HOTM, drill, pet and shard bonuses learned from how much your tab list's powder went up on earlier chests) next to the amount the message says.")
+        @ConfigOption(name = "Compact Powder", desc = "Squash the whole chest reward message into one line with the powder you really got (2x Powder and Sky Mall as they are now, plus the +N% more powder the Heart of the Mountain item shows in /hotm, read and saved each time you open it; before that, learned from how much your tab list's powder went up on earlier chests) next to the amount the message says.")
         @ConfigEditorBoolean
         public boolean compact = true;
     }
