@@ -116,6 +116,11 @@ public final class MiningExtrasConfig {
         public boolean timer = true;
 
         @Expose
+        @ConfigOption(name = "Timer HUD", desc = "A HUD with the time left on the chest that despawns first and how many of your chests are still unopened. Move it in /s2 huds.")
+        @ConfigEditorBoolean
+        public boolean hud = true;
+
+        @Expose
         @ConfigOption(name = "Highlight Chests", desc = "Outline each chest in its timer colour, through walls.")
         @ConfigEditorBoolean
         public boolean highlight = true;

@@ -85,6 +85,27 @@ public final class PowderChestHelper {
         Sky2MChat.onChat(message -> onChat(message.text()));
         Sky2MLocation.onAreaChange(area -> clear());
         Sky2MWorldRender.register(PowderChestHelper::render);
+        com.epic60869.sky2m.features.core.Sky2MHuds.setting("powder_chest_timer", () -> config() != null && config().enabled && config().hud);
+        com.epic60869.sky2m.features.core.Sky2MHuds.register("powder_chest_timer", "Powder Chest Timer",
+            () -> active() && config().hud && !chests.isEmpty(), PowderChestHelper::hudLines,
+            java.util.List.of(hudLine(42_000, 3)), 8, 170);
+    }
+
+    /** The HUD: the time left on the chest that despawns first, and how many chests are still waiting to be opened. */
+    private static java.util.List<net.minecraft.network.chat.Component> hudLines() {
+        if (chests.isEmpty()) return java.util.List.of();
+        long now = System.currentTimeMillis();
+        long first = chests.values().stream().mapToLong(Long::longValue).min().orElse(now);
+        return java.util.List.of(hudLine(LIFETIME_MS - (now - first), chests.size()));
+    }
+
+    /** "Powder Chests: 42s (3 chests)", the seconds in the timer colour. Public for the game test. */
+    public static net.minecraft.network.chat.Component hudLine(long msLeft, int count) {
+        long seconds = Math.max(0, (msLeft + 999) / 1000);
+        return net.minecraft.network.chat.Component.literal("Powder Chests: ").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE)
+            .append(net.minecraft.network.chat.Component.literal(seconds + "s").withColor(timerColour(msLeft)))
+            .append(net.minecraft.network.chat.Component.literal(" (" + count + (count == 1 ? " chest)" : " chests)"))
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 
     private static void clear() {
