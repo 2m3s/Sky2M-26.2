@@ -11,6 +11,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 
+import com.google.gson.Gson;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.NumberFormat;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -75,6 +79,14 @@ public final class PowderChestChat {
     private static final int SAMPLES = 5;
     /** Sky Mall's powder bonus right now (0.15), 0 for another buff or while unknown. */
     private static double skyMall;
+    /** When Sky Mall's buff was last announced; it changes every SkyBlock day (20 minutes). */
+    private static long skyMallAt;
+    private static final long SKY_MALL_MS = 20 * 60_000;
+    /** The learned multipliers and Sky Mall's buff are kept here, so a relaunch doesn't start from scratch. */
+    private static Path file;
+    private static final Gson GSON = new Gson();
+
+    private record Saved(double[][] samples, double skyMall, long skyMallAt) {}
     private static final Deque<Gain> gains = new ArrayDeque<>();
     private static final long[] last = {-1, -1, -1};
     private static int ticks;
@@ -92,13 +104,17 @@ public final class PowderChestChat {
         return c != null && (c.hideLoot || c.compact) && Sky2MLocation.inMiningIsland();
     }
 
-    public static void init() {
+    public static void init(Path configDir) {
+        file = configDir.resolve("sky2m").resolve("powder_multipliers.json");
+        load();
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || allow(message));
         com.epic60869.sky2m.features.core.Sky2MChat.onChat(message -> {
             Matcher buff = SKY_MALL.matcher(message.text().trim());
             if (!buff.matches()) return;
             Matcher powder = SKY_MALL_POWDER.matcher(buff.group(1).trim());
             skyMall = powder.matches() ? Integer.parseInt(powder.group(1)) / 100.0 : 0;
+            skyMallAt = System.currentTimeMillis();
+            save();
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> tick(mc));
     }
@@ -197,6 +213,7 @@ public final class PowderChestChat {
                 if (alone && ratio >= 1 && ratio <= 6) {
                     samples[i].add(ratio);
                     while (samples[i].size() > SAMPLES) samples[i].poll();
+                    save();
                 }
             }
             previous = chest.closedAt;
@@ -206,10 +223,40 @@ public final class PowderChestChat {
     /** When the chest before this one closed, to skip measuring chests opened right after another. */
     private static long previous;
 
+    /** Sky Mall's bonus, or 0 once its SkyBlock day is over and it wasn't announced again (a relaunch, say). */
+    private static double skyMall() {
+        return System.currentTimeMillis() - skyMallAt < SKY_MALL_MS ? skyMall : 0;
+    }
+
+    private static void load() {
+        try {
+            if (file == null || !Files.exists(file)) return;
+            Saved read = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), Saved.class);
+            if (read == null) return;
+            for (int i = 0; i < 3 && read.samples() != null && i < read.samples().length; i++) {
+                if (read.samples()[i] == null) continue;
+                for (double v : read.samples()[i]) if (v >= 1 && v <= 6) samples[i].add(v);
+                while (samples[i].size() > SAMPLES) samples[i].poll();
+            }
+            skyMall = read.skyMall();
+            skyMallAt = read.skyMallAt();
+        } catch (Exception ignored) {}
+    }
+
+    private static void save() {
+        if (file == null) return;
+        try {
+            double[][] out = new double[3][];
+            for (int i = 0; i < 3; i++) out[i] = samples[i].stream().mapToDouble(Double::doubleValue).toArray();
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, GSON.toJson(new Saved(out, skyMall, skyMallAt)), StandardCharsets.UTF_8);
+        } catch (Exception ignored) {}
+    }
+
     /** 2x Powder and Sky Mall, the bonuses that come and go. */
     private static double passing() {
         double m = "2x Powder".equals(com.epic60869.sky2m.features.mining.dwarven.MiningEventsHud.here()) ? 2 : 1;
-        return m * (1 + skyMall);
+        return m * (1 + skyMall());
     }
 
     /** The middle of the measured multipliers for a powder type, or 1 before any chest was measured. */

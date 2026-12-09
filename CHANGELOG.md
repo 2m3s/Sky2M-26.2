@@ -134,6 +134,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Portfolio: set a row's quantity yourself with the Qty box instead of it being counted (leave it empty and Set qty to count again), and enter copies bought at different prices as "2x1.5m + 1x1.2m" in the buy box; profit uses their average.
 
 ### Changed
+- Remember the bonus Compact Powder learned from your chests (HOTM, drill, pet, shards) and the current Sky Mall buff across relaunches, so the true powder is right from the first chest.
 - Get ready for SkyBlock 0.27.4 / 0.28 (Tier 5 Wolf Slayer, Fishing Outpost, Mining Remastered): Tier 5 Sven Packmaster (and its Packmaster Soul phase) is known to slayer times, PBs, leaderboards, RNG meter, boss profit (100k quest cost) and cocoon alerts; the new Restless Cave counts as a Sven area; the Water Hydra is now a Mythic sea creature; the Epic Bait and Legendary Bait renames are hidden by the GOOD CATCH spam filter; the Golemforge counts as a mining island for the Pickaxe Ability HUD, Precision Mining and Command Keys (`golemforge`).
 - The `mining` Command Keys condition now also covers the Gold Mine, Deep Caverns and the Golemforge.
 - `/s2 rng`: the Pet drop note says Beastmaster Crests give Pet Growth instead of Pet Luck after the Pet Luck revamp; the formula is unchanged.
