@@ -329,8 +329,10 @@ public final class ItemPickupLog {
         }
         String legacy = com.epic60869.sky2m.features.sbc.SbcItems.legacy(stack.getHoverName());
         if (legacy.startsWith("§") && legacy.length() > 1 && isColour(legacy.charAt(1))) return legacy;
-        String tier = id.isEmpty() ? null : RepoItems.tier(id);
-        if (tier == null) tier = loreRarity(stack);
+        // The item's own lore first: some items change rarity (a Prehistoric Egg is Common until it walks far enough),
+        // while the item list only knows one.
+        String tier = loreRarity(stack);
+        if (tier == null && !id.isEmpty()) tier = RepoItems.tier(id);
         return RepoItems.tierColour(tier) + legacy;
     }
 

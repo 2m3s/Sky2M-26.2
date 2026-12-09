@@ -222,6 +222,8 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
+- Fix Compact Powder showing every rare reward in Epic purple: a Common Prehistoric Egg (and the rest) now keeps the rarity colour from the chest message.
+- Fix the Item Pickup Log showing items that change rarity, like a Prehistoric Egg, in the item list's rarity: it now uses the rarity in the item's own lore.
 - Fix the Powder Tracker counting chat lines that weren't chest loot (like recipes): only the chest's own reward message counts now.
 - Fix pets the NEU repo doesn't have yet (like the Gold Golem) showing as a bone in the Profile Viewer: a pet missing at its rarity uses its head from another rarity, and the heads of your pets are learned when you open /pets (or see a pet item), so they show from then on.
 - Fix the Item List showing the old pet drops from before 0.28: Bal, Enderman, Flying Fish, Ghoul, Magma Cube, Megalodon, Scatha, Slug, Squid and Tarantula pets now drop as Common (e.g. Scatha 0.75%, Loch Emperor 5%, Magma Boss 2.5%, Great White Shark 2.5%, Inkling 0.5%), the missing Common / Uncommon / Rare pets are in the Item List, and every pet's Kat upgrades up to Legendary use the new costs (Hound too). The Scatha Tracker counts Common pet drops and shows the older Rare / Epic / Legendary counts only when you have any.

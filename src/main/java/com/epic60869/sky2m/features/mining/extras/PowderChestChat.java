@@ -64,7 +64,8 @@ public final class PowderChestChat {
         final long closedAt = System.currentTimeMillis();
         final long[] base = new long[3];
         final List<Component> loot = new ArrayList<>();
-        final List<String> rare = new ArrayList<>();
+        /** Rare loot as Hypixel coloured it in the reward message (a Common Prehistoric Egg is white). */
+        final List<Component> rare = new ArrayList<>();
         /** 2x Powder times Sky Mall when it opened, divided out of what it teaches. */
         double passing = 1;
     }
@@ -163,7 +164,7 @@ public final class PowderChestChat {
             } else if (REWARD.matcher(raw).matches()) {
                 chest.loot.add(line);
                 if (c.keepRare && RARE.matcher(raw).matches()) {
-                    chest.rare.add(raw.trim());
+                    chest.rare.add(rareName(line, raw.trim()));
                     kept.add(line);
                 } else if (!c.hideLoot) kept.add(line);
             } else if (!raw.isBlank()) kept.add(line);
@@ -172,6 +173,23 @@ public final class PowderChestChat {
         waiting.add(chest);
         if (c.compact) post(chest);
         else kept.forEach(PowderChestChat::show);
+    }
+
+    /**
+     * A rare reward's name in the colour Hypixel gave it in the reward message (its rarity), from the first part of the
+     * line with letters in it; dark purple only when the line has no colour at all. Public for the game test.
+     */
+    public static Component rareName(Component line, String name) {
+        net.minecraft.network.chat.TextColor[] colour = {null};
+        line.visit((style, text) -> {
+            if (text.chars().anyMatch(Character::isLetterOrDigit)) {
+                colour[0] = style.getColor();
+                return java.util.Optional.of(Boolean.TRUE);
+            }
+            return java.util.Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        MutableComponent out = Component.literal(name);
+        return colour[0] != null ? out.withStyle(s -> s.withColor(colour[0])) : out.withStyle(ChatFormatting.DARK_PURPLE);
     }
 
     /** Lets held lines out unchanged. */
@@ -297,10 +315,10 @@ public final class PowderChestChat {
                     .append(Component.literal(")").withStyle(ChatFormatting.GRAY));
             }
         }
-        for (String rare : chest.rare) {
+        for (Component rare : chest.rare) {
             if (!first) line.append(Component.literal(" | ").withStyle(ChatFormatting.DARK_GRAY));
             first = false;
-            line.append(Component.literal(rare).withStyle(ChatFormatting.DARK_PURPLE));
+            line.append(rare);
         }
         // A chest with no powder and nothing rare shows no line at all.
         if (first) return;
