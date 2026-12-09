@@ -2115,7 +2115,7 @@ public final class FeatureConfigs {
         public boolean wishingCompassSolver = true;
 
         @Expose
-        @ConfigOption(name = "Area Walls", desc = "In the Crystal Hollows, show see-through coloured walls between its zones: Jungle (pink), Mithril Deposits (green), Goblin Holdout (gold), Precursor Remnants (blue), the Nucleus (white) and the Magma Fields' heat line (red). After SkyHanni's Area Walls.")
+        @ConfigOption(name = "Area Walls", desc = "In the Crystal Hollows, show see-through coloured walls between its zones as you get near them (within 24 blocks): Jungle (pink), Mithril Deposits (green), Goblin Holdout (gold), Precursor Remnants (blue), the Nucleus (white) and the Magma Fields' heat line (red). After SkyHanni's Area Walls.")
         @ConfigEditorBoolean
         public boolean areaWalls = true;
 

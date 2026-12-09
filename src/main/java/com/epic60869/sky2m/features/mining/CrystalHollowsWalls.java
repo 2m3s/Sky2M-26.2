@@ -15,7 +15,8 @@ import net.minecraft.world.phys.Vec3;
  * Remnants) around the Nucleus in the middle, with the Magma Fields below y = 65 (heat starts at 64).
  * <p>
  * Only the walls of the zone you're in are drawn: the two walls to the neighbouring quarters in their colours, the
- * Nucleus' sides in white and the heat line as a red floor. Below the heat line the floor is drawn from underneath in
+ * Nucleus' sides in white and the heat line as a red floor. Each one only shows when you're near it: it fades in from
+ * {@link #RANGE} blocks away and is at full strength within {@link #FULL}, so the rest of the Hollows stays clear. Below the heat line the floor is drawn from underneath in
  * each quarter's colour, and in the Nucleus (when turned on) its sides are drawn from the inside.
  */
 public final class CrystalHollowsWalls {
@@ -30,6 +31,10 @@ public final class CrystalHollowsWalls {
     }
 
     private static final float ALPHA = 60 / 255f;
+    /** A wall shows from this many blocks away, at full strength from {@link #FULL} in. */
+    private static final double RANGE = 24, FULL = 6;
+    /** Where you are this frame, for each wall's distance. */
+    private static Vec3 viewer = Vec3.ZERO;
     /** Walls are pushed this far out of the zone you're in, so they don't flicker against each other. */
     private static final double SHIFT = 0.02;
     /** Heat is on at y 64 and below; the line is drawn one above, the top of the Magma Fields. */
@@ -58,6 +63,7 @@ public final class CrystalHollowsWalls {
         Minecraft mc = Minecraft.getInstance();
         if (c == null || !c.mining.features.areaWalls || mc.player == null || !Sky2MLocation.inCrystalHollows()) return;
         Vec3 at = mc.player.position();
+        viewer = mc.player.getEyePosition();
         switch (zone(at.x, at.y, at.z)) {
             case "heat" -> drawHeat(collector);
             case "nucleus" -> {
@@ -137,10 +143,28 @@ public final class CrystalHollowsWalls {
         quad(out, corner, up, alongZ, area);
     }
 
-    /** The parallelogram with corners a, b, c and b + c - a, drawn from both sides. */
+    /** The parallelogram with corners a, b, c and b + c - a, drawn from both sides, when you're near it. */
     private static void quad(PrimitiveCollector out, Vec3 a, Vec3 b, Vec3 c, Area area) {
         Vec3 d = b.add(c).subtract(a);
-        out.submitQuad(new Vec3[]{a, b, d, c}, area.rgb, ALPHA, true);
-        out.submitQuad(new Vec3[]{a, c, d, b}, area.rgb, ALPHA, true);
+        float alpha = (float) (ALPHA * fade(distance(viewer, a, b, c, d)));
+        if (alpha <= 0) return;
+        out.submitQuad(new Vec3[]{a, b, d, c}, area.rgb, alpha, true);
+        out.submitQuad(new Vec3[]{a, c, d, b}, area.rgb, alpha, true);
+    }
+
+    /** 1 within {@link #FULL} blocks, 0 from {@link #RANGE}, in between linearly. Public for the game test. */
+    public static double fade(double distance) {
+        return Math.max(0, Math.min(1, (RANGE - distance) / (RANGE - FULL)));
+    }
+
+    /** How far {@code p} is from a wall: every wall here is flat along an axis, so its box is the wall itself. */
+    private static double distance(Vec3 p, Vec3 a, Vec3 b, Vec3 c, Vec3 d) {
+        double minX = Math.min(Math.min(a.x, b.x), Math.min(c.x, d.x)), maxX = Math.max(Math.max(a.x, b.x), Math.max(c.x, d.x));
+        double minY = Math.min(Math.min(a.y, b.y), Math.min(c.y, d.y)), maxY = Math.max(Math.max(a.y, b.y), Math.max(c.y, d.y));
+        double minZ = Math.min(Math.min(a.z, b.z), Math.min(c.z, d.z)), maxZ = Math.max(Math.max(a.z, b.z), Math.max(c.z, d.z));
+        double dx = Math.max(0, Math.max(minX - p.x, p.x - maxX));
+        double dy = Math.max(0, Math.max(minY - p.y, p.y - maxY));
+        double dz = Math.max(0, Math.max(minZ - p.z, p.z - maxZ));
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 }
