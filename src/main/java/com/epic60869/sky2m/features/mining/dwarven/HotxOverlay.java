@@ -164,6 +164,20 @@ public final class HotxOverlay {
         return Math.pow(level + perk.offset(), perk.exponent());
     }
 
+    /** Powder for the {@code levels} levels after {@code current}; {@code next} is the first one's cost (from the lore). */
+    private static long costOf(Perk perk, int current, int levels, long next) {
+        long total = next;
+        for (int l = current + 2; l <= current + levels && l <= perk.max(); l++) total += (long) cost(perk, l);
+        return total;
+    }
+
+    /** costOf for a HOTM perk by name, the next level's cost worked out too; -1 for an unknown perk. Public for the game test. */
+    public static long costOf(String perkName, int current, int levels) {
+        Perk perk = HOTM.get(perkName);
+        if (perk == null) return -1;
+        return costOf(perk, current, levels, (long) cost(perk, current + 1));
+    }
+
     private static void tooltip(ItemStack stack, java.util.List<Component> lines) {
         String name = Sky2MLocation.strip(stack.getHoverName().getString()).trim();
         Perk perk = HOTM.get(name);
@@ -195,6 +209,13 @@ public final class HotxOverlay {
         lines.add(Component.empty());
         lines.add(Component.literal("Powder spent: ").withStyle(ChatFormatting.GRAY)
             .append(Component.literal(String.format(Locale.US, "%,d", spent) + " " + powder).withStyle(ChatFormatting.GREEN)));
+        if (current + 1 < perk.max()) {
+            // Shift-click upgrades 10 levels at once (or fewer when the perk maxes first).
+            int levels = Math.min(10, perk.max() - current);
+            lines.add(Component.literal("Next " + levels + " levels: ").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(String.format(Locale.US, "%,d", costOf(perk, current, levels, next)) + " " + powder)
+                    .withStyle(ChatFormatting.LIGHT_PURPLE)));
+        }
         if (current < perk.max()) {
             lines.add(Component.literal("Left to max: ").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(String.format(Locale.US, "%,d", remaining) + " " + powder).withStyle(ChatFormatting.GOLD)));

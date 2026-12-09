@@ -135,6 +135,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Portfolio: set a row's quantity yourself with the Qty box instead of it being counted (leave it empty and Set qty to count again), and enter copies bought at different prices as "2x1.5m + 1x1.2m" in the buy box; profit uses their average.
 
 ### Changed
+- Add the cost of the next 10 levels (what Shift-click upgrades) to the HOTM Powder Cost Tooltip.
 - Compress the Gemstones Sack in the Sack Display to one row per gemstone: its Flawless-Fine-Flawed-Rough counts and what they're all worth, instead of a row per quality plus a total row that counted the gems twice.
 - Compact Powder takes your powder bonus from the Heart of the Mountain item in /hotm ("+29% more powder"), which fixes the true powder coming out too low (+10% for a +29% bonus). It is saved with the current Sky Mall buff, so it stays right after a relaunch without reopening /hotm.
 - Get ready for SkyBlock 0.27.4 / 0.28 (Tier 5 Wolf Slayer, Fishing Outpost, Mining Remastered): Tier 5 Sven Packmaster (and its Packmaster Soul phase) is known to slayer times, PBs, leaderboards, RNG meter, boss profit (100k quest cost) and cocoon alerts; the new Restless Cave counts as a Sven area; the Water Hydra is now a Mythic sea creature; the Epic Bait and Legendary Bait renames are hidden by the GOOD CATCH spam filter; the Golemforge counts as a mining island for the Pickaxe Ability HUD, Precision Mining and Command Keys (`golemforge`).
