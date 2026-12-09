@@ -146,6 +146,13 @@ public final class MiningExtrasConfig {
         public boolean compact = true;
     }
 
+    public static final class PrehistoricEgg {
+        @Expose
+        @ConfigOption(name = "Step Tracker", desc = "Add the blocks a Prehistoric Egg has walked, and how many are left to its next Armadillo chance (4k Common, 10k Uncommon, 20k Rare, 40k Epic, 100k Legendary), to its tooltip.")
+        @ConfigEditorBoolean
+        public boolean tooltip = true;
+    }
+
     public static final class FossilExcavator {
         @Expose
         @ConfigOption(name = "Solver", desc = "In the Fossil Excavator, highlight the best tile to chisel next and show its chance and which fossils are still possible.")

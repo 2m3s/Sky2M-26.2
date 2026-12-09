@@ -763,6 +763,11 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
+        @ConfigOption(name = "Prehistoric Egg", desc = "Blocks walked with a Prehistoric Egg and how far to its next Armadillo chance, in its tooltip.")
+        public com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.PrehistoricEgg prehistoricEgg = new com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.PrehistoricEgg();
+
+        @Expose
+        @Accordion
         @ConfigOption(name = "Fossil Excavator", desc = "Excavator solver and excavation profit tracker in the Fossil Research Center.")
         public com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.FossilExcavator fossilExcavator = new com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.FossilExcavator();
 
