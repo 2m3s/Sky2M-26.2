@@ -3,13 +3,11 @@ package com.epic60869.sky2m.features.mining.extras;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.features.combat.CombatFeatures;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
 import com.epic60869.sky2m.features.core.Sky2MChat;
 import com.epic60869.sky2m.features.core.Sky2MHuds;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
 import com.epic60869.sky2m.features.mining.dwarven.MiningEventsHud;
-import com.epic60869.sky2m.price.ItemPriceResolver;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -28,8 +26,8 @@ import java.util.regex.Matcher;
  * the sidebar's powder lines instead of chat, so every source counts. Only increases count (spending powder in the
  * Heart of the Mountain does not lower it). On top of that, like SkyHanni's Powder Tracker (hannibal002/SkyHanni,
  * LGPL-2.1): the treasure chests you lockpicked and per hour, what they gave (gemstones as Flawless-Fine-Flawed-Rough,
- * Robot Parts, Goblin Eggs, essence and the rest), Enchanted Hard Stone compacted, whether 2x Powder is on and,
- * unlike SkyHanni, what the chest loot is worth. The clock only runs while powder or chests keep coming in: it pauses
+ * Robot Parts, Goblin Eggs, essence and the rest) and Enchanted Hard Stone compacted. Loot is only taken from inside a
+ * chest's own reward message, so other indented chat lines (recipes and the like) never count. The clock only runs while powder or chests keep coming in: it pauses
  * after {@link #PAUSE_MS} without either.
  */
 public final class PowderTrackerHud {
@@ -40,8 +38,13 @@ public final class PowderTrackerHud {
     private static final RepoPattern REWARD = RepoPattern.of("mining.extras.PowderTrackerHud.REWARD", "^ {4}(?:[^\\w\\s] )?([A-Za-z0-9][\\w ',-]*?)(?: x([\\d,]+))?\\s*$");
     private static final RepoPattern GEMSTONE = RepoPattern.of("mining.extras.PowderTrackerHud.GEMSTONE", "^(Rough|Flawed|Fine|Flawless) (\\w+) Gemstone$");
     private static final long PAUSE_MS = 60_000;
-    /** Reward lines count for this long after "CHEST LOCKPICKED". */
+    /** Reward lines count for at most this long after "CHEST LOCKPICKED". */
     private static final long REWARD_WINDOW_MS = 3_000;
+    /** The ▬ line that closes the chest's reward message. */
+    private static final RepoPattern WRAPPER = RepoPattern.of("mining.extras.PowderTrackerHud.WRAPPER", "^▬{10,}$");
+    /** The lines a chest's reward message is made of; anything else means it's over. */
+    private static final RepoPattern INSIDE = RepoPattern.of("mining.extras.PowderTrackerHud.INSIDE",
+        "^(?:\\s*|\\s*LOOT CHEST COLLECTED.*|\\s*REWARDS.*| {4}.+)$");
     /** With "Only When Grinding": the HUD hides this long after the last chest. */
     private static final long GRINDING_MS = 60_000;
 
@@ -101,7 +104,8 @@ public final class PowderTrackerHud {
     private static final Map<String, Long> loot = new LinkedHashMap<>();
     private static long chests, hardStone;
     private static long activeMs, lastGain, lastTick, lastChest;
-    private static double lootValue;
+    /** True from "CHEST LOCKPICKED" to the end of that chest's reward message. */
+    private static boolean inChest;
     private static int ticks;
 
     private PowderTrackerHud() {}
@@ -123,7 +127,6 @@ public final class PowderTrackerHud {
             }
             if (lastGain > 0 && now - lastGain < PAUSE_MS) activeMs += delta;
             if (++ticks % 10 == 0) read(now);
-            if (ticks % 40 == 0) lootValue = value();
         });
         Sky2MChat.onChat(message -> onChat(message.text()));
         Sky2MLocation.onAreaChange(area -> java.util.Arrays.fill(last, -1));
@@ -132,8 +135,7 @@ public final class PowderTrackerHud {
             List.of(line(Type.MITHRIL, 12_480, 31_200), line(Type.GEMSTONE, 8_315, 20_800),
                 count("Chests", ChatFormatting.LIGHT_PURPLE, 42, 310L),
                 gemLine("Ruby", 0, 2, 15, 30),
-                Component.literal("Robot Parts: ").withStyle(ChatFormatting.BLUE).append(Component.literal("6").withStyle(ChatFormatting.WHITE)),
-                Component.literal("Loot: ").withStyle(ChatFormatting.GOLD).append(Component.literal("4.2M (9.8M/h)").withStyle(ChatFormatting.WHITE))),
+                Component.literal("Robot Parts: ").withStyle(ChatFormatting.BLUE).append(Component.literal("6").withStyle(ChatFormatting.WHITE))),
             8, 200);
     }
 
@@ -151,6 +153,7 @@ public final class PowderTrackerHud {
             chests++;
             lastChest = now;
             lastGain = now;
+            inChest = true;
             return;
         }
         if (COMPACTED.matcher(text).matches()) {
@@ -158,11 +161,20 @@ public final class PowderTrackerHud {
             lastGain = now;
             return;
         }
-        if (now - lastChest > REWARD_WINDOW_MS) return;
+        if (!inChest) return;
+        if (now - lastChest > REWARD_WINDOW_MS || !insideChest(text)) {
+            inChest = false;
+            return;
+        }
         Map.Entry<String, Long> reward = reward(text);
         if (reward == null) return;
         loot.merge(reward.getKey(), reward.getValue(), Long::sum);
         lastGain = now;
+    }
+
+    /** Whether a chat line can still be part of a chest's reward message (not its closing ▬ line). Public for the game test. */
+    public static boolean insideChest(String line) {
+        return !WRAPPER.matcher(line).matches() && INSIDE.matcher(line).matches();
     }
 
     /**
@@ -232,13 +244,6 @@ public final class PowderTrackerHud {
         }
     }
 
-    /** What this session's chest loot sells for (bazaar, lowest BIN or NPC). */
-    private static double value() {
-        double total = 0;
-        for (Map.Entry<String, Long> e : loot.entrySet()) total += Math.max(0, ItemPriceResolver.valueByName(e.getKey())) * e.getValue();
-        return total;
-    }
-
     private static long rate(double amount) {
         double hours = activeMs / 3_600_000.0;
         return hours < 1.0 / 3600 ? 0 : Math.round(amount / hours);
@@ -298,13 +303,6 @@ public final class PowderTrackerHud {
         if (c.showChests && chests > 0) out.add(count("Chests", ChatFormatting.LIGHT_PURPLE, chests, rate(chests)));
         if (c.showChests && hardStone > 0) out.add(count("Hard Stone Compacted", ChatFormatting.WHITE, hardStone, rate(hardStone)));
         if (c.showLoot) addLoot(out);
-        if (c.showLootValue && lootValue > 0) {
-            MutableComponent value = Component.literal("Loot: ").withStyle(ChatFormatting.GOLD)
-                .append(Component.literal(CombatFeatures.formatCoins(lootValue)).withStyle(ChatFormatting.WHITE));
-            long rate = rate(lootValue);
-            if (c.perHour && rate > 0) value.append(Component.literal(" (" + CombatFeatures.formatCoins(rate) + "/h)").withStyle(ChatFormatting.GRAY));
-            out.add(value);
-        }
         if (out.size() == before) out.add(Component.literal("Nothing gained yet").withStyle(ChatFormatting.GRAY));
         else if (activeMs > 0) {
             long s = activeMs / 1000;
@@ -382,7 +380,7 @@ public final class PowderTrackerHud {
         loot.clear();
         chests = 0;
         hardStone = 0;
-        lootValue = 0;
+        inChest = false;
         lastChest = 0;
         activeMs = 0;
         lastGain = 0;

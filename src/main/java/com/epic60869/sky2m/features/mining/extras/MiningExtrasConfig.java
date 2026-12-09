@@ -85,11 +85,6 @@ public final class MiningExtrasConfig {
         public boolean showLoot = true;
 
         @Expose
-        @ConfigOption(name = "Show Loot Value", desc = "Show what the chest loot sells for (bazaar, lowest BIN or NPC) and per hour.")
-        @ConfigEditorBoolean
-        public boolean showLootValue = true;
-
-        @Expose
         @ConfigOption(name = "Show 2x Powder", desc = "Show when 2x Powder is running on your server and how long it has left.")
         @ConfigEditorBoolean
         public boolean showDoublePowder = true;
