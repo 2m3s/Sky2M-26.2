@@ -224,6 +224,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
+- Fix Compact Bestiary dropping the first digit of a two-digit milestone ("BESTIARY MILESTONE 6➡27" instead of 26➡27).
 - Fix the Item Pickup Log showing Prehistoric Eggs and hatched Armadillos in Legendary gold: an egg takes the rarity in its lore, and a hatching egg and its Armadillo the rarity from the hatch message.
 - Fix Compact Powder showing every rare reward in Epic purple: a Common Prehistoric Egg (and the rest) now keeps the rarity colour from the chest message.
 - Fix the Item Pickup Log showing items that change rarity, like a Prehistoric Egg, in the item list's rarity: it now uses the rarity in the item's own lore.

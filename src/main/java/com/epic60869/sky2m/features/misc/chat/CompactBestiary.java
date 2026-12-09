@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
 public final class CompactBestiary {
     private static final RepoPattern BORDER = RepoPattern.of("misc.chat.CompactBestiary.BORDER", "^▬{20,}$");
     /** A milestone line ends in "4➡5" (SkyHanni: {@code ^.+(§8\d{1,3}➡§e\d{1,3})$}). */
-    private static final RepoPattern MILESTONE = RepoPattern.of("misc.chat.CompactBestiary.MILESTONE", "^.+?(\\d{1,3})➡(\\d{1,3})$");
+    private static final RepoPattern MILESTONE = RepoPattern.of("misc.chat.CompactBestiary.MILESTONE", "^(?:.*\\D)?(\\d{1,3})➡(\\d{1,3})$");
     /** Hypixel's padding lines just before the title, already in chat (SkyHanni: sent under 500 ms ago). */
     private static final int RECENT_TICKS = 10;
 
@@ -113,12 +113,18 @@ public final class CompactBestiary {
         }
         sendMilestone();
         // The family line ("Zombie 4➡5" with numbers on) is the title, never the milestone.
-        Matcher m = description.size() > 1 ? MILESTONE.matcher(trimmed) : null;
-        if (m != null && m.matches()) {
+        String[] numbers = description.size() > 1 ? milestone(trimmed) : null;
+        if (numbers != null) {
             acceptMoreDescription = false;
-            milestoneMessage = "§8" + m.group(1) + "➡§e" + m.group(2);
+            milestoneMessage = "§8" + numbers[0] + "➡§e" + numbers[1];
         }
         if (acceptMoreDescription) description.add(line(component));
+    }
+
+    /** {"26", "27"} from a milestone line ("26➡27", "Milestone 26➡27"), or null. Public for the game test. */
+    public static String[] milestone(String line) {
+        Matcher m = MILESTONE.matcher(line);
+        return m.matches() ? new String[]{m.group(1), m.group(2)} : null;
     }
 
     private static void reset() {
