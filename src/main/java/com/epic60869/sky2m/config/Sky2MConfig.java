@@ -1009,6 +1009,11 @@ public final class Sky2MConfig extends Config {
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2101)
         public boolean showOverflowLevel = true;
+
+        @Expose
+        @ConfigOption(name = "Progress to Max Level", desc = "A pet's tooltip shows how far it is to level 100 (200 for a Golden Dragon) at its rarity, and once it's maxed below Legendary, how far its XP is to Legendary level 100.")
+        @ConfigEditorBoolean
+        public boolean maxProgress = true;
     }
 
     public static final class Misc {

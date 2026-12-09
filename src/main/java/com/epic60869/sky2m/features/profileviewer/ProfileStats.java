@@ -265,6 +265,34 @@ public final class ProfileStats {
         return 1;
     }
 
+    /**
+     * {total XP from level 1 to the max, max level} for a pet type at a rarity, from NEU's pets.json (custom levelling
+     * such as the Golden Dragon's level 200 included), or null until the tables have loaded.
+     */
+    public static long[] petMaxXp(String type, String tier) {
+        JsonObject t = ProfileApi.pets();
+        if (t == null) {
+            ProfileApi.loadTables();
+            return null;
+        }
+        JsonObject offsets = Json.obj(t, "pet_rarity_offset");
+        if (offsets == null || !offsets.has(tier)) return null;
+        int offset = (int) Json.num(offsets, tier);
+        JsonArray all = Json.arr(t, "pet_levels");
+        if (all == null) return null;
+        List<Long> steps = new ArrayList<>();
+        for (int i = offset; i < Math.min(all.size(), offset + 99); i++) steps.add(all.get(i).getAsLong());
+        int maxLevel = 100;
+        JsonObject custom = Json.obj(Json.obj(t, "custom_pet_leveling"), type);
+        if (custom != null) {
+            if (custom.has("max_level")) maxLevel = custom.get("max_level").getAsInt();
+            if ((int) Json.num(custom, "type") == 1) for (JsonElement e : Json.arr(custom, "pet_levels")) steps.add(e.getAsLong());
+        }
+        long total = 0;
+        for (int i = 0; i < Math.min(steps.size(), maxLevel - 1); i++) total += steps.get(i);
+        return new long[]{total, maxLevel};
+    }
+
     private static final String[] RARITIES = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"};
 
     public static int rarityIndex(String tier) {

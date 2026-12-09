@@ -267,6 +267,7 @@ public final class Sky2MMod implements ClientModInitializer {
         Sky2MCurrentChat.init(configDir); lap("Sky2MCurrentChat.init");
         Sky2MPriceTooltip.init(); lap("Sky2MPriceTooltip.init");
         com.epic60869.sky2m.features.misc.items.MuseumTooltip.init(configDir); lap("MuseumTooltip.init");
+        com.epic60869.sky2m.features.misc.items.PetMaxProgress.init(); lap("PetMaxProgress.init");
         com.epic60869.sky2m.features.misc.items.AccessoryTooltip.init(configDir); lap("AccessoryTooltip.init");
         // /s2 mp: missing accessories, cheapest Magical Power first (uses the Accessory Bag pages read above).
         com.epic60869.sky2m.features.misc.items.MissingAccessories.init(configDir); lap("MissingAccessories.init");

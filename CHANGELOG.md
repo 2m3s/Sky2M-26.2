@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## 1.0.5
 
 ### Added
+- Add Progress to Max Level to pet tooltips (Pets, on by default): how far the pet is to level 100 (200 for a Golden Dragon) at its rarity, and once maxed below Legendary, how far its XP is to Legendary level 100.
 - Add a Powder Chest Timer HUD: the time left on the chest that despawns first and how many of your powder chests are still unopened, like SkyHanni's.
 - Add Crystal Hollows Area Walls (Mining > Area Walls, on by default): see-through coloured walls between the zones that fade in as you get within 24 blocks of them, Jungle (pink), Mithril Deposits (green), Goblin Holdout (gold), Precursor Remnants (blue) and the Nucleus (white), and a red line where the Magma Fields' heat starts. The walls stay fixed in place and blocks in front of them hide them. Area Walls In Nucleus also shows them inside the Nucleus. After SkyHanni's Area Walls.
 - Add a Prehistoric Egg step tracker (Mining > Prehistoric Egg, on by default): the egg's tooltip shows the blocks it has walked and how many more to its next Armadillo roll (4k Common, 10k Uncommon, 20k Rare, 40k Epic, 100k Legendary).
