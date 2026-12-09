@@ -1887,35 +1887,36 @@ public final class GardenVisitors {
                     Optional.empty(), mouseX, mouseY);
             }
         }
-        if (!inInventory || openVisitor == null || !(screen instanceof AbstractContainerScreen<?> container)) return;
-        AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) container;
+    }
+
+    /**
+     * VisitorRewardWarning (the blocked button greyed out, the other outlined) and the Super Craft marker, drawn with
+     * the slot (Sky2MSlotBackgroundMixin) so the item tooltip covers them; drawn after the whole screen they showed
+     * through it as a grey box.
+     */
+    public static void renderSlotOverlay(GuiGraphicsExtractor graphics, Slot slot) {
+        if (!inInventory || openVisitor == null || !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> container)) return;
+        VisitorConfig config = config();
+        if (config == null) return;
         List<Slot> slots = container.getMenu().slots;
-        if (slots.size() <= REFUSE_SLOT) return;
-        // VisitorRewardWarning: the blocked button greyed out, the other outlined.
+        if (slots.size() <= REFUSE_SLOT || slots.size() <= SUPERCRAFT_SLOT) return;
         BlockReason reason = openVisitor.blockReason;
         if (reason != null) {
             Slot accept = slots.get(ACCEPT_SLOT), refuse = slots.get(REFUSE_SLOT);
             Slot background = reason.blockRefusing ? refuse : accept, outline = reason.blockRefusing ? accept : refuse;
-            int outlineColour = reason.blockRefusing ? 0xC855FF55 : 0xC8FF5555;
-            if (!keyHeld(config.rewardWarning.bypassKey)) {
+            if (slot == background && !keyHeld(config.rewardWarning.bypassKey)) {
                 int alpha = Math.max(0, Math.min(255, config.rewardWarning.transparency));
-                fillSlot(graphics, accessor, background, (alpha << 24) | 0x555555);
+                graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, (alpha << 24) | 0x555555);
             }
-            if (config.rewardWarning.optionOutline) {
-                graphics.outline(accessor.getX() + outline.x - 1, accessor.getY() + outline.y - 1, 18, 18, outlineColour);
+            if (slot == outline && config.rewardWarning.optionOutline) {
+                graphics.outline(slot.x - 1, slot.y - 1, 18, 18, reason.blockRefusing ? 0xC855FF55 : 0xC8FF5555);
             }
         }
-        if (superCraftItem != null && config.shoppingList.showSuperCraft) {
-            Slot slot = slots.get(SUPERCRAFT_SLOT);
-            fillSlot(graphics, accessor, slot, 0xFF262626);
-            graphics.item(new ItemStack(Items.GOLDEN_PICKAXE), accessor.getX() + slot.x, accessor.getY() + slot.y);
-            graphics.outline(accessor.getX() + slot.x - 1, accessor.getY() + slot.y - 1, 18, 18, 0xFF55FFFF);
+        if (superCraftItem != null && config.shoppingList.showSuperCraft && slot == slots.get(SUPERCRAFT_SLOT)) {
+            graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xFF262626);
+            graphics.item(new ItemStack(Items.GOLDEN_PICKAXE), slot.x, slot.y);
+            graphics.outline(slot.x - 1, slot.y - 1, 18, 18, 0xFF55FFFF);
         }
-    }
-
-    private static void fillSlot(GuiGraphicsExtractor graphics, AbstractContainerScreenAccessor accessor, Slot slot, int colour) {
-        int x = accessor.getX() + slot.x, y = accessor.getY() + slot.y;
-        graphics.fill(x, y, x + 16, y + 16, colour);
     }
 
     // ------------------------------------------------------------------------------------------------ charmed + statistics

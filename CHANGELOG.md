@@ -225,6 +225,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
+- Fix the Visitor Reward Warning's grey box and outline showing on top of item tooltips in a visitor's menu.
 - Fix the NPC Sell Price on a sack item showing the price of one instead of everything stored, like the Bazaar lines.
 - Fix 2x Powder being missed on some chests (Compact Powder, Powder Tracker) while the boss bar showed other text between the event.
 - Fix Compact Bestiary dropping the first digit of a two-digit milestone ("BESTIARY MILESTONE 6➡27" instead of 26➡27).
