@@ -39,10 +39,30 @@ public final class PlayAsMobs {
     private PlayAsMobs() {
     }
 
-    /** {@code id} when it is on the list, else null. */
+    /**
+     * {@code id} when it is on the list, else null. A mob with variants may carry one after a colon ("axolotl:blue",
+     * see {@link PlayAsMobVariants}).
+     */
     public static String sanitize(String id) {
-        if (id == null || id.isEmpty()) return null;
-        return id.toLowerCase(Locale.ROOT).equals(id) && IDS.contains(id) ? id : null;
+        if (id == null || id.isEmpty() || !id.toLowerCase(Locale.ROOT).equals(id)) return null;
+        int colon = id.indexOf(':');
+        if (colon < 0) return IDS.contains(id) ? id : null;
+        String mob = id.substring(0, colon), variant = id.substring(colon + 1);
+        return IDS.contains(mob) && PlayAsMobVariants.hasVariants(mob) && variant.matches("[a-z0-9_]{1,32}") ? id : null;
+    }
+
+    /** The mob part of a look: "axolotl" for "axolotl:blue". */
+    public static String mob(String id) {
+        if (id == null) return null;
+        int colon = id.indexOf(':');
+        return colon < 0 ? id : id.substring(0, colon);
+    }
+
+    /** The variant part of a look ("blue" for "axolotl:blue"), or "" for the mob's own. */
+    public static String variant(String id) {
+        if (id == null) return "";
+        int colon = id.indexOf(':');
+        return colon < 0 ? "" : id.substring(colon + 1);
     }
 
     /** The entity type for an allowed id in this Minecraft version, or null. Remembered per id. */
@@ -58,7 +78,7 @@ public final class PlayAsMobs {
     private static EntityType<?> typeUncached(String id) {
         String ok = sanitize(id);
         if (ok == null) return null;
-        Identifier key = Identifier.withDefaultNamespace(ok);
+        Identifier key = Identifier.withDefaultNamespace(mob(ok));
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null);
         // ENTITY_TYPE is a defaulted registry: never accept its default standing in for a missing id.
         return type != null && key.equals(EntityType.getKey(type)) ? type : null;
@@ -76,9 +96,11 @@ public final class PlayAsMobs {
         return a;
     }
 
-    /** The mob's in-game name ("Zombified Piglin"), or "Player" for none. */
+    /** The mob's in-game name ("Zombified Piglin", "Axolotl (Blue)"), or "Player" for none. */
     public static String displayName(String id) {
         EntityType<?> type = type(id);
-        return type == null ? "Player" : type.getDescription().getString();
+        if (type == null) return "Player";
+        String variant = variant(id);
+        return type.getDescription().getString() + (variant.isEmpty() ? "" : " (" + PlayAsMobVariants.title(variant) + ")");
     }
 }

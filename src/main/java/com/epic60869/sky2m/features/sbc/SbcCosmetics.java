@@ -82,8 +82,11 @@ public final class SbcCosmetics {
                     if (uuid == null) continue;
                     JsonObject cape = Sbc.obj(o, "cape");
                     JsonObject look = Sbc.obj(o, "look");
+                    // A mob's variant comes apart ({ mob: "axolotl", variant: "blue" }) and is kept as "axolotl:blue".
+                    String mob = Sbc.str(look, "mob"), variant = Sbc.str(look, "variant");
+                    if (!mob.isEmpty() && !variant.isEmpty()) mob = mob + ":" + variant;
                     parsed.put(uuid, new Entry(symbol(Sbc.obj(o, "tier")), symbol(Sbc.obj(o, "badge")),
-                        Sbc.str(cape, "name"), Sbc.str(cape, "url"), Sbc.str(look, "mob"), modelRef(Sbc.obj(look, "model"))));
+                        Sbc.str(cape, "name"), Sbc.str(cape, "url"), mob, modelRef(Sbc.obj(look, "model"))));
                 }
                 if (!parsed.equals(table)) com.epic60869.sky2m.nick.Sky2MNick.invalidateCache();
                 table = Map.copyOf(parsed);
@@ -325,10 +328,17 @@ public final class SbcCosmetics {
         Compat.queueOpenScreen(new SbcCosmeticsScreen(page));
     }
 
-    /** Your look: "" (normal), a mob id or "model:<id>". Leaves your emblem and cape alone. */
+    /**
+     * Your look: "" (normal), a mob id, a mob with its variant ("axolotl:blue") or "model:<id>". Leaves your emblem and
+     * cape alone. A variant is sent apart ("lookVariant"), so a server that doesn't know variants still takes the mob.
+     */
     static void selectLook(String look) {
         JsonObject p = Sbc.packet("cosmeticsSelect");
-        p.addProperty("look", look == null ? "" : look);
+        String value = look == null ? "" : look;
+        String variant = com.epic60869.sky2m.features.misc.playasmob.PlayAsMobs.sanitize(value) == null ? ""
+            : com.epic60869.sky2m.features.misc.playasmob.PlayAsMobs.variant(value);
+        p.addProperty("look", variant.isEmpty() ? value : com.epic60869.sky2m.features.misc.playasmob.PlayAsMobs.mob(value));
+        if (!variant.isEmpty()) p.addProperty("lookVariant", variant);
         SbcNet.sendAuthed(p);
     }
 
