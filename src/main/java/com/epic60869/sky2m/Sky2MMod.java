@@ -242,6 +242,7 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.tracker.BestFloor.init(); lap("BestFloor.init");
         com.epic60869.sky2m.features.misc.system.Sky2MTimer.init(); lap("Sky2MTimer.init");
         com.epic60869.sky2m.features.tracker.DungeonDropTracker.init(); lap("DungeonDropTracker.init");
+        com.epic60869.sky2m.features.tracker.TrackerHub.init(); lap("TrackerHub.init");
         com.epic60869.sky2m.features.tracker.RngTracker.init(); lap("RngTracker.init");
         com.epic60869.sky2m.features.misc.system.KeybindSheetScreen.register(); lap("KeybindSheetScreen.register");
         com.epic60869.sky2m.features.misc.social.ScreenshotGallery.register(); lap("ScreenshotGallery.register");

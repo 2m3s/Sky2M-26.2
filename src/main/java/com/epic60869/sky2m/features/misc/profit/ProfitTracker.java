@@ -596,6 +596,17 @@ public final class ProfitTracker {
         return new DayNumbers(new LinkedHashMap<>(stats.items), stats.coins, stats.costs);
     }
 
+    /** Every period of one preset back to 0 (/s2 trackers). */
+    public static void resetAll(Preset preset) {
+        SESSION.put(preset, new Stats());
+        Saved saved = SAVED.get(preset);
+        if (saved != null) {
+            saved.today = new Stats();
+            saved.total = new Stats();
+        }
+        dirty = true;
+    }
+
     static void reset(Preset preset, Period period) {
         switch (period) {
             case SESSION -> SESSION.put(preset, new Stats());

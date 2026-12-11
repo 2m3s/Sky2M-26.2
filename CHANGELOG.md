@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## 1.0.5
 
 ### Added
+- Add /s2 trackers: every tracker (slayer, Diana, mining, combat, fishing, foraging, farming, hunting, events, the profit tracker presets and the Drop Tracker) in one list grouped by activity, each with a Reset button, plus Reset all. Every reset asks first.
 - Add /sho list: your saved ordered-waypoint routes in chat, each with a [Load] button.
 - Add mob variants to Play as Mob in /s2 cosmetics: clicking a mob that has them (axolotl, cat, wolf, frog, sheep, horse, parrot, fox, rabbit, llama, pig, cow, chicken, mooshroom, villager, salmon, tropical fish) opens a list to pick its colour or variant. Other Sky2M players see the variant too (older Sky2M versions show the mob's default).
 - Add Progress to Max Level to pet tooltips (Pets, on by default): how far the pet is to level 100 (200 for a Golden Dragon) at its rarity, and once maxed below Legendary, how far its XP is to Legendary level 100.
