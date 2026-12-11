@@ -95,7 +95,7 @@ public final class SlayerFeatures {
         return false;
     }
 
-    private static boolean isOwnerTag(String text, String name) {
+    static boolean isOwnerTag(String text, String name) {
         String owner = ownerName(text);
         if (owner == null) return false;
         if (owner.equalsIgnoreCase(name)) return true;

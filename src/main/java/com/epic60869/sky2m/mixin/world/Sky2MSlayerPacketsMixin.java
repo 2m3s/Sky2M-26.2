@@ -30,6 +30,8 @@ public abstract class Sky2MSlayerPacketsMixin {
         com.epic60869.sky2m.features.mining.WishingCompassSolver.onParticle(packet);
         // Hunting > Galatea Mob Highlights > Invisibugs are found by their crit particles.
         com.epic60869.sky2m.features.hunting.HuntingFeatures.onParticle(packet);
+        // Slayers > Wolf reads the Packmaster Soul's soul particles (never hides them).
+        com.epic60869.sky2m.features.slayer.SvenPackmaster.onParticle(packet);
         if (BlazeSlayer.hideParticle() || EndermanSlayer.hideParticle(packet)) ci.cancel();
     }
 

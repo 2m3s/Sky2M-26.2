@@ -751,6 +751,10 @@ public final class Sky2MConfig extends Config {
         public com.epic60869.sky2m.features.FeatureConfigs.EndermanSlayer enderman = new com.epic60869.sky2m.features.FeatureConfigs.EndermanSlayer();
 
         @Expose
+        @Category(name = "Wolf", desc = "Sven Packmaster helpers: the possessed Alpha Chief (tier V), Bloodfrenzy and Wolf Repellent.")
+        public com.epic60869.sky2m.features.slayer.SvenPackmaster.Config wolf = new com.epic60869.sky2m.features.slayer.SvenPackmaster.Config();
+
+        @Expose
         @Category(name = "Vampire", desc = "Riftstalker Bloodfiend helpers.")
         public com.epic60869.sky2m.features.combat.extra.CombatExtraConfig.VampireSlayer vampire = new com.epic60869.sky2m.features.combat.extra.CombatExtraConfig.VampireSlayer();
 
