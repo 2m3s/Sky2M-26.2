@@ -188,7 +188,7 @@ public final class ModImportSources {
             .same("misc.commands.tabComplete.", "chat.commandAutofill.", "warps", "friends", "party", "guild", "vipVisits",
                 "gfsSack", "showItem")
             .m("misc.autoJoinSkyblock", "misc.autoJoinSkyblock")
-            .m("misc.hideExplosions", "misc.random.hideExplosions")
+            .m("misc.hideExplosions", "misc.visualTweaks.hideExplosions")
             .m("misc.hideFireOverlay", "misc.visualTweaks.hideFireOverlay")
             .add();
 
@@ -411,7 +411,7 @@ public final class ModImportSources {
             .m("config.chatEmotes", "chat.chatEmotes")
             .m("config.chatWaypoint", "chat.social.chatWaypoints")
             .m("config.partyCommands", "misc.partyCommands.enabled")
-            .m("config.speedDisplay", "gui.speedDisplay.enabled")
+            .m("config.speedDisplay", "gui.statusBars.speedNumber")
             .m("config.hideEntityFire", "misc.visualTweaks.hideEntityFire")
             .m("config.removeFireOverlay", "misc.visualTweaks.hideFireOverlay")
             .m("config.removeLightning", "misc.visualTweaks.hideLightning")

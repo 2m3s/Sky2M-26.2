@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Misc > Random > Low Fire: lowers the burning overlay. The collector copies the pose, so pop at the end is safe. */
+/** Misc > Visual Tweaks > Low Fire: lowers the burning overlay. The collector copies the pose, so pop at the end is safe. */
 @Mixin(ScreenEffectRenderer.class)
 public abstract class Sky2MLowFireMixin {
     private static boolean sky2m$pushed;
@@ -18,10 +18,10 @@ public abstract class Sky2MLowFireMixin {
     @Inject(method = "submitFire", at = @At("HEAD"))
     private static void sky2m$lowerFire(PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite sprite, CallbackInfo ci) {
         Sky2MConfig config = Sky2MConfig.current();
-        sky2m$pushed = config != null && config.misc.random.lowFire;
+        sky2m$pushed = config != null && config.misc.visualTweaks.lowFire;
         if (!sky2m$pushed) return;
         poseStack.pushPose();
-        poseStack.translate(0f, -config.misc.random.fireOffset, 0f);
+        poseStack.translate(0f, -config.misc.visualTweaks.fireOffset, 0f);
     }
 
     @Inject(method = "submitFire", at = @At("TAIL"))

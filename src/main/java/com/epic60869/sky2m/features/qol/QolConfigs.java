@@ -47,6 +47,11 @@ public final class QolConfigs {
         public boolean speed = false;
 
         @Expose
+        @ConfigOption(name = "Speed Number", desc = "Your speed as a number on its own HUD (100% is normal walking speed, 400% the cap). Works without Enabled. Move it in /s2 gui.")
+        @ConfigEditorBoolean
+        public boolean speedNumber = false;
+
+        @Expose
         @ConfigOption(name = "Bar Width", desc = "How wide each bar is, in pixels.")
         @ConfigEditorSlider(minValue = 40, maxValue = 200, minStep = 5)
         public int width = 90;

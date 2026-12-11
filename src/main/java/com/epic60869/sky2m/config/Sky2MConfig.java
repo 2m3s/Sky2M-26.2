@@ -202,11 +202,6 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Speed Display", desc = "Your speed as a percentage on a HUD.")
-        public SpeedDisplay speedDisplay = new SpeedDisplay();
-
-        @Expose
-        @Accordion
         @ConfigOption(name = "Inventory HUD", desc = "Your inventory as a HUD you can move and resize in /s2 gui.")
         public com.epic60869.sky2m.features.FeatureConfigs.InventoryHud inventoryHud = new com.epic60869.sky2m.features.FeatureConfigs.InventoryHud();
 
@@ -1111,12 +1106,6 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Visual", desc = "Fire, explosions, player size, held item, etherwarp overlay and render tweaks.")
         @ConfigEditorAccordion(id = 2306)
         public boolean visualGroup = false;
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Random", desc = "Low fire overlay, hidden explosions and other small visual tweaks.")
-        @ConfigAccordionId(id = 2306)
-        public Random random = new Random();
 
         @Expose
         @Accordion
@@ -2251,13 +2240,6 @@ public final class Sky2MConfig extends Config {
         public String collectionLeaderboard = "WHEAT";
     }
 
-    public static final class SpeedDisplay {
-        @Expose
-        @ConfigOption(name = "Enabled", desc = "Show your speed (100% is normal walking speed, 400% the cap) on a HUD. Move it in /s2 gui.")
-        @ConfigEditorBoolean
-        public boolean enabled = false;
-    }
-
     public static final class CoinsChartSettings {
         @Expose
         @ConfigOption(name = "Enabled", desc = "HUD with your purse change per minute as a session graph and coins per hour (net purse change, so spending lowers it). Move it in /s2 gui.")
@@ -2297,33 +2279,6 @@ public final class Sky2MConfig extends Config {
         @Expose public float rotationZ = 0f;
         @Expose public float swingSpeed = 1f;
         @Expose public boolean ignoreMiningEffects = false;
-    }
-
-    public static final class Random {
-        @Expose
-        @ConfigOption(name = "Low Fire", desc = "Lower the burning overlay on your screen so it covers less of the view.")
-        @ConfigEditorBoolean
-        public boolean lowFire = true;
-
-        @Expose
-        @ConfigOption(name = "Fire Height", desc = "How far to lower the fire overlay (0 = vanilla, 1 = off the screen).")
-        @ConfigEditorSlider(minValue = 0, maxValue = 1, minStep = 0.05f)
-        public float fireOffset = 0.3f;
-
-        @Expose
-        @ConfigOption(name = "Hide Explosions", desc = "Hide explosion particles (TNT, Bonzo staff, Wither impact and other server explosions).")
-        @ConfigEditorBoolean
-        public boolean hideExplosions = true;
-
-        @Expose
-        @ConfigOption(name = "Hide Block Break Particles", desc = "Hide the particles when a block breaks (yours or anyone's) and the bits that fly off a block while you mine it.")
-        @ConfigEditorBoolean
-        public boolean hideBlockBreakParticles = true;
-
-        @Expose
-        @ConfigOption(name = "Remove All Fog", desc = "Remove every kind of fog, everywhere: the distance fog, and the fog in water, lava, powder snow, darkness and blindness. Only affects your own screen.")
-        @ConfigEditorBoolean
-        public boolean removeAllFog = false;
     }
 
     /** Firmament's storage overlay options (Firmament's StorageOverlay.TConfig). */
@@ -2868,6 +2823,20 @@ public final class Sky2MConfig extends Config {
             if (!mouseReset.has("backpack")) { mouseReset.addProperty("backpack", true); changed = true; }
         }
 
+        // Feature cleanup (1.0.5): merged and duplicate settings keep what was saved.
+        // Misc > Random moved into Visual Tweaks; its Remove All Fog joined Visual Tweaks' Remove Fog (everywhere).
+        if (misc.has("random") && misc.get("random").isJsonObject()) {
+            JsonObject random = misc.remove("random").getAsJsonObject();
+            JsonObject tweaks = childObject(misc, "visualTweaks");
+            for (String key : new String[]{"lowFire", "fireOffset", "hideExplosions", "hideBlockBreakParticles"}) {
+                if (random.has(key)) tweaks.add(key, random.get(key));
+            }
+            if (random.has("removeAllFog") && random.get("removeAllFog").getAsBoolean()) {
+                tweaks.addProperty("removeFog", true);
+                tweaks.addProperty("fogIslands", "");
+            }
+            changed = true;
+        }
         // Changed defaults, applied once to configs saved before them.
         JsonObject general = childObject(root, "general");
         int defaults = general.has("defaultsVersion") ? general.get("defaultsVersion").getAsInt() : 0;
@@ -2987,6 +2956,8 @@ public final class Sky2MConfig extends Config {
             // Visitor Timer: the sixth visitor options became the full queue ones (Max Occupancy, October 2026 update).
             moves.add(new String[]{"farming.visitors.timer.sixthVisitorEnabled", "farming.visitors.timer.fullQueueEstimate"});
             moves.add(new String[]{"farming.visitors.timer.sixthVisitorWarning", "farming.visitors.timer.fullQueueWarning"});
+            // Gui > Speed Display became Status Bars > Speed Number (the bar and the number in one place).
+            moves.add(new String[]{"gui.speedDisplay.enabled", "gui.statusBars.speedNumber"});
             MOVES = moves.toArray(new String[0][]);
         }
 

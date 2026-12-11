@@ -667,14 +667,6 @@
       "hud": false,
       "windowSeconds": 10,
       "range": 12
-    },
-    "lowStats": {
-      "health": false,
-      "healthPercent": 30,
-      "mana": false,
-      "manaPercent": 20,
-      "sound": false,
-      "dungeonsOnly": false
     }
   },
   "farming": {
@@ -1857,8 +1849,8 @@
       "pingColour": "0:255:255:255:255",
       "timeColour": "0:255:255:255:255"
     },
-    "speedDisplay": {
-      "enabled": true
+    "statusBars": {
+      "speedNumber": true
     },
     "inventoryHud": {
       "enabled": false,
@@ -1912,6 +1904,14 @@
       "thirdPerson": false,
       "imageFile": "",
       "preset": "CLASSIC"
+    },
+    "lowStats": {
+      "health": false,
+      "healthPercent": 30,
+      "mana": false,
+      "manaPercent": 20,
+      "sound": false,
+      "dungeonsOnly": false
     }
   },
   "inventory": {

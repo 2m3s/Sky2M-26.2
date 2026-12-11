@@ -19,11 +19,12 @@ public final class SpeedDisplay {
 
     private static boolean turnedOn() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c != null && c.gui.speedDisplay.enabled;
+        return c != null && c.gui.statusBars.speedNumber;
     }
 
     public static void init() {
         Sky2MHuds.setting(ID, SpeedDisplay::turnedOn);
+        Sky2MHuds.setSettingsSearch(ID, "Speed Number");
         Sky2MHuds.register(ID, "Speed Display", () -> turnedOn() && Compat.isOnSkyblock(), SpeedDisplay::lines,
             List.of(Component.literal("123%")), 20, 100);
     }

@@ -97,7 +97,7 @@ public final class VisualTweaks {
         public String fullbrightIslands = "";
 
         @Expose
-        @ConfigOption(name = "Remove Fog", desc = "Take the distance fog away so you can see the whole render distance. Only affects your own screen.")
+        @ConfigOption(name = "Remove Fog", desc = "Take the fog away (distance fog and the fog in water, lava, powder snow, darkness and blindness) so you can see the whole render distance. Only affects your own screen.")
         @ConfigEditorBoolean
         public boolean removeFog = false;
 
@@ -135,6 +135,26 @@ public final class VisualTweaks {
         @ConfigOption(name = "Hide Entity Fire", desc = "Don't draw the fire on burning mobs and players.")
         @ConfigEditorBoolean
         public boolean hideEntityFire = false;
+
+        @Expose
+        @ConfigOption(name = "Low Fire", desc = "Lower the burning overlay on your screen so it covers less of the view.")
+        @ConfigEditorBoolean
+        public boolean lowFire = true;
+
+        @Expose
+        @ConfigOption(name = "Fire Height", desc = "How far to lower the fire overlay (0 = vanilla, 1 = off the screen).")
+        @ConfigEditorSlider(minValue = 0, maxValue = 1, minStep = 0.05f)
+        public float fireOffset = 0.3f;
+
+        @Expose
+        @ConfigOption(name = "Hide Explosions", desc = "Hide explosion particles (TNT, Bonzo staff, Wither impact and other server explosions).")
+        @ConfigEditorBoolean
+        public boolean hideExplosions = true;
+
+        @Expose
+        @ConfigOption(name = "Hide Block Break Particles", desc = "Hide the particles when a block breaks (yours or anyone's) and the bits that fly off a block while you mine it.")
+        @ConfigEditorBoolean
+        public boolean hideBlockBreakParticles = true;
 
         @Expose
         @ConfigOption(name = "Hide Effects Islands", desc = "Only hide clouds, lightning and fire on these islands/areas, separated by commas. Empty: everywhere.")
@@ -215,8 +235,6 @@ public final class VisualTweaks {
 
     /** What the fog distances are multiplied by: 1 for vanilla, a huge number to remove it. */
     public static float fogFactor() {
-        Sky2MConfig root = Sky2MConfig.current();
-        if (root != null && root.misc.random.removeAllFog) return 1_000_000f;
         Config c = config();
         if (c == null || !onIsland(c.fogIslands)) return 1f;
         if (c.removeFog) return 1_000_000f;
