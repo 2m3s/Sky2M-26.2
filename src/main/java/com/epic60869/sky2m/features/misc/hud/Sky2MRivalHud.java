@@ -1,7 +1,6 @@
 package com.epic60869.sky2m.features.misc.hud;
 
 import com.epic60869.sky2m.custom.util.Compat;
-import com.epic60869.sky2m.features.core.Sky2MAlerts;
 import com.epic60869.sky2m.features.core.Sky2MHuds;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
 import com.epic60869.sky2m.features.garden.Crops;
@@ -13,7 +12,6 @@ import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -38,9 +36,6 @@ import com.epic60869.sky2m.social.Sky2MRivals;
  * says nothing (it mines everything). The last one is kept for a while after you stop, so the HUD doesn't blink out
  * between crops.
  *
- * <p>Rival Alerts: when a new copy of the shown board's standings puts a rival above you who was below (or the other
- * way round), a title and a sound, at most once a minute per rival and board.
- *
  * <p>The standings are the ones {@link Sky2MLeaderboards} already caches (the server only refreshes them every 15
  * minutes); while the HUD is on and has a rival board it asks for that board when it has none, then every
  * {@link #REFRESH_MS}, never while another board request is out or a screen is open (so it can't take the
@@ -59,8 +54,6 @@ public final class Sky2MRivalHud {
     private static final long FISHING_MS = 30_000L;
     /** A caught fishing item picks the board this long after the catch. */
     private static final long CATCH_MS = 90_000L;
-    /** At most one alert per rival per board this often. */
-    private static final long ALERT_MS = 60_000L;
 
     private static String breaking = "";
     private static long breakingAt;
@@ -74,12 +67,6 @@ public final class Sky2MRivalHud {
     private static long caughtAt;
     /** Fishing collection items in your inventory last tick while fishing (null: count afresh). */
     private static Map<String, Integer> fishCounts;
-    /** Per board: which standings ({@link Sky2MLeaderboards.StatResult#at()}) the alerts last looked at. */
-    private static final Map<String, Long> seenAt = new HashMap<>();
-    /** Per "board|rival": whether the rival was above you in those standings. */
-    private static final Map<String, Boolean> rivalAbove = new HashMap<>();
-    /** Per "board|rival": when the last alert for them was. */
-    private static final Map<String, Long> alertedAt = new HashMap<>();
 
     private static final List<Component> PREVIEW = List.of(
         Component.literal("⚔ Wheat").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
@@ -143,7 +130,6 @@ public final class Sky2MRivalHud {
                 requestedAt = now;
             }
         }
-        alerts(result, now);
         lines = build(result);
     }
 
@@ -189,55 +175,6 @@ public final class Sky2MRivalHud {
         }
         fishCounts = counts;
         return true;
-    }
-
-    private static boolean alertsOn() {
-        Sky2MConfig c = Sky2MConfig.current();
-        return c != null && c.misc.rivalAlerts;
-    }
-
-    /**
-     * Compares new standings of the shown board with the last ones seen: a rival who went from below you to above
-     * (or the other way) gets a title and a sound. The first standings of a board only set the baseline, and
-     * rivals or you outside the top list count as below everyone in it.
-     */
-    private static void alerts(Sky2MLeaderboards.StatResult result, long now) {
-        if (result == null || !alertsOn()) return;
-        Long seen = seenAt.put(board, result.at());
-        if (seen != null && seen == result.at()) return;
-        String self = Minecraft.getInstance().getUser().getName();
-        Sky2MLeaderboards.StatEntry you = entry(result, self);
-        for (String rival : Sky2MRivals.rivalsOn(board)) {
-            if (rival.equalsIgnoreCase(self)) continue;
-            Sky2MLeaderboards.StatEntry them = entry(result, rival);
-            String key = board + "|" + rival.toLowerCase(Locale.ROOT);
-            if (you == null && them == null) {
-                rivalAbove.remove(key);
-                continue;
-            }
-            boolean above = you == null || them != null && them.rank() < you.rank();
-            Boolean before = rivalAbove.put(key, above);
-            if (before == null || before == above) continue;
-            Long last = alertedAt.get(key);
-            if (last != null && now - last < ALERT_MS) continue;
-            alertedAt.put(key, now);
-            String name = them != null ? them.username() : rival;
-            String boardName = Sky2MRivals.boardName(board);
-            if (above) {
-                Sky2MAlerts.title(Component.literal(name + " passed you").withStyle(ChatFormatting.RED),
-                    Component.literal(boardName).withStyle(ChatFormatting.GOLD), false);
-                Sky2MAlerts.play(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6f);
-            } else {
-                Sky2MAlerts.title(Component.literal("You passed " + name).withStyle(ChatFormatting.GREEN),
-                    Component.literal(boardName).withStyle(ChatFormatting.GOLD), false);
-                Sky2MAlerts.play(SoundEvents.PLAYER_LEVELUP, 1.0f);
-            }
-        }
-    }
-
-    private static Sky2MLeaderboards.StatEntry entry(Sky2MLeaderboards.StatResult result, String name) {
-        for (Sky2MLeaderboards.StatEntry e : result.entries()) if (e.username().equalsIgnoreCase(name)) return e;
-        return null;
     }
 
     /** "⚔ Wheat", your line, then each rival's line and the gap to them. */

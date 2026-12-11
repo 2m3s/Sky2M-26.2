@@ -94,7 +94,6 @@ public final class Sky2MRivals {
             }
         });
         Sky2MRivalHud.init();
-        Sky2MRivalRecap.init();
     }
 
     // ---------------------------------------------------------------- boards

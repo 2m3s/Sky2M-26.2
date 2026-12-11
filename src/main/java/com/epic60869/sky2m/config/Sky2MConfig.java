@@ -1120,18 +1120,6 @@ public final class Sky2MConfig extends Config {
         @ConfigAccordionId(id = 2305)
         public boolean rivalHud = false;
 
-        @Expose
-        @ConfigOption(name = "Rival Alerts", desc = "With the Rival HUD on: a title and a sound when a rival passes you, or you pass them, on the board the Rival HUD shows (at most once a minute per rival).")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2305)
-        public boolean rivalAlerts = true;
-
-        @Expose
-        @ConfigOption(name = "Weekly Rival Recap", desc = "The first time you're on SkyBlock each week (after the weekly boards reset on Monday 00:00 UTC), say in chat who gained more last week on each board you have a rival on: you or them, both gains and the difference. Sky2M keeps the latest weekly standings it sees for those boards during the week (and checks them every 30 minutes on SkyBlock) in config/sky2m/rival-weekly.json.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2305)
-        public boolean rivalRecap = true;
-
         @ConfigOption(name = "Visual", desc = "Fire, explosions, player size, held item, etherwarp overlay and render tweaks.")
         @ConfigEditorAccordion(id = 2306)
         public boolean visualGroup = false;

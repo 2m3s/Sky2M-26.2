@@ -222,6 +222,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Livid Finder points to the real Livid straight away: it's picked the moment the wool changes or she spawns (it used to check once a second), and shown while you're blind too.
 
 ### Removed
+- Remove Rival Alerts and the Weekly Rival Recap. The Rival HUD stays.
 - Remove the Translator (Click to Translate and the Translate Button).
 - Remove the DVD Screensaver and the Trail.
 - Remove the Dungeon Sim's M6 Terracottas that kept rising during Sadan's Giants phase.

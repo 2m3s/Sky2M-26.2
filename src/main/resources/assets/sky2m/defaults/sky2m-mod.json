@@ -1243,14 +1243,6 @@
     },
     "collectionPortfolio": true,
     "rivalHud": false,
-    "rivalAlerts": true,
-    "rivalRecap": true,
-    "random": {
-      "lowFire": true,
-      "fireOffset": 0.3,
-      "hideExplosions": true,
-      "hideBlockBreakParticles": true
-    },
     "playerSize": {
       "self": false,
       "selfX": 0.6,
