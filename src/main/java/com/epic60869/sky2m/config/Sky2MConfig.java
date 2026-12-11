@@ -734,11 +734,6 @@ public final class Sky2MConfig extends Config {
         @Accordion
         @ConfigOption(name = "Fossil Excavator", desc = "Excavator solver and excavation profit tracker in the Fossil Research Center.")
         public com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.FossilExcavator fossilExcavator = new com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.FossilExcavator();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Ordered Waypoints", desc = "Ordered waypoints (/sho): routes that show one waypoint after another.")
-        public com.epic60869.sky2m.features.FeatureConfigs.OrderedWaypoints orderedWaypoints = new com.epic60869.sky2m.features.FeatureConfigs.OrderedWaypoints();
     }
 
     public static final class Slayers {
@@ -1204,9 +1199,9 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Area Waypoints", desc = "Waypoints for one dungeon boss phase, Kuudra tier or island, that can run commands (/s2w).")
+        @ConfigOption(name = "Waypoints", desc = "Chat waypoints, Area Waypoints (/s2w) and Ordered Waypoints (/sho). The waypoint groups manager is /s2 waypoints.")
         @ConfigAccordionId(id = 2309)
-        public com.epic60869.sky2m.features.FeatureConfigs.AreaWaypoints areaWaypoints = new com.epic60869.sky2m.features.FeatureConfigs.AreaWaypoints();
+        public com.epic60869.sky2m.features.FeatureConfigs.Waypoints waypoints = new com.epic60869.sky2m.features.FeatureConfigs.Waypoints();
 
         @Expose
         @Accordion
@@ -3075,6 +3070,11 @@ public final class Sky2MConfig extends Config {
             // The fishing and Diana drop alerts joined Combat > Rare Drops.
             moves.add(new String[]{"fishing.rareDrops", "combat.rareDrops.fishing"});
             moves.add(new String[]{"events.diana.drops", "combat.rareDrops.diana"});
+            // Chat, Area and Ordered Waypoints joined Misc > Waypoints.
+            moves.add(new String[]{"misc.areaWaypoints", "misc.waypoints.area"});
+            moves.add(new String[]{"mining.orderedWaypoints", "misc.waypoints.ordered"});
+            moves.add(new String[]{"chat.social.chatWaypoints", "misc.waypoints.chat"});
+            moves.add(new String[]{"chat.social.autoChatWaypoints", "misc.waypoints.autoChat"});
             MOVES = moves.toArray(new String[0][]);
         }
 

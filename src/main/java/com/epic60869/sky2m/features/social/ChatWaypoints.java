@@ -48,8 +48,9 @@ public final class ChatWaypoints {
 
     private ChatWaypoints() {}
 
-    private static SocialConfig config() {
-        return SocialConfig.current();
+    private static com.epic60869.sky2m.features.FeatureConfigs.Waypoints config() {
+        com.epic60869.sky2m.config.Sky2MConfig c = com.epic60869.sky2m.config.Sky2MConfig.current();
+        return c == null ? null : c.misc.waypoints;
     }
 
     /** The sender and coordinates in a chat line, or null. */
@@ -78,8 +79,8 @@ public final class ChatWaypoints {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> WAYPOINTS.clear());
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> overlay ? message : addButton(message));
         Sky2MChat.onChat(message -> {
-            SocialConfig c = config();
-            if (c == null || !c.chatWaypoints || !c.autoChatWaypoints) return;
+            com.epic60869.sky2m.features.FeatureConfigs.Waypoints c = config();
+            if (c == null || !c.chat || !c.autoChat) return;
             Shared shared = parse(message.text());
             if (shared == null || shared.sender().equalsIgnoreCase(Minecraft.getInstance().getUser().getName())) return;
             // Party chat is Diana > Party Coord Waypoints' while that is on.
@@ -137,8 +138,8 @@ public final class ChatWaypoints {
 
     /** The message with a clickable [Waypoint] on the end when it shares coordinates. */
     private static Component addButton(Component message) {
-        SocialConfig c = config();
-        if (c == null || !c.chatWaypoints) return message;
+        com.epic60869.sky2m.features.FeatureConfigs.Waypoints c = config();
+        if (c == null || !c.chat) return message;
         String text = message.getString();
         if (text.contains(BUTTON_TEXT.trim()) || !text.contains(",") && !text.toLowerCase(Locale.ROOT).contains("x:")) return message;
         Shared shared = parse(com.epic60869.sky2m.features.core.Sky2MLocation.strip(text));

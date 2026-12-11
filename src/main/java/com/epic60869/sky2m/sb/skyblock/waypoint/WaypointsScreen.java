@@ -29,6 +29,11 @@ public class WaypointsScreen extends AbstractWaypointsScreen<Screen> {
 		layout.addToFooter(gridWidget);
 		layout.setFooterHeight(64);
 		layout.addToHeader(Button.builder(Component.translatable("skyblocker.waypoints.otherOptions"), _ -> minecraft.gui.setScreen(new WaypointsOptionScreen(this))).build(), p -> p.alignHorizontallyLeft().paddingLeft(10));
+		// Sky2M: back to the Area Waypoints tab of /s2 wp.
+		layout.addToHeader(Button.builder(Component.literal("Area Waypoints"), _ -> {
+			if (parent instanceof com.epic60869.sky2m.features.misc.waypoints.WaypointsScreen || !Waypoints.areWaypointsEqual(waypoints)) onClose();
+			else minecraft.gui.setScreen(new com.epic60869.sky2m.features.misc.waypoints.WaypointsScreen(parent));
+		}).build(), p -> p.alignHorizontallyRight().paddingRight(10));
 		updateButtons();
 		super.lateInit();
 	}

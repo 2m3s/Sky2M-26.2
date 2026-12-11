@@ -106,7 +106,7 @@ public final class OrderedWaypoints {
 
     private static FeatureConfigs.OrderedWaypoints config() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.mining.orderedWaypoints;
+        return c == null ? null : c.misc.waypoints.ordered;
     }
 
     public static void init(Path configDir) {
@@ -136,6 +136,7 @@ public final class OrderedWaypoints {
         return ClientCommands.literal(name)
             .executes(c -> help())
             .then(load("load")).then(load("import"))
+            .then(ClientCommands.literal("list").executes(c -> run(OrderedWaypoints::listRoutes)))
             .then(ClientCommands.literal("unload").executes(c -> run(() -> unload(true))))
             .then(ClientCommands.literal("clear").executes(c -> run(() -> unload(true))))
             .then(ClientCommands.literal("skip").executes(c -> run(() -> skip(1)))
@@ -182,7 +183,7 @@ public final class OrderedWaypoints {
     }
 
     private static int help() {
-        say(Component.literal("/sho load [name], unload, save <name>, erase <name>, skip [n], skipto <n>, unskip [n], add <n>, delete <n>, export [coleweight|skytils], setupmode").withStyle(ChatFormatting.GRAY));
+        say(Component.literal("/sho list, load [name], unload, save <name>, erase <name>, skip [n], skipto <n>, unskip [n], add <n>, delete <n>, export [coleweight|skytils], setupmode").withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
@@ -195,6 +196,22 @@ public final class OrderedWaypoints {
     }
 
     // ------------------------------------------------------------------------------------------------ commands
+
+    /** /sho list (and the Routes tab of /s2 wp): the saved routes, each with a [Load] button. */
+    public static void listRoutes() {
+        if (saved.isEmpty()) {
+            say(Component.literal("No saved routes yet. Copy a route and use /sho load, then /sho save <name>.").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        net.minecraft.network.chat.MutableComponent text = Component.literal("Saved routes:").withStyle(ChatFormatting.GOLD);
+        for (Map.Entry<String, List<Wp>> e : saved.entrySet()) {
+            text.append(Component.literal("\n  " + e.getKey() + " (" + e.getValue().size() + ") ").withStyle(ChatFormatting.WHITE))
+                .append(Component.literal("[Load]").withStyle(s -> s.withColor(ChatFormatting.GREEN)
+                    .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/s2 sho load " + e.getKey()))
+                    .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Load " + e.getKey())))));
+        }
+        say(text);
+    }
 
     private static void loadRoute(String name) {
         List<Wp> loaded;

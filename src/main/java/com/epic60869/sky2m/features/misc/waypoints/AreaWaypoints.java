@@ -155,7 +155,7 @@ public final class AreaWaypoints {
 
     private static FeatureConfigs.AreaWaypoints config() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.misc.areaWaypoints;
+        return c == null ? null : c.misc.waypoints.area;
     }
 
     private static String islandKey(String island) {

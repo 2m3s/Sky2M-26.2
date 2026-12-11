@@ -106,7 +106,7 @@ public final class ModImportSources {
             .m("fishing.lavaReplacement.everywhere", "fishing.visuals.lavaEverywhere")
             .same("fishing.", "fishing.extras.", "guessHotspotRadar", "lineToHotspot")
             .m("mining.powderTracker.enabled", "mining.powderTracker.enabled")
-            .same("mining.orderedWaypoints.", "mining.orderedWaypoints.", "enabled", "fillBlock", "traceLine", "showDistance",
+            .same("mining.orderedWaypoints.", "misc.waypoints.ordered.", "enabled", "fillBlock", "traceLine", "showDistance",
                 "showName", "showAll", "autoUnload", "autoSkipForward")
             .m("mining.miningEvent.outsideMining", "mining.miningEvents.outsideMining")
             .m("mining.metalDetector.metalDetectorStopWhenAllTools", "mining.dwarvenSolvers.metalDetectorStopWhenAllTools")
@@ -282,7 +282,7 @@ public final class ModImportSources {
             .m("etherwarpOverlay.enabled", "misc.etherwarpOverlay.enabled")
             .m("partyCommands.enabled", "misc.partyCommands.enabled")
             .m("chatRules.enabled", "chat.chatRules.enabled")
-            .m("chatWaypoints.enabled", "chat.social.chatWaypoints")
+            .m("chatWaypoints.enabled", "misc.waypoints.chat")
             .m("disconnectFix.enabled", "misc.visualTweaks.disconnectFix")
             .m("mouseLock.enabled", "farming.mouseLock.enabled")
             .m("shardTracker.enabled", "hunting.shardTracker.enabled")
@@ -405,7 +405,7 @@ public final class ModImportSources {
             .m("config.copyChat", "chat.copyChat.enabled")
             .m("config.compactChat", "chat.compactChat")
             .m("config.chatEmotes", "chat.chatEmotes")
-            .m("config.chatWaypoint", "chat.social.chatWaypoints")
+            .m("config.chatWaypoint", "misc.waypoints.chat")
             .m("config.partyCommands", "misc.partyCommands.enabled")
             .m("config.speedDisplay", "gui.statusBars.speedNumber")
             .m("config.hideEntityFire", "misc.visualTweaks.hideEntityFire")

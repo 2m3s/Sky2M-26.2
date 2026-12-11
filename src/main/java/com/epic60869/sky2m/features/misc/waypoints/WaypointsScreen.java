@@ -17,7 +17,8 @@ import java.util.Locale;
 /**
  * /s2w: the Area Waypoints manager, laid out like Odin's: the areas on the left (search them, ● marks where you are,
  * the number is how many waypoints it has), the selected area's waypoints on the right (switch, colour, label and
- * position; click one to edit it, X to delete it), and Add Waypoint, Import, Export and Done along the bottom.
+ * position; click one to edit it, X to delete it), and Add Waypoint, Import, Export and Done along the bottom. The tabs
+ * at the top switch to the other two waypoint managers: Groups (/s2 waypoints) and Ordered Routes (/sho).
  */
 public final class WaypointsScreen extends Screen {
     private static final int DIALOG_W = 440, PAD = 10, AREA_W = 140, SEARCH_Y = 24, SEARCH_H = 18, LIST_Y = 48;
@@ -103,8 +104,7 @@ public final class WaypointsScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int top = py + LIST_Y;
         WaypointUi.round(g, px, py, px + DIALOG_W, py + dialogH(), WaypointUi.BACKGROUND, 4);
-        String title = "Waypoints";
-        g.text(font, Component.literal(title).withStyle(ChatFormatting.BOLD), px + (DIALOG_W - font.width(title) - 1) / 2, py + PAD, WaypointUi.ACCENT, false);
+        for (Footer t : tabs()) WaypointUi.button(g, t.label, t.x, py + TAB_Y, t.w, TAB_H, t.label.equals(TAB_AREA), WaypointUi.inside(mouseX, mouseY, t.x, py + TAB_Y, t.w, TAB_H), true);
         WaypointUi.outlined(g, px + PAD, py + SEARCH_Y, AREA_W, SEARCH_H, WaypointUi.SURFACE, WaypointUi.ACCENT);
 
         // Areas.
@@ -137,7 +137,7 @@ public final class WaypointsScreen extends Screen {
         // The selected area's waypoints.
         int rx = rightX(), rw = rightW();
         Sky2MConfig c = Sky2MConfig.current();
-        boolean off = c != null && !c.misc.areaWaypoints.enabled;
+        boolean off = c != null && !c.misc.waypoints.area.enabled;
         g.text(font, AreaWaypoints.label(selected) + (off ? " §c(turned off)" : ""), rx + 2, py + SEARCH_Y + (SEARCH_H - 8) / 2, WaypointUi.ACCENT, false);
         List<AreaWaypoints.Waypoint> list = AreaWaypoints.in(selected);
         if (list.isEmpty()) g.text(font, "Nothing here yet, use Add Waypoint.", rx + 2, top + 6, WaypointUi.MUTED, false);
@@ -191,6 +191,28 @@ public final class WaypointsScreen extends Screen {
 
     private record Footer(String label, int x, int w, Runnable action) {}
 
+    private static final int TAB_Y = 4, TAB_H = 16;
+    private static final String TAB_AREA = "Area Waypoints";
+
+    /** The three waypoint managers as tabs: Area Waypoints (this screen), Groups (/s2 waypoints), Routes (/sho). */
+    private List<Footer> tabs() {
+        String[] labels = {TAB_AREA, "Groups", "Ordered Routes"};
+        int gap = 4, total = -gap;
+        for (String l : labels) total += font.width(l) + 16 + gap;
+        int x = px + (DIALOG_W - total) / 2;
+        List<Footer> out = new ArrayList<>();
+        out.add(new Footer(labels[0], x, font.width(labels[0]) + 16, () -> {}));
+        x += font.width(labels[0]) + 16 + gap;
+        out.add(new Footer(labels[1], x, font.width(labels[1]) + 16,
+            () -> Compat.queueOpenScreen(new com.epic60869.sky2m.sb.skyblock.waypoint.WaypointsScreen(this))));
+        x += font.width(labels[1]) + 16 + gap;
+        out.add(new Footer(labels[2], x, font.width(labels[2]) + 16, () -> {
+            onClose();
+            com.epic60869.sky2m.features.mining.OrderedWaypoints.listRoutes();
+        }));
+        return out;
+    }
+
     private List<Footer> footer() {
         int gap = 4, total = 100 + 70 * 3 + gap * 3;
         int x = px + (DIALOG_W - total) / 2;
@@ -213,6 +235,12 @@ public final class WaypointsScreen extends Screen {
         for (Footer f : footer()) {
             if (WaypointUi.inside(mx, my, f.x, fy, f.w, BUTTON_H)) {
                 f.action.run();
+                return true;
+            }
+        }
+        for (Footer t : tabs()) {
+            if (WaypointUi.inside(mx, my, t.x, py + TAB_Y, t.w, TAB_H)) {
+                t.action.run();
                 return true;
             }
         }

@@ -855,27 +855,6 @@
       "showGlossy": false,
       "showPristine": false,
       "showAllTime": false
-    },
-    "orderedWaypoints": {
-      "enabled": false,
-      "currentColor": "0:153:85:255:85",
-      "previousColor": "0:153:85:85:255",
-      "nextColor": "0:153:255:255:85",
-      "nextCount": 2,
-      "fillBlock": false,
-      "outlineThickness": 2,
-      "range": 3,
-      "traceLine": false,
-      "traceLineColor": "0:255:85:255:85",
-      "showDistance": false,
-      "showName": false,
-      "showAll": false,
-      "setupMode": false,
-      "setupModeRange": 16,
-      "sneaking": false,
-      "autoSkipForward": false,
-      "autoUnload": false,
-      "autoLoadShaft": false
     }
   },
   "fishing": {
@@ -1280,11 +1259,6 @@
       "enabled": true,
       "host": "SKY2M"
     },
-    "areaWaypoints": {
-      "enabled": false,
-      "textScale": 1,
-      "throughWalls": false
-    },
     "fairySouls": {
       "enabled": false,
       "nearbySouls": 4,
@@ -1627,7 +1601,36 @@
       "valueColour": "0:255:255:170:0",
       "x": 381,
       "y": 106
-    }
+    },
+    "waypoints": {
+      "area": {
+        "enabled": false,
+        "textScale": 1,
+        "throughWalls": false
+      },
+      "ordered": {
+        "enabled": false,
+        "currentColor": "0:153:85:255:85",
+        "previousColor": "0:153:85:85:255",
+        "nextColor": "0:153:255:255:85",
+        "nextCount": 2,
+        "fillBlock": false,
+        "outlineThickness": 2,
+        "range": 3,
+        "traceLine": false,
+        "traceLineColor": "0:255:85:255:85",
+        "showDistance": false,
+        "showName": false,
+        "showAll": false,
+        "setupMode": false,
+        "setupModeRange": 16,
+        "sneaking": false,
+        "autoSkipForward": false,
+        "autoUnload": false,
+        "autoLoadShaft": false
+      }
+    },
+    "calendarTimeToRealTime": true
   },
   "gui": {
     "customScoreboard": {

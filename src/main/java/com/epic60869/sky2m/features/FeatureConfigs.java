@@ -6716,6 +6716,29 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Diana", desc = "Diana's own achievements (burrows, Inquisitors, Chimeras...).")
         public DianaAchievements diana = new DianaAchievements();
     }
+    /** Misc > Waypoints: the waypoint settings that aren't tied to one island or activity. */
+    public static final class Waypoints {
+        @Expose
+        @ConfigOption(name = "Chat Waypoints", desc = "Coordinates in any chat message (x: 1, y: 2, z: 3, as sent by /sendcoords or other mods) get a clickable [Waypoint] button that makes a waypoint with the sender's name.")
+        @ConfigEditorBoolean
+        public boolean chat = false;
+
+        @Expose
+        @ConfigOption(name = "Auto Chat Waypoints", desc = "Make the waypoint straight away when someone shares coordinates in chat, without clicking [Waypoint]. Party chat is left to Diana > Party Coord Waypoints while that is on.")
+        @ConfigEditorBoolean
+        public boolean autoChat = false;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Area Waypoints", desc = "Waypoints for one dungeon boss phase, Kuudra tier or island, that can run commands (/s2w).")
+        public AreaWaypoints area = new AreaWaypoints();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Ordered Waypoints", desc = "Ordered waypoints (/sho): routes that show one waypoint after another.")
+        public OrderedWaypoints ordered = new OrderedWaypoints();
+    }
+
     /** Odin's Waypoints settings (BSD-3-Clause). */
     public static final class AreaWaypoints {
         @Expose

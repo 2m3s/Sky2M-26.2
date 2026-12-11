@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## 1.0.5
 
 ### Added
+- Add /sho list: your saved ordered-waypoint routes in chat, each with a [Load] button.
 - Add mob variants to Play as Mob in /s2 cosmetics: clicking a mob that has them (axolotl, cat, wolf, frog, sheep, horse, parrot, fox, rabbit, llama, pig, cow, chicken, mooshroom, villager, salmon, tropical fish) opens a list to pick its colour or variant. Other Sky2M players see the variant too (older Sky2M versions show the mob's default).
 - Add Progress to Max Level to pet tooltips (Pets, on by default): how far the pet is to level 100 (200 for a Golden Dragon) at its rarity, and once maxed below Legendary, how far its XP is to Legendary level 100.
 - Add a Powder Chest Timer HUD: the time left on the chest that despawns first and how many of your powder chests are still unopened, like SkyHanni's.
@@ -138,10 +139,12 @@ All notable changes to Sky2M are listed here, newest first.
 
 ### Changed
 - Sack Display: hovering an item in the sack menu highlights its row in the panel green, and scrolls the panel to it when it's out of view.
+- Make the three waypoint managers tabs of one screen: /s2 wp now has Area Waypoints, Groups (the /s2 waypoints editor, which gets an Area Waypoints button back) and Ordered Routes (/sho list).
 - Merge Item Cooldowns, Ability Timers, the Pickaxe Ability HUD and Ready Alert (now Ready Title), Class Cooldowns and the Rag Axe timers into one Inventory > Cooldowns section, with one Ready Sound for item cooldowns, ability timers and the pickaxe ability. Your settings carry over.
 - Merge Chat Filters into Spam Filters as one Chat > Chat Filters section. Lobby Joins, Ads, Watchdog & Announcements, Warping, Mystery Boxes and Ability Spam are now Show / Hide / Side Chat like the rest, and Your Own Filters and Ad Words came along. Filters you had on stay hidden.
 - Split the Chat settings into Chat Window (current chat, history, scrolling, tabs, Side Chat, Copy Chat), Filters & Compacting, and Chat Tweaks.
 - Move the fishing Rare Drops alerts and the Diana Rare Drop Announcer into Combat > Rare Drops (as Fishing Drops and Diana Drops), next to copying drops and the RNG totem animation.
+- Merge Chat Waypoints, Auto Chat Waypoints, Area Waypoints and Ordered Waypoints into one Misc > Waypoints section.
 - Merge Foraging's Highlight Birries and Highlight Hideonleaf into Hunting > Mob Highlights, which already highlights them (and Hideonsun and Invisibug). If you had them on, they stay on with your colour.
 - Merge Farming pest settings into one Farming > Pests section: Spawn Timer, Spawn Alerts, Pest Finder, Pest Highlight, and Traps, Profit and Spray. Saved settings move with them.
 - Merge every "level as stack size" setting into Gui > Slot Labels: Skill Level (was Skills > Skill Level As Stack Size), HOTM and HOTF Perk Level (were in Mining), and Party Finder Floor (was Floor As Stack Size).
