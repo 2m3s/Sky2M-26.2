@@ -111,6 +111,20 @@ public final class ProfileExtras {
 
     // ------------------------------------------------------------------ mining / foraging
 
+    /** Core of the Mountain's cost per level (Mithril, Gemstone, Glacite Powder), from level 2 (the wiki). */
+    private static final long[][] COTM_COST = {
+        {50_000, 0, 0}, {100_000, 0, 0}, {0, 200_000, 0}, {0, 300_000, 0}, {0, 400_000, 0}, {0, 500_000, 0},
+        {0, 0, 750_000}, {0, 0, 1_000_000}, {0, 0, 1_250_000}};
+
+    /** The Mithril, Gemstone and Glacite Powder spent on Core of the Mountain up to {@code level} (it starts at 1, free). */
+    public static long[] coreOfTheMountainCost(int level) {
+        long[] out = new long[3];
+        for (int l = 2; l <= Math.min(level, COTM_COST.length + 1); l++) {
+            for (int i = 0; i < 3; i++) out[i] += COTM_COST[l - 2][i];
+        }
+        return out;
+    }
+
     private static Mining parseMining(JsonObject member) {
         JsonObject core = asObj(member.get("mining_core"));
         JsonObject tree = asObj(member.get("skill_tree"));
@@ -122,12 +136,16 @@ public final class ProfileExtras {
         String[] powders = {"mithril", "gemstone", "glacite"};
         long[] total = new long[3];
         long[] available = new long[3];
+        // Core of the Mountain is shared by every HOTM loadout, so its cost isn't in a tree's "powder_spent". It can't
+        // be refunded either, so it comes off the total too.
+        long[] cotm = coreOfTheMountainCost(nodes.getOrDefault("core_of_the_mountain", 0));
         for (int i = 0; i < 3; i++) {
             if (core == null) {
                 continue;
             }
-            total[i] = (long) num(core.get("powder_" + powders[i]));
+            long earned = (long) num(core.get("powder_" + powders[i]));
             long spent = (long) num(core.get("powder_spent_" + powders[i] + (slot >= 2 ? "_" + slot : "")));
+            total[i] = Math.max(0, earned - cotm[i]);
             available[i] = Math.max(0, total[i] - spent);
         }
 

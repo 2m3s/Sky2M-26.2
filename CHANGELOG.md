@@ -259,6 +259,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
+- Fix /pv showing too much Available and Total powder: the Mithril, Gemstone and Glacite Powder spent on Core of the Mountain (which can't be refunded) now comes off both, so Available matches the game.
 - Fix the Powder Tracker and Mining Events HUD still showing 2x Powder for a minute or two after it ended: the "2X POWDER ENDED!" message now ends it straight away.
 - Fix the Visitor Reward Warning's grey box and outline showing on top of item tooltips in a visitor's menu.
 - Fix a new visitor ("NEW!" in the tab list) being announced again when you open its menu, and showing "?" for its items in the visitors HUD.
