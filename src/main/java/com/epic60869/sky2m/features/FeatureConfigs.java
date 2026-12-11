@@ -2263,14 +2263,14 @@ public final class FeatureConfigs {
         public SkillProgressBar skillProgressBarConfig = new SkillProgressBar();
 
         @Expose
-        @Accordion
-        @ConfigOption(name = "Overflow", desc = "Overflow Config.")
-        public SkillOverflow overflowConfig = new SkillOverflow();
+        @ConfigOption(name = "Overflow Levels", desc = "Past a skill's max level (50 or 60), keep counting overflow levels: in the displays, the progress bar, the Your Skills menu (level on the icon and tooltips) and an overflow level up message in chat.")
+        @ConfigEditorBoolean
+        public boolean overflowLevels = true;
 
         @Expose
-        @Accordion
-        @ConfigOption(name = "Custom Goal", desc = "Define a custom goal for each skill.")
-        public SkillCustomGoal customGoalConfig = new SkillCustomGoal();
+        @ConfigOption(name = "Custom Goals", desc = "Use the goal level you set for a skill (/shskills goal <skill> <level>) everywhere: the displays, the progress bar, the Your Skills tooltips and a chat message when you reach it.")
+        @ConfigEditorBoolean
+        public boolean customGoals = true;
 
         @Expose
         @Accordion
@@ -2305,14 +2305,19 @@ public final class FeatureConfigs {
 
     public static final class SkillProgressBar {
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Enable or disable the progress bar.")
+        @ConfigOption(name = "Enabled", desc = "Show the progress bar under the display.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Textured Bar", desc = "Use a textured progress bar.\n§eCan be changed with a resource pack.")
+        @ConfigOption(name = "Textured Bar", desc = "Draw the bar with a texture (like the XP bar) instead of a plain colour.\n§eCan be changed with a resource pack.")
         @ConfigEditorBoolean
         public boolean useTexturedBar = false;
+
+        @Expose
+        @ConfigOption(name = "Texture", desc = "Which texture the Textured Bar uses.")
+        @ConfigEditorDropdown
+        public UsedTexture usedTexture = UsedTexture.MATCH_PACK;
 
         @Expose
         @ConfigOption(name = "Chroma", desc = "Use a chroma effect on the bar.\n§eIf enabled, ignore the Bar Color setting.")
@@ -2320,139 +2325,41 @@ public final class FeatureConfigs {
         public boolean useChroma = false;
 
         @Expose
-        @ConfigOption(name = "Bar Color", desc = "Color of the progress bar.\n§eIgnored if Chroma is enabled.")
+        @ConfigOption(name = "Bar Color", desc = "Color of the plain bar.\n§eIgnored if Chroma is enabled.")
         @ConfigEditorColour
         public String barStartColor = "0:255:255:0:0";
 
         @Expose
-        @Accordion
-        @ConfigOption(name = "Textured Bar", desc = "")
-        public TexturedBar texturedBar = new TexturedBar();
+        @ConfigOption(name = "Width", desc = "The bar's width.\n§eDefault: 182")
+        @ConfigEditorSlider(minStep = 1, minValue = 16, maxValue = 1024)
+        public int width = 182;
 
-        public static final class TexturedBar {
-            @Expose
-            @ConfigOption(name = "Used Texture", desc = "Choose what texture to use.")
-            @ConfigEditorDropdown
-            public UsedTexture usedTexture = UsedTexture.MATCH_PACK;
+        @Expose
+        @ConfigOption(name = "Height", desc = "The bar's height.\n§eDefault: 6 (the textured bar is 5 high at 100%)")
+        @ConfigEditorSlider(minStep = 1, minValue = 3, maxValue = 16)
+        public int height = 6;
 
-            public enum UsedTexture {
-                MATCH_PACK("Resource Pack", "minecraft:hud/experience_bar"),
-                CUSTOM_1("Texture 1", "sky2m:textures/bars/1.png"),
-                CUSTOM_2("Texture 2", "sky2m:textures/bars/2.png"),
-                CUSTOM_3("Texture 3", "sky2m:textures/bars/3.png"),
-                CUSTOM_4("Texture 4", "sky2m:textures/bars/4.png"),
-                CUSTOM_5("Texture 5", "sky2m:textures/bars/5.png");
+        public enum UsedTexture {
+            MATCH_PACK("Resource Pack", "minecraft:hud/experience_bar"),
+            CUSTOM_1("Texture 1", "sky2m:textures/bars/1.png"),
+            CUSTOM_2("Texture 2", "sky2m:textures/bars/2.png"),
+            CUSTOM_3("Texture 3", "sky2m:textures/bars/3.png"),
+            CUSTOM_4("Texture 4", "sky2m:textures/bars/4.png"),
+            CUSTOM_5("Texture 5", "sky2m:textures/bars/5.png");
 
-                private final String displayName;
-                public final String path;
+            private final String displayName;
+            public final String path;
 
-                UsedTexture(String displayName, String path) {
-                    this.displayName = displayName;
-                    this.path = path;
-                }
-
-                @Override
-                public String toString() {
-                    return displayName;
-                }
+            UsedTexture(String displayName, String path) {
+                this.displayName = displayName;
+                this.path = path;
             }
 
-            @Expose
-            @ConfigOption(name = "Width", desc = "The width of the textured bar.\n§eDefault: 182")
-            @ConfigEditorSlider(minStep = 1, minValue = 16, maxValue = 1024)
-            public int width = 182;
-
-            @Expose
-            @ConfigOption(name = "Height", desc = "The height of the textured bar.\n§eDefault: 5")
-            @ConfigEditorSlider(minStep = 1, minValue = 3, maxValue = 16)
-            public int height = 5;
+            @Override
+            public String toString() {
+                return displayName;
+            }
         }
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Regular Bar", desc = "")
-        public RegularBar regularBar = new RegularBar();
-
-        public static final class RegularBar {
-            @Expose
-            @ConfigOption(name = "Width", desc = "Modify the width of the bar.")
-            @ConfigEditorSlider(minStep = 1, minValue = 100, maxValue = 1000)
-            public int width = 182;
-
-            @Expose
-            @ConfigOption(name = "Height", desc = "Modify the height of the bar.")
-            @ConfigEditorSlider(minStep = 1, minValue = 3, maxValue = 15)
-            public int height = 6;
-        }
-    }
-
-    public static final class SkillOverflow {
-        @Expose
-        @ConfigOption(name = "Display", desc = "Enable the overflow calculation in the progress display.")
-        @ConfigEditorBoolean
-        public boolean enableInDisplay = false;
-
-        @Expose
-        @ConfigOption(name = "All Skill Display", desc = "Enable the overflow calculation in the all skill progress display.")
-        @ConfigEditorBoolean
-        public boolean enableInAllDisplay = false;
-
-        @Expose
-        @ConfigOption(name = "ETA Display", desc = "Enable the overflow calculation in the ETA skill display.")
-        @ConfigEditorBoolean
-        public boolean enableInEtaDisplay = false;
-
-        @Expose
-        @ConfigOption(name = "Progress Bar", desc = "Enable the overflow calculation in the progress bar of the display.")
-        @ConfigEditorBoolean
-        public boolean enableInProgressBar = false;
-
-        @Expose
-        @ConfigOption(name = "Skill Menu Stack Size", desc = "Show the overflow level (past 60) when Skill Level As Stack Size is on.")
-        @ConfigEditorBoolean
-        public boolean enableInSkillMenuAsStackSize = true;
-
-        @Expose
-        @ConfigOption(name = "Skill Menu Tooltips", desc = "Enable the overflow calculation in the tooltip of items in skills menu.")
-        @ConfigEditorBoolean
-        public boolean enableInSkillMenuTooltip = false;
-
-        @Expose
-        @ConfigOption(name = "Chat", desc = "Enable the overflow level up message when you gain an overflow level.")
-        @ConfigEditorBoolean
-        public boolean enableInChat = false;
-    }
-
-    public static final class SkillCustomGoal {
-        @Expose
-        @ConfigOption(name = "Display", desc = "Enable the custom goal in the progress display.")
-        @ConfigEditorBoolean
-        public boolean enableInDisplay = true;
-
-        @Expose
-        @ConfigOption(name = "All Skill Display", desc = "Enable the custom goal in the all skill display.")
-        @ConfigEditorBoolean
-        public boolean enableInAllDisplay = false;
-
-        @Expose
-        @ConfigOption(name = "ETA Display", desc = "Enable the custom goal in the ETA skill display.")
-        @ConfigEditorBoolean
-        public boolean enableInETADisplay = false;
-
-        @Expose
-        @ConfigOption(name = "Progress Bar", desc = "Enable the custom goal in the progress bar.")
-        @ConfigEditorBoolean
-        public boolean enableInProgressBar = true;
-
-        @Expose
-        @ConfigOption(name = "Skill Menu Tooltips", desc = "Enable the custom goal in the tooltip of items in skills menu.")
-        @ConfigEditorBoolean
-        public boolean enableInSkillMenuTooltip = false;
-
-        @Expose
-        @ConfigOption(name = "Chat", desc = "Send a message when you reach your goal.")
-        @ConfigEditorBoolean
-        public boolean enableInChat = false;
     }
 
     public static final class AllSkillDisplay {

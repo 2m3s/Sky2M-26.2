@@ -114,7 +114,7 @@ public final class SkillProgress {
         if (skill == null && !split[0].equals("Runecrafting") && !split[0].equals("Social")) return;
         if (SkillApi.lore(stack).stream().noneMatch(l -> l.contains("Click to view!"))) return;
         int level = SkillApi.romanToDecimalIfNecessary(split[split.length - 1]);
-        if (skill != null && c.overflowConfig.enableInSkillMenuAsStackSize) {
+        if (skill != null && c.overflowLevels) {
             SkillApi.SkillInfo info = SkillApi.storage().get(skill);
             if (info != null && level >= skill.maxLevel) level = Math.max(level, info.overflowLevel);
         }
@@ -146,11 +146,11 @@ public final class SkillProgress {
 
     static void onLevelUp(SkillType skillType, int oldLevel, int newLevel) {
         FeatureConfigs.SkillProgress c = config();
-        if (c == null || !c.overflowConfig.enableInChat || !Sky2MLocation.onSkyblock()) return;
+        if (c == null || !c.overflowLevels || !Sky2MLocation.onSkyblock()) return;
         String skillName = skillType.displayName;
         SkillApi.SkillInfo skill = SkillApi.storage().get(skillType);
         if (skill == null) return;
-        boolean goalReached = newLevel == skill.customGoalLevel && c.customGoalConfig.enableInChat;
+        boolean goalReached = newLevel == skill.customGoalLevel && c.customGoals;
 
         List<String> rewards = new ArrayList<>();
         rewards.add("  §r§7§8+§b1 Flexing Point");
@@ -264,10 +264,10 @@ public final class SkillProgress {
             if (skillInfo == null) skillInfo = new SkillApi.SkillInfo(-1, -1);
             boolean lockedLevels = skillInfo.overflowCurrentXp > skillInfo.overflowCurrentXpMax;
             boolean useCustomGoalLevel = skillInfo.customGoalLevel != 0 && skillInfo.customGoalLevel > skillInfo.overflowLevel
-                && c.customGoalConfig.enableInAllDisplay;
+                && c.customGoals;
             SkillApi.SkillLevel l;
             if (useCustomGoalLevel) l = customGoalProgress(skillInfo);
-            else if (c.overflowConfig.enableInAllDisplay && !lockedLevels)
+            else if (c.overflowLevels && !lockedLevels)
                 l = new SkillApi.SkillLevel(skillInfo.overflowLevel, skillInfo.overflowCurrentXp, skillInfo.overflowCurrentXpMax, skillInfo.overflowTotalXp);
             else l = new SkillApi.SkillLevel(skillInfo.level, skillInfo.currentXp, skillInfo.currentXpMax, skillInfo.totalXp);
 
@@ -303,13 +303,13 @@ public final class SkillProgress {
         SkillApi.SkillInfo skillInfoLast = SkillApi.oldSkillInfoMap.get(activeSkill);
         if (skillInfoLast == null) return list;
         SkillApi.oldSkillInfoMap.put(activeSkill, skillInfo);
-        int level = c.overflowConfig.enableInEtaDisplay || c.customGoalConfig.enableInETADisplay ? skillInfo.overflowLevel : skillInfo.level;
+        int level = c.overflowLevels || c.customGoals ? skillInfo.overflowLevel : skillInfo.level;
         // A maxed skill has no next level but its overflow one, and the time below already counts towards that: Farming
         // 73 (maxed at 60) showed "60➜61" with the time to 74.
         if (level >= activeSkill.maxLevel) level = Math.max(level, skillInfo.overflowLevel);
 
         boolean useCustomGoalLevel = skillInfo.customGoalLevel != 0 && skillInfo.customGoalLevel > skillInfo.overflowLevel
-            && c.customGoalConfig.enableInETADisplay;
+            && c.customGoals;
         int targetLevel = useCustomGoalLevel ? skillInfo.customGoalLevel : level + 1;
         if (targetLevel < level + 1 || targetLevel > 400) targetLevel = level + 1;
 
@@ -367,8 +367,8 @@ public final class SkillProgress {
         boolean useCustomGoalLevel = skill.customGoalLevel != 0 && skill.customGoalLevel > skill.overflowLevel;
 
         SkillApi.SkillLevel l;
-        if (useCustomGoalLevel && c.customGoalConfig.enableInDisplay) l = customGoalProgress(skill);
-        else if (c.overflowConfig.enableInDisplay)
+        if (useCustomGoalLevel && c.customGoals) l = customGoalProgress(skill);
+        else if (c.overflowLevels)
             l = new SkillApi.SkillLevel(skill.overflowLevel, skill.overflowCurrentXp, skill.overflowCurrentXpMax, skill.overflowTotalXp);
         else l = new SkillApi.SkillLevel(skill.level, skill.currentXp, skill.currentXpMax, skill.totalXp);
         long currentXP = l.xpCurrent();
@@ -382,10 +382,10 @@ public final class SkillProgress {
         if (c.useSkillName) text.append(activeSkill.displayName).append(" ");
 
         long barCurrent, barMax;
-        if (useCustomGoalLevel && c.customGoalConfig.enableInProgressBar) {
+        if (useCustomGoalLevel && c.customGoals) {
             barCurrent = currentXP;
             barMax = currentXPMax;
-        } else if (c.overflowConfig.enableInProgressBar) {
+        } else if (c.overflowLevels) {
             barCurrent = skill.overflowCurrentXp;
             barMax = skill.overflowCurrentXpMax;
         } else {
@@ -544,13 +544,13 @@ public final class SkillProgress {
         @Override
         public int width() {
             FeatureConfigs.SkillProgressBar bar = config().skillProgressBarConfig;
-            return bar.useTexturedBar ? bar.texturedBar.width : bar.regularBar.width;
+            return bar.width;
         }
 
         @Override
         public int height() {
             FeatureConfigs.SkillProgressBar bar = config().skillProgressBarConfig;
-            return bar.useTexturedBar ? bar.texturedBar.height : bar.regularBar.height;
+            return bar.height;
         }
 
         @Override
@@ -565,16 +565,16 @@ public final class SkillProgress {
             int start = colour(bar.barStartColor);
             if (bar.useTexturedBar) {
                 // The texture is 182x5 (like the XP bar), stretched to the Width and Height chosen.
-                maxWidth = bar.texturedBar.width;
+                maxWidth = bar.width;
                 int progress = (int) (Math.max(0, fraction) * 182);
                 graphics.pose().pushMatrix();
-                graphics.pose().scale(bar.texturedBar.width / 182f, bar.texturedBar.height / 5f);
-                renderTextured(graphics, bar.texturedBar.usedTexture, progress, bar.useChroma);
+                graphics.pose().scale(bar.width / 182f, bar.height / 5f);
+                renderTextured(graphics, bar.usedTexture, progress, bar.useChroma);
                 graphics.pose().popMatrix();
             } else {
-                maxWidth = bar.regularBar.width;
-                int width = bar.regularBar.width;
-                int height = bar.regularBar.height;
+                maxWidth = bar.width;
+                int width = bar.width;
+                int height = bar.height;
                 int progress = (int) (1.0 + Math.max(0, fraction) * (width - 2.0));
                 graphics.fill(0, 0, width, height, 0xFF43464B);
                 int bg = bar.useChroma ? darker(0xFF404040, 0.2) : darker(start, 0.2);
@@ -587,9 +587,9 @@ public final class SkillProgress {
             }
         }
 
-        private void renderTextured(GuiGraphicsExtractor graphics, FeatureConfigs.SkillProgressBar.TexturedBar.UsedTexture texture,
+        private void renderTextured(GuiGraphicsExtractor graphics, FeatureConfigs.SkillProgressBar.UsedTexture texture,
                                     int progress, boolean useChroma) {
-            if (texture == FeatureConfigs.SkillProgressBar.TexturedBar.UsedTexture.MATCH_PACK) {
+            if (texture == FeatureConfigs.SkillProgressBar.UsedTexture.MATCH_PACK) {
                 Identifier background = Identifier.withDefaultNamespace("hud/experience_bar_background");
                 Identifier fill = Identifier.withDefaultNamespace("hud/experience_bar_progress");
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, background, 0, 0, 182, 5);

@@ -2857,6 +2857,29 @@ public final class Sky2MConfig extends Config {
             changed = true;
         }
 
+        // Skills: the Overflow (7) and Custom Goal (6) per-place toggles became Overflow Levels and Custom Goals, and
+        // the Textured Bar and Regular Bar sizes one Width and Height (the ones of the bar that was in use).
+        JsonObject skillsSection = childObject(root, "skills");
+        for (String[] merge : new String[][]{{"overflowConfig", "overflowLevels"}, {"customGoalConfig", "customGoals"}}) {
+            if (skillsSection.has(merge[0]) && skillsSection.get(merge[0]).isJsonObject()) {
+                skillsSection.addProperty(merge[1], anyTrue(skillsSection.remove(merge[0]).getAsJsonObject()));
+                changed = true;
+            }
+        }
+        JsonObject skillBar = childObject(skillsSection, "skillProgressBarConfig");
+        if (skillBar.has("texturedBar") || skillBar.has("regularBar")) {
+            boolean textured = skillBar.has("useTexturedBar") && skillBar.get("useTexturedBar").getAsBoolean();
+            JsonObject texturedBar = childObject(skillBar, "texturedBar");
+            JsonObject regularBar = childObject(skillBar, "regularBar");
+            skillBar.remove("texturedBar");
+            skillBar.remove("regularBar");
+            JsonObject used = textured ? texturedBar : regularBar;
+            if (used.has("width")) skillBar.add("width", used.get("width"));
+            if (used.has("height")) skillBar.add("height", used.get("height"));
+            if (texturedBar.has("usedTexture")) skillBar.add("usedTexture", texturedBar.get("usedTexture"));
+            changed = true;
+        }
+
         // Chat > Chat Filters (on/off) joined Spam Filters (Show / Hide / Side Chat), now called Chat Filters.
         JsonObject chatRoot = childObject(root, "chat");
         if (chatRoot.has("filters") && chatRoot.get("filters").isJsonObject()) {
@@ -2943,6 +2966,14 @@ public final class Sky2MConfig extends Config {
         }
 
         if (changed) Files.writeString(path, LEGACY_GSON.toJson(root), StandardCharsets.UTF_8);
+    }
+
+    /** True if any of {@code object}'s values is the boolean true. */
+    private static boolean anyTrue(JsonObject object) {
+        for (var e : object.entrySet()) {
+            if (e.getValue().isJsonPrimitive() && e.getValue().getAsJsonPrimitive().isBoolean() && e.getValue().getAsBoolean()) return true;
+        }
+        return false;
     }
 
     /** {@code parent.key} as an object, created if it's missing. */

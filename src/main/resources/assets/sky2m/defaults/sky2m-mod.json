@@ -1114,33 +1114,12 @@
       "useTexturedBar": false,
       "useChroma": false,
       "barStartColor": "0:255:255:0:0",
-      "texturedBar": {
-        "usedTexture": "MATCH_PACK",
-        "width": 182,
-        "height": 5
-      },
-      "regularBar": {
-        "width": 182,
-        "height": 6
-      }
+      "usedTexture": "MATCH_PACK",
+      "width": 182,
+      "height": 6
     },
-    "overflowConfig": {
-      "enableInDisplay": true,
-      "enableInAllDisplay": false,
-      "enableInEtaDisplay": false,
-      "enableInProgressBar": false,
-      "enableInSkillMenuAsStackSize": true,
-      "enableInSkillMenuTooltip": true,
-      "enableInChat": true
-    },
-    "customGoalConfig": {
-      "enableInDisplay": false,
-      "enableInAllDisplay": false,
-      "enableInETADisplay": false,
-      "enableInProgressBar": false,
-      "enableInSkillMenuTooltip": false,
-      "enableInChat": false
-    },
+    "overflowLevels": true,
+    "customGoals": false,
     "allSkillDisplayConfig": {
       "enabled": false,
       "skillEntryList": [

@@ -171,12 +171,9 @@ public final class ModImportSources {
             .m("event.carnival.doubleClickToStart", "events.carnival.quickStart")
             .same("event.carnival.fruitDigging.", "events.carnival.fruitDigging.", "enabled")
             .m("event.feast.fetchAutomatically", "events.harvestFeast.fetchAutomatically")
-            .same("skillProgress.", "skills.", "skillProgressBarConfig.useTexturedBar", "skillProgressBarConfig.useChroma",
-                "overflowConfig.enableInDisplay", "overflowConfig.enableInAllDisplay", "overflowConfig.enableInEtaDisplay",
-                "overflowConfig.enableInProgressBar", "overflowConfig.enableInSkillMenuAsStackSize",
-                "overflowConfig.enableInSkillMenuTooltip", "overflowConfig.enableInChat",
-                "customGoalConfig.enableInDisplay", "customGoalConfig.enableInAllDisplay", "customGoalConfig.enableInETADisplay",
-                "customGoalConfig.enableInProgressBar", "customGoalConfig.enableInSkillMenuTooltip", "customGoalConfig.enableInChat")
+            .same("skillProgress.", "skills.", "skillProgressBarConfig.useTexturedBar", "skillProgressBarConfig.useChroma")
+            .m("skillProgress.overflowConfig.enableInDisplay", "skills.overflowLevels")
+            .m("skillProgress.customGoalConfig.enableInDisplay", "skills.customGoals")
             .same("chat.filterType.stashMessages.", "chat.stashMessages.", "enabled", "hideDuplicateWarning.enabled",
                 "hideDuplicateWarning.worldChangeReset", "hideAddedMessages", "useViewStash")
             .m("chat.rareDropMessages.petRarity", "chat.petRarity")

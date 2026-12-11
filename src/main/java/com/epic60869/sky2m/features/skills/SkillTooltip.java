@@ -34,22 +34,20 @@ final class SkillTooltip {
         String inventoryName = screen == null ? "" : screen.getTitle().getString();
         if (!inventoryName.equals("Your Skills") || SkillApi.lore(stack).stream().noneMatch(l -> l.contains("Click to view!"))) return;
 
-        FeatureConfigs.SkillOverflow overflowConfig = config.overflowConfig;
-        FeatureConfigs.SkillCustomGoal customGoalConfig = config.customGoalConfig;
         String[] split = Sky2MLocation.strip(stack.getHoverName().getString()).split(" ");
         SkillType skill = SkillType.getByNameOrNull(split[0]);
         if (skill == null) return;
         boolean useRoman = SkillApi.isRoman(split[split.length - 1]);
         SkillApi.SkillInfo skillInfo = SkillApi.storage().get(skill);
         if (skillInfo == null) return;
-        boolean showCustomGoal = skillInfo.customGoalLevel != 0 && customGoalConfig.enableInSkillMenuTooltip;
+        boolean showCustomGoal = skillInfo.customGoalLevel != 0 && config.customGoals;
         boolean next = false;
         String newName = null;
         String bar = "                    ";
         ListIterator<Component> iterator = toolTip.listIterator();
         while (iterator.hasNext()) {
             String line = iterator.next().getString();
-            if (line.contains("Max Skill level reached!") && overflowConfig.enableInSkillMenuTooltip) {
+            if (line.contains("Max Skill level reached!") && config.overflowLevels) {
                 double progress = (double) skillInfo.overflowCurrentXp / skillInfo.overflowCurrentXpMax * 100;
                 String percent = "§e" + roundTo1(progress) + "%";
                 int currentLevel = skillInfo.overflowLevel;
@@ -60,7 +58,7 @@ final class SkillTooltip {
                 next = true;
                 continue;
             }
-            if (next && overflowConfig.enableInSkillMenuTooltip && line.contains(bar)) {
+            if (next && config.overflowLevels && line.contains(bar)) {
                 double progress = (double) skillInfo.overflowCurrentXp / skillInfo.overflowCurrentXpMax;
                 iterator.set(Component.literal(progressBar(progress) + " §e" + SkillApi.addSeparators(skillInfo.overflowCurrentXp)
                     + "§6/§e" + SkillApi.addSeparators(skillInfo.overflowCurrentXpMax)));
@@ -78,7 +76,7 @@ final class SkillTooltip {
                 iterator.add(Component.literal(progressBar(progress) + " §e" + SkillApi.addSeparators(have) + "§6/§e" + SkillApi.addSeparators(need)));
                 iterator.add(Component.empty());
             }
-            if (next && overflowConfig.enableInSkillMenuTooltip && line.contains(bar)) {
+            if (next && config.overflowLevels && line.contains(bar)) {
                 iterator.add(Component.literal("§b§lOVERFLOW XP:"));
                 iterator.add(Component.literal("§7▸ " + SkillApi.addSeparators(skillInfo.overflowTotalXp)));
             }

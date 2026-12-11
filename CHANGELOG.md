@@ -141,6 +141,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Merge Chat Filters into Spam Filters as one Chat > Chat Filters section. Lobby Joins, Ads, Watchdog & Announcements, Warping, Mystery Boxes and Ability Spam are now Show / Hide / Side Chat like the rest, and Your Own Filters and Ad Words came along. Filters you had on stay hidden.
 - Split the Chat settings into Chat Window (current chat, history, scrolling, tabs, Side Chat, Copy Chat), Filters & Compacting, and Chat Tweaks.
 - Merge every "level as stack size" setting into Gui > Slot Labels: Skill Level (was Skills > Skill Level As Stack Size), HOTM and HOTF Perk Level (were in Mining), and Party Finder Floor (was Floor As Stack Size).
+- Simplify Skill Progress: the seven Overflow toggles are now one Overflow Levels setting and the six Custom Goal toggles one Custom Goals setting, used everywhere. The progress bar has one Width and Height instead of separate Textured Bar and Regular Bar sizes.
 - Move Speed Display into Status Bars as Speed Number. It still works without Status Bars turned on.
 - Sky2M chat mentions now use the Chat > Mentions sound (Play Sound, Sound, Volume) instead of their own Mention Sound and Mention Volume.
 - Move Chat Emotes into the Chat > Emojis section with the other emoji settings.
