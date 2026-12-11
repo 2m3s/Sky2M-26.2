@@ -70,7 +70,7 @@ public final class RagAxe {
 
     private static FeatureConfigs.RagAxe config() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.dungeons.timers.ragAxe;
+        return c == null ? null : c.inventory.cooldowns.ragAxe;
     }
 
     public static void init() {

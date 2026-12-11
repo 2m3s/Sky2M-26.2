@@ -798,8 +798,6 @@
       "crystalHollowsMap": true,
       "crystalWaypoints": true,
       "crystalWaypointsFromChat": true,
-      "pickaxeAbilityHud": true,
-      "pickaxeAbilityAlert": true,
       "divanToolsAlert": true,
       "mineshaftTimer": false,
       "pristineRecord": false,
@@ -1896,58 +1894,10 @@
     },
     "enchantedBookLabels": true,
     "shardLevelUpHighlight": false,
-    "abilityTimers": {
-      "enabled": false,
-      "readySound": false,
-      "showReady": false,
-      "timer1": {
-        "enabled": false,
-        "name": "Mask",
-        "seconds": 60,
-        "key": -1,
-        "colour": "0:255:255:170:0"
-      },
-      "timer2": {
-        "enabled": false,
-        "name": "Timer 2",
-        "seconds": 30,
-        "key": -1,
-        "colour": "0:255:255:170:0"
-      },
-      "timer3": {
-        "enabled": false,
-        "name": "Timer 3",
-        "seconds": 30,
-        "key": -1,
-        "colour": "0:255:255:170:0"
-      },
-      "timer4": {
-        "enabled": false,
-        "name": "Timer 4",
-        "seconds": 30,
-        "key": -1,
-        "colour": "0:255:255:170:0"
-      },
-      "timer5": {
-        "enabled": false,
-        "name": "Timer 5",
-        "seconds": 30,
-        "key": -1,
-        "colour": "0:255:255:170:0"
-      }
-    },
     "itemQuality": {
       "slot": true,
       "tooltip": true,
       "floor": true
-    },
-    "itemCooldowns": {
-      "enabled": false,
-      "bar": false,
-      "overlay": false,
-      "hud": false,
-      "deployableHud": false,
-      "readySound": false
     },
     "tooltipScroll": {
       "enabled": true,
@@ -2244,6 +2194,105 @@
     },
     "itemCustom": {
       "showCustomizeButton": true
+    },
+    "cooldowns": {
+      "items": {
+        "enabled": false,
+        "bar": false,
+        "overlay": false,
+        "hud": false,
+        "deployableHud": false
+      },
+      "timers": {
+        "enabled": false,
+        "showReady": false,
+        "timer1": {
+          "enabled": false,
+          "name": "Mask",
+          "seconds": 60,
+          "key": -1,
+          "colour": "0:255:255:170:0"
+        },
+        "timer2": {
+          "enabled": false,
+          "name": "Timer 2",
+          "seconds": 30,
+          "key": -1,
+          "colour": "0:255:255:170:0"
+        },
+        "timer3": {
+          "enabled": false,
+          "name": "Timer 3",
+          "seconds": 30,
+          "key": -1,
+          "colour": "0:255:255:170:0"
+        },
+        "timer4": {
+          "enabled": false,
+          "name": "Timer 4",
+          "seconds": 30,
+          "key": -1,
+          "colour": "0:255:255:170:0"
+        },
+        "timer5": {
+          "enabled": false,
+          "name": "Timer 5",
+          "seconds": 30,
+          "key": -1,
+          "colour": "0:255:255:170:0"
+        }
+      },
+      "pickaxeHud": true,
+      "pickaxeTitle": true,
+      "ragAxe": {
+        "enabled": true,
+        "channelTimer": true,
+        "buffTimer": true,
+        "cooldownTimer": true,
+        "cooldownSeconds": 20,
+        "mageReduction": 25,
+        "soundIsBuffStart": false,
+        "castAlert": true,
+        "cancelAlert": true,
+        "endAlert": true,
+        "readyAlert": true,
+        "strengthMessage": true,
+        "announceStrength": false,
+        "promptText": "rag",
+        "promptTitle": true,
+        "skipTankHealer": false,
+        "m7Dragons": {
+          "enabled": false,
+          "leadMs": 3000,
+          "sound": true
+        },
+        "m7DragonSpawn": {
+          "enabled": false,
+          "leadMs": 3000,
+          "sound": true
+        },
+        "necron": {
+          "enabled": false,
+          "leadMs": 3000,
+          "sound": true
+        },
+        "storm": {
+          "enabled": false,
+          "leadMs": 3000,
+          "sound": false
+        },
+        "livid": {
+          "enabled": false,
+          "leadMs": 3000,
+          "sound": false
+        }
+      },
+      "readySound": false
+    },
+    "mouseLock": {
+      "enabled": true,
+      "gardenOnly": true,
+      "groundOnly": true
     }
   },
   "events": {

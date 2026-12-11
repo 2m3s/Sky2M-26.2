@@ -287,21 +287,15 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Ability Timers", desc = "Countdowns you start with a key when you use an ability, in a HUD.")
+        @ConfigOption(name = "Cooldowns", desc = "Every cooldown and ability timer: item cooldowns, your ability timers, the pickaxe ability, dungeon class cooldowns and the Rag Axe, with one ready sound.")
         @ConfigAccordionId(id = 2301)
-        public com.epic60869.sky2m.features.FeatureConfigs.AbilityTimers abilityTimers = new com.epic60869.sky2m.features.FeatureConfigs.AbilityTimers();
+        public com.epic60869.sky2m.features.FeatureConfigs.Cooldowns cooldowns = new com.epic60869.sky2m.features.FeatureConfigs.Cooldowns();
 
         @Expose
         @Accordion
         @ConfigOption(name = "Item Quality", desc = "Dungeon item quality (base stat boost) and floor on the slot and in the tooltip.")
         @ConfigAccordionId(id = 2301)
         public com.epic60869.sky2m.features.FeatureConfigs.ItemQuality itemQuality = new com.epic60869.sky2m.features.FeatureConfigs.ItemQuality();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Item Cooldowns", desc = "Show item ability cooldowns on the item's slot (and optionally a HUD).")
-        @ConfigAccordionId(id = 2301)
-        public com.epic60869.sky2m.features.sbc.SbcConfig.ItemCooldowns itemCooldowns = new com.epic60869.sky2m.features.sbc.SbcConfig.ItemCooldowns();
 
         @Expose
         @Accordion
@@ -2880,6 +2874,21 @@ public final class Sky2MConfig extends Config {
             changed = true;
         }
 
+        // Item Cooldowns' and Ability Timers' own Ready Sounds became Cooldowns > Ready Sound.
+        JsonObject cooldowns = childObject(childObject(root, "inventory"), "cooldowns");
+        boolean anyReadySound = false, hadReadySound = false;
+        for (String part : new String[]{"items", "timers"}) {
+            JsonObject section = childObject(cooldowns, part);
+            if (section.has("readySound")) {
+                hadReadySound = true;
+                anyReadySound |= section.remove("readySound").getAsBoolean();
+            }
+        }
+        if (hadReadySound) {
+            if (!cooldowns.has("readySound")) cooldowns.addProperty("readySound", anyReadySound);
+            changed = true;
+        }
+
         // Chat > Chat Filters (on/off) joined Spam Filters (Show / Hide / Side Chat), now called Chat Filters.
         JsonObject chatRoot = childObject(root, "chat");
         if (chatRoot.has("filters") && chatRoot.get("filters").isJsonObject()) {
@@ -3034,6 +3043,13 @@ public final class Sky2MConfig extends Config {
             moves.add(new String[]{"farming.garden.pestFinder", "farming.pests.finder"});
             moves.add(new String[]{"farming.pestHighlight", "farming.pests.highlight"});
             moves.add(new String[]{"farming.skyhanniGarden.pests", "farming.pests.extras"});
+            // Cooldowns and ability timers from Inventory, Mining and Dungeons became Inventory > Cooldowns.
+            moves.add(new String[]{"inventory.itemCooldowns", "inventory.cooldowns.items"});
+            moves.add(new String[]{"inventory.abilityTimers", "inventory.cooldowns.timers"});
+            moves.add(new String[]{"mining.features.pickaxeAbilityHud", "inventory.cooldowns.pickaxeHud"});
+            moves.add(new String[]{"mining.features.pickaxeAbilityAlert", "inventory.cooldowns.pickaxeTitle"});
+            moves.add(new String[]{"dungeons.recapExtras.classCooldowns", "inventory.cooldowns.classCooldowns"});
+            moves.add(new String[]{"dungeons.timers.ragAxe", "inventory.cooldowns.ragAxe"});
             MOVES = moves.toArray(new String[0][]);
         }
 

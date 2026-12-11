@@ -36,7 +36,7 @@ public final class AbilityTimers {
 
     private static FeatureConfigs.AbilityTimers config() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.inventory.abilityTimers;
+        return c == null ? null : c.inventory.cooldowns.timers;
     }
 
     public static void init() {
@@ -52,7 +52,7 @@ public final class AbilityTimers {
         long now = System.currentTimeMillis();
         for (FeatureConfigs.AbilityTimer t : c.timers()) {
             Long end = ENDS.get(t);
-            if (end != null && end > 0 && now >= end && ANNOUNCED.add(t) && c.readySound) {
+            if (end != null && end > 0 && now >= end && ANNOUNCED.add(t) && Sky2MConfig.current().inventory.cooldowns.readySound) {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 2f));
             }
             if (!t.enabled || t.key == -1) continue;

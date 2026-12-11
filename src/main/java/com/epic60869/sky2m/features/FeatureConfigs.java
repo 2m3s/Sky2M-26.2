@@ -2138,16 +2138,6 @@ public final class FeatureConfigs {
         public boolean areaWallsInNucleus = false;
 
         @Expose
-        @ConfigOption(name = "Pickaxe Ability HUD", desc = "Cooldown of your pickaxe ability (Mining Speed Boost, Pickobulus, ...) on the mining islands (Gold Mine, Deep Caverns, Dwarven Mines, Crystal Hollows, Mineshafts). Move it in /s2 gui.")
-        @ConfigEditorBoolean
-        public boolean pickaxeAbilityHud = true;
-
-        @Expose
-        @ConfigOption(name = "Pickaxe Ability Ready Alert", desc = "Show a title when your pickaxe ability is ready again.")
-        @ConfigEditorBoolean
-        public boolean pickaxeAbilityAlert = true;
-
-        @Expose
         @ConfigOption(name = "Mines of Divan Tools Alert", desc = "Alert when you are holding all four scavenged tools for the Jade Crystal.")
         @ConfigEditorBoolean
         public boolean divanToolsAlert = true;
@@ -5143,16 +5133,49 @@ public final class FeatureConfigs {
     }
 
     /** Ability Timers (Killer560's): countdowns you start with a key when you use an ability. */
+    /** Inventory > Cooldowns: every cooldown and ability timer in one section, with one ready sound. */
+    public static final class Cooldowns {
+        @Expose
+        @ConfigOption(name = "Ready Sound", desc = "A ding when a cooldown is over: item abilities (Item Cooldowns), your Ability Timers and the pickaxe ability.")
+        @ConfigEditorBoolean
+        public boolean readySound = false;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Item Cooldowns", desc = "Item ability cooldowns on the item's slot, a cooldown HUD and deployable timers.")
+        public com.epic60869.sky2m.features.sbc.SbcConfig.ItemCooldowns items = new com.epic60869.sky2m.features.sbc.SbcConfig.ItemCooldowns();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Ability Timers", desc = "Countdowns you start with a key when you use an ability, in a HUD.")
+        public AbilityTimers timers = new AbilityTimers();
+
+        @Expose
+        @ConfigOption(name = "Pickaxe Ability HUD", desc = "Cooldown of your pickaxe ability (Mining Speed Boost, Pickobulus, ...) on the mining islands (Gold Mine, Deep Caverns, Dwarven Mines, Crystal Hollows, Mineshafts). Move it in /s2 gui.")
+        @ConfigEditorBoolean
+        public boolean pickaxeHud = true;
+
+        @Expose
+        @ConfigOption(name = "Pickaxe Ability Ready Title", desc = "Show a title when your pickaxe ability is ready again.")
+        @ConfigEditorBoolean
+        public boolean pickaxeTitle = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Dungeon Class Cooldowns", desc = "A HUD in dungeons with Bonzo's Mask, Spirit Mask, Phoenix Pet and your class ultimate.")
+        public com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.ClassCooldownConfig classCooldowns = new com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.ClassCooldownConfig();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Rag Axe", desc = "Ragnarock Axe cast, buff and cooldown timers, and \"rag now\" prompts in boss fights.")
+        public RagAxe ragAxe = new RagAxe();
+    }
+
     public static final class AbilityTimers {
         @Expose
         @ConfigOption(name = "Enabled", desc = "Countdowns you start with a key the moment you use an ability (a mask, a Ragnarock Axe, Wither Cloak...), shown in a HUD you can move in /s2 gui. Set each timer's name, length, key and colour below. Keys only count while no menu or chat is open.")
         @ConfigEditorBoolean
         public boolean enabled = false;
-
-        @Expose
-        @ConfigOption(name = "Ready Sound", desc = "Play a sound when a timer runs out.")
-        @ConfigEditorBoolean
-        public boolean readySound = false;
 
         @Expose
         @ConfigOption(name = "Show Ready Timers", desc = "Keep showing a timer as READY after it runs out, until you start it again.")

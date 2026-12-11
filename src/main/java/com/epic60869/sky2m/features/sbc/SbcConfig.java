@@ -238,11 +238,6 @@ public final class SbcConfig {
         @ConfigOption(name = "Deployable Timers HUD", desc = "Show how long your deployed power orbs and flares (Warning, Alert and SOS Flare) have left. Works without Item Cooldowns on. Move it with /s2 gui.")
         @ConfigEditorBoolean
         public boolean deployableHud = false;
-
-        @Expose
-        @ConfigOption(name = "Ready Sound", desc = "Play a sound when an ability is ready again.")
-        @ConfigEditorBoolean
-        public boolean readySound = false;
     }
 
     public static final class EventCalendar {

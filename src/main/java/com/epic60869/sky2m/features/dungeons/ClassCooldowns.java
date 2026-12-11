@@ -60,8 +60,8 @@ final class ClassCooldowns {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> reset());
         Sky2MLocation.onAreaChange(area -> reset());
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            DungeonRecapExtras.Config c = DungeonRecapExtras.config();
-            if (c == null || !c.classCooldowns.enabled || !c.classCooldowns.readyAlert || usedAt.isEmpty()) return;
+            DungeonRecapExtras.ClassCooldownConfig c = cfg();
+            if (c == null || !c.enabled || !c.readyAlert || usedAt.isEmpty()) return;
             long now = System.currentTimeMillis();
             for (Item item : ITEMS) {
                 Long at = usedAt.get(item.label());
@@ -72,8 +72,8 @@ final class ClassCooldowns {
             }
         });
         Sky2MHuds.register("class_cooldowns", "Class Cooldowns", () -> {
-                DungeonRecapExtras.Config c = DungeonRecapExtras.config();
-                return c != null && c.classCooldowns.enabled && Sky2MLocation.inDungeon();
+                DungeonRecapExtras.ClassCooldownConfig c = cfg();
+                return c != null && c.enabled && Sky2MLocation.inDungeon();
             }, ClassCooldowns::lines,
             List.of(Component.literal("Mage cooldowns").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
                 Component.literal("Bonzo's Mask: ").withStyle(ChatFormatting.GRAY).append(Component.literal("2m 31s").withStyle(ChatFormatting.RED)),
@@ -81,9 +81,14 @@ final class ClassCooldowns {
                 Component.literal("Thunderstorm: ").withStyle(ChatFormatting.GRAY).append(Component.literal("used 45s ago").withStyle(ChatFormatting.WHITE))),
             10, 260);
         Sky2MHuds.setting("class_cooldowns", () -> {
-            DungeonRecapExtras.Config c = DungeonRecapExtras.config();
-            return c != null && c.classCooldowns.enabled;
+            DungeonRecapExtras.ClassCooldownConfig c = cfg();
+            return c != null && c.enabled;
         });
+    }
+
+    private static DungeonRecapExtras.ClassCooldownConfig cfg() {
+        com.epic60869.sky2m.config.Sky2MConfig c = com.epic60869.sky2m.config.Sky2MConfig.current();
+        return c == null ? null : c.inventory.cooldowns.classCooldowns;
     }
 
     private static void reset() {
@@ -94,8 +99,8 @@ final class ClassCooldowns {
     }
 
     private static void onText(String text, boolean actionBar) {
-        DungeonRecapExtras.Config c = DungeonRecapExtras.config();
-        if (c == null || !c.classCooldowns.enabled || !Sky2MLocation.inDungeon()) return;
+        DungeonRecapExtras.ClassCooldownConfig c = cfg();
+        if (c == null || !c.enabled || !Sky2MLocation.inDungeon()) return;
         if (text.equals("Starting in 1 second.")) {
             reset();
             return;
@@ -119,7 +124,7 @@ final class ClassCooldowns {
 
     private static List<Component> lines() {
         List<Component> out = new ArrayList<>();
-        DungeonRecapExtras.Config c = DungeonRecapExtras.config();
+        DungeonRecapExtras.ClassCooldownConfig c = cfg();
         if (c == null) return out;
         DungeonClass dc = SelfClass.get();
         long now = System.currentTimeMillis();
@@ -131,7 +136,7 @@ final class ClassCooldowns {
             Component value;
             if (since < item.invulnMs()) value = Component.literal("Invulnerable " + seconds(item.invulnMs() - since)).withStyle(ChatFormatting.GOLD);
             else if (since < item.cooldownMs()) value = Component.literal(clock(item.cooldownMs() - since)).withStyle(ChatFormatting.RED);
-            else if (c.classCooldowns.showReady) value = Component.literal("Ready").withStyle(ChatFormatting.GREEN);
+            else if (c.showReady) value = Component.literal("Ready").withStyle(ChatFormatting.GREEN);
             else continue;
             out.add(Component.literal(item.label() + ": ").withStyle(ChatFormatting.GRAY).append(value));
         }
