@@ -1328,30 +1328,6 @@
       "enabled": false,
       "excludedIslands": ""
     },
-    "trail": {
-      "enabled": false,
-      "length": 40,
-      "size": 0.3,
-      "lifetimeSeconds": 0,
-      "groundColour": "0:153:85:255:85",
-      "airColour": "0:153:34:153:255",
-      "fadeOut": false
-    },
-    "dvd": {
-      "enabled": false,
-      "count": 1,
-      "content": "TEXT",
-      "text": "DVD",
-      "gifFile": "",
-      "colour": "0:255:255:255:255",
-      "background": false,
-      "speed": 1,
-      "scale": 1,
-      "colourOnWall": false,
-      "colourOnCorner": false,
-      "cornerSound": false,
-      "cornerMessage": "{name} hit the corner!"
-    },
     "autoJoinSkyblock": false,
     "hypixelButton": true,
     "smartDisconnect": true,

@@ -1196,18 +1196,6 @@ public final class Sky2MConfig extends Config {
         @ConfigAccordionId(id = 2306)
         public com.epic60869.sky2m.features.FeatureConfigs.KeepTerrainLoaded keepTerrainLoaded = new com.epic60869.sky2m.features.FeatureConfigs.KeepTerrainLoaded();
 
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Trail", desc = "A trail of squares behind you as you move.")
-        @ConfigAccordionId(id = 2306)
-        public com.epic60869.sky2m.features.FeatureConfigs.Trail trail = new com.epic60869.sky2m.features.FeatureConfigs.Trail();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "DVD Screensaver", desc = "Text or a GIF bouncing around your screen like an old DVD player.")
-        @ConfigAccordionId(id = 2306)
-        public com.epic60869.sky2m.features.FeatureConfigs.Dvd dvd = new com.epic60869.sky2m.features.FeatureConfigs.Dvd();
-
         @ConfigOption(name = "Hypixel & Commands", desc = "Auto join SkyBlock, the Hypixel button, party commands, warp shortcuts and join commands.")
         @ConfigEditorAccordion(id = 2307)
         public boolean hypixelCommandsGroup = false;

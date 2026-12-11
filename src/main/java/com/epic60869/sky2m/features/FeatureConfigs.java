@@ -3888,44 +3888,6 @@ public final class FeatureConfigs {
         @Expose @ConfigOption(name = "Through Walls", desc = "Draw the box through walls.") @ConfigEditorBoolean public boolean throughWalls = false;
     }
 
-    /** Killer560's Trail. */
-    public static final class Trail {
-        @Expose
-        @ConfigOption(name = "Enabled", desc = "Leave a trail of squares behind you as you move: one per tick, in one colour on the ground and another in the air. Nothing while you stand still. Only you see it.")
-        @ConfigEditorBoolean
-        public boolean enabled = false;
-
-        @Expose
-        @ConfigOption(name = "Length", desc = "How many squares the trail has at most.")
-        @ConfigEditorSlider(minValue = 1, maxValue = 100, minStep = 1)
-        public int length = 40;
-
-        @Expose
-        @ConfigOption(name = "Square Size", desc = "How wide each square is, in blocks.")
-        @ConfigEditorSlider(minValue = 0.1f, maxValue = 1f, minStep = 0.05f)
-        public float size = 0.3f;
-
-        @Expose
-        @ConfigOption(name = "Lifetime (seconds)", desc = "How long each square stays before it fades away. 0 keeps them until the trail is longer than its length.")
-        @ConfigEditorSlider(minValue = 0, maxValue = 30, minStep = 1)
-        public int lifetimeSeconds = 0;
-
-        @Expose
-        @ConfigOption(name = "Ground Colour", desc = "Colour of the squares you leave while on the ground. Its opacity is the trail's opacity.")
-        @ConfigEditorColour
-        public String groundColour = "0:153:85:255:85";
-
-        @Expose
-        @ConfigOption(name = "Air Colour", desc = "Colour of the squares you leave while in the air.")
-        @ConfigEditorColour
-        public String airColour = "0:153:34:153:255";
-
-        @Expose
-        @ConfigOption(name = "Fade Out", desc = "Make the trail fainter towards its tail.")
-        @ConfigEditorBoolean
-        public boolean fadeOut = false;
-    }
-
     /** Killer560's GIF Player. */
     public static final class GifPlayer {
         @Expose
@@ -3955,82 +3917,6 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Hidden GIFs", desc = "File names of GIFs in the folder not to show, separated by commas (e.g. cat.gif, dog.gif).")
         @ConfigEditorText
         public String disabledGifs = "";
-    }
-
-    /** Killer560's DVD screensaver. */
-    public static final class Dvd {
-        public enum Content {
-            TEXT("Text"), GIF("GIF");
-
-            private final String label;
-            Content(String label) { this.label = label; }
-            @Override public String toString() { return label; }
-        }
-
-        @Expose
-        @ConfigOption(name = "Enabled", desc = "Text or a GIF bouncing around your screen, turning off the edges like an old DVD player. Hitting a corner exactly can change its colour, play a sound and show a message.")
-        @ConfigEditorBoolean
-        public boolean enabled = false;
-
-        @Expose
-        @ConfigOption(name = "How Many", desc = "How many bounce around at once.")
-        @ConfigEditorSlider(minValue = 1, maxValue = 10, minStep = 1)
-        public int count = 1;
-
-        @Expose
-        @ConfigOption(name = "Show", desc = "Text, or a GIF from the GIF Player's folder.")
-        @ConfigEditorDropdown
-        public Content content = Content.TEXT;
-
-        @Expose
-        @ConfigOption(name = "Text", desc = "The text that bounces.")
-        @ConfigEditorText
-        public String text = "DVD";
-
-        @Expose
-        @ConfigOption(name = "GIF File", desc = "The GIF that bounces: a file name from the GIF Player's folder (Misc > HUDs > GIF Player > Open GIFs Folder).")
-        @ConfigEditorText
-        public String gifFile = "";
-
-        @Expose
-        @ConfigOption(name = "Text Colour", desc = "Colour of the text.")
-        @ConfigEditorColour
-        public String colour = "0:255:255:255:255";
-
-        @Expose
-        @ConfigOption(name = "Background", desc = "A dark box behind the text.")
-        @ConfigEditorBoolean
-        public boolean background = false;
-
-        @Expose
-        @ConfigOption(name = "Speed", desc = "How fast it moves.")
-        @ConfigEditorSlider(minValue = 0.1f, maxValue = 5f, minStep = 0.1f)
-        public float speed = 1f;
-
-        @Expose
-        @ConfigOption(name = "Size", desc = "How big it is.")
-        @ConfigEditorSlider(minValue = 0.25f, maxValue = 4f, minStep = 0.25f)
-        public float scale = 1f;
-
-        @Expose
-        @ConfigOption(name = "New Colour on Any Wall", desc = "Change the text colour every time it bounces.")
-        @ConfigEditorBoolean
-        public boolean colourOnWall = false;
-
-        @Expose
-        @ConfigOption(name = "New Colour on Corner", desc = "Change the text colour when it hits a corner exactly.")
-        @ConfigEditorBoolean
-        public boolean colourOnCorner = false;
-
-        @Expose
-        @ConfigOption(name = "Corner Sound", desc = "Play a sound when it hits a corner exactly.")
-        @ConfigEditorBoolean
-        public boolean cornerSound = false;
-
-        @Expose
-        @ConfigOption(name = "Corner Message", desc = "Shown above your hotbar when it hits a corner exactly (only you see it). {name} is the GIF's name, or the text. Empty for none.")
-        @ConfigEditorText
-        public String cornerMessage = "{name} hit the corner!";
     }
 
     /** Killer560's Custom Crosshair, with Sky2M' import and export. */

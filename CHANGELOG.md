@@ -222,6 +222,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Livid Finder points to the real Livid straight away: it's picked the moment the wool changes or she spawns (it used to check once a second), and shown while you're blind too.
 
 ### Removed
+- Remove the DVD Screensaver and the Trail.
 - Remove the Dungeon Sim's M6 Terracottas that kept rising during Sadan's Giants phase.
 - Remove the Dungeon Sim's Angry Archaeologist's Harming potions (Hypixel's has none).
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.

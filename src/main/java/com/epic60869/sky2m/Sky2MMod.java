@@ -202,10 +202,8 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.misc.system.ServerInfo.init(); lap("ServerInfo.init");
         com.epic60869.sky2m.features.misc.visual.HideStatusEffects.init(); lap("HideStatusEffects.init");
         com.epic60869.sky2m.features.misc.system.KeepTerrainLoaded.init(configDir); lap("KeepTerrainLoaded.init");
-        com.epic60869.sky2m.features.misc.visual.Trail.init(); lap("Trail.init");
         com.epic60869.sky2m.features.misc.clips.Clips.init(); lap("Clips.init");
         com.epic60869.sky2m.features.misc.gif.GifPlayer.init(); lap("GifPlayer.init");
-        com.epic60869.sky2m.features.misc.gif.DvdScreensaver.init(); lap("DvdScreensaver.init");
         com.epic60869.sky2m.features.misc.crosshair.CustomCrosshair.init(); lap("CustomCrosshair.init");
         com.epic60869.sky2m.features.misc.items.InventoryHud.init(); lap("InventoryHud.init");
         com.epic60869.sky2m.features.misc.items.ItemPickupLog.init(); lap("ItemPickupLog.init");
