@@ -128,7 +128,7 @@ public final class FeatureConfigs {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Rare Drops", desc = "Copy rare drops and animate big ones.")
+        @ConfigOption(name = "Rare Drops", desc = "Every rare drop alert: copying drops, the RNG totem animation, drop chat messages, and the fishing and Diana drop alerts.")
         public RareDrops rareDrops = new RareDrops();
 
         @Expose
@@ -431,9 +431,10 @@ public final class FeatureConfigs {
     }
 
     /** SBO's Diana achievements. */
+    /** Diana's achievements, part of Misc > Sky2M Achievements (the Diana tab of /s2 achievements). */
     public static final class DianaAchievements {
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Unlock Diana achievements (b2b Chimera, 5k burrows in one event, 100 Inquisitors since Chimera, ...) with a title and a chat message.")
+        @ConfigOption(name = "Diana Achievements", desc = "Unlock Diana achievements (b2b Chimera, 5k burrows in one event, 100 Inquisitors since Chimera, ...) with a title and a chat message. They're the Diana tab of /s2 achievements.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
@@ -442,7 +443,7 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         public boolean repeatEachEvent = false;
 
-        @ConfigOption(name = "Achievements", desc = "See your achievements. Also /s2 achievements (/s2 achievements backtrack checks your saved seasons, /s2 achievements lock CONFIRM resets them).")
+        @ConfigOption(name = "Diana Tools", desc = "Open the Diana achievements. /s2 achievements backtrack checks your saved Diana seasons, /s2 achievements lock CONFIRM resets them.")
         @ConfigEditorButton(buttonText = "OPEN")
         public Runnable open = com.epic60869.sky2m.features.combat.DianaAchievements::open;
     }
@@ -532,12 +533,6 @@ public final class FeatureConfigs {
         @ConfigAccordionId(id = 402)
         public DianaMobHealth mobHealth = new DianaMobHealth();
 
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Rare Drop Announcer", desc = "Your Diana RNG drops in chat, as a title and in party chat, with how many mobs they took.")
-        @ConfigAccordionId(id = 402)
-        public DianaDrops drops = new DianaDrops();
-
         @ConfigOption(name = "Party & Lootshare", desc = "Party messages, checkmarks, coordinate waypoints and the lootshare helper.")
         @ConfigEditorAccordion(id = 403)
         public boolean partyLootshareGroup = false;
@@ -610,12 +605,6 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Mob Tracker", desc = "How many of each mythological creature you dug up and how many since each rare one.")
         @ConfigAccordionId(id = 405)
         public DianaMobTracker mobTracker = new DianaMobTracker();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Achievements", desc = "Diana achievements.")
-        @ConfigAccordionId(id = 405)
-        public DianaAchievements achievements = new DianaAchievements();
 
         @ConfigOption(name = "Other", desc = "The Sphinx solver and the compromised lobby warning.")
         @ConfigEditorAccordion(id = 406)
@@ -1190,6 +1179,16 @@ public final class FeatureConfigs {
         public String rngSearch = "";
         @Expose
         public String rngCategory = "ALL";
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Fishing Drops", desc = "Rare fishing drop alerts, party shares and prices.")
+        public FishingRareDrops fishing = new FishingRareDrops();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Diana Drops", desc = "Your Diana RNG drops in chat, as a title and in party chat, with how many mobs they took.")
+        public DianaDrops diana = new DianaDrops();
     }
 
     public static final class Slayer {
@@ -1767,10 +1766,6 @@ public final class FeatureConfigs {
         @Expose
         @Category(name = "Sea Creatures", desc = "Sea creature alerts and highlights.")
         public FishingSeaCreatures seaCreatures = new FishingSeaCreatures();
-
-        @Expose
-        @Category(name = "Rare Drops", desc = "Rare fishing drop alerts and prices.")
-        public FishingRareDrops rareDrops = new FishingRareDrops();
 
         @Expose
         @Category(name = "Rare Sea Creatures", desc = "Rare sea creature alerts and health.")
@@ -6715,6 +6710,11 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Open", desc = "Your achievements and stats, with a tab for each activity. Also /s2 achievements.")
         @ConfigEditorButton(buttonText = "Open")
         public Runnable open = Sky2MAchievements::open;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Diana", desc = "Diana's own achievements (burrows, Inquisitors, Chimeras...).")
+        public DianaAchievements diana = new DianaAchievements();
     }
     /** Odin's Waypoints settings (BSD-3-Clause). */
     public static final class AreaWaypoints {

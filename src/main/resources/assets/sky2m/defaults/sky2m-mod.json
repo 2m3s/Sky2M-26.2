@@ -644,7 +644,44 @@
       "copySlayer": true,
       "copyGarden": false,
       "totemAnimation": true,
-      "totemGardenDrops": false
+      "totemGardenDrops": false,
+      "fishing": {
+        "alert": false,
+        "alertList": [
+          "ALL"
+        ],
+        "alertSource": "OWN",
+        "priceScope": "OWN_AND_PARTY",
+        "share": false,
+        "shareList": [
+          "ALL"
+        ],
+        "shareMagicFind": false
+      },
+      "diana": {
+        "enabled": true,
+        "sendToParty": true,
+        "partyDrops": {
+          "chimera": false,
+          "wool": false,
+          "core": false,
+          "stinger": false,
+          "brainFood": false,
+          "stick": false,
+          "relic": false,
+          "crown": false,
+          "dye": false,
+          "mythFish": false,
+          "braided": false
+        },
+        "chatMessage": false,
+        "allDrops": false,
+        "title": false,
+        "crownTitle": false,
+        "sound": false,
+        "sinceMessages": false,
+        "announceCocoon": false
+      }
     },
     "bestiary": {
       "enabled": true,
@@ -939,19 +976,6 @@
         "WIKI_TIKI_LASER_TOTEM",
         "YETI"
       ]
-    },
-    "rareDrops": {
-      "alert": false,
-      "alertList": [
-        "ALL"
-      ],
-      "alertSource": "OWN",
-      "priceScope": "OWN_AND_PARTY",
-      "share": false,
-      "shareList": [
-        "ALL"
-      ],
-      "shareMagicFind": false
     },
     "catchMessages": {
       "compact": false,
@@ -2335,30 +2359,6 @@
         "enabled": true,
         "lowHpAlert": 0,
         "lowHpSound": true
-      },
-      "drops": {
-        "enabled": true,
-        "sendToParty": true,
-        "partyDrops": {
-          "chimera": false,
-          "wool": false,
-          "core": false,
-          "stinger": false,
-          "brainFood": false,
-          "stick": false,
-          "relic": false,
-          "crown": false,
-          "dye": false,
-          "mythFish": false,
-          "braided": false
-        },
-        "chatMessage": false,
-        "allDrops": false,
-        "title": false,
-        "crownTitle": false,
-        "sound": false,
-        "sinceMessages": false,
-        "announceCocoon": false
       },
       "showPartyMessages": true,
       "partyCoordWaypoints": true,

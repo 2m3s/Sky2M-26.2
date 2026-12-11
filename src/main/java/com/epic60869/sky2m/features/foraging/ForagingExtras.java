@@ -4,9 +4,7 @@ import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
-import com.epic60869.sky2m.custom.util.ChromaColours;
 import com.epic60869.sky2m.custom.util.Compat;
-import com.epic60869.sky2m.features.core.EntityGlow;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
 import com.epic60869.sky2m.features.core.Sky2MChat;
 import com.epic60869.sky2m.features.core.Sky2MHuds;
@@ -37,7 +35,6 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -50,10 +47,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -117,9 +112,6 @@ public final class ForagingExtras {
     private static Vec3 questTarget;
     private static String questLabel = "";
 
-    // Highlights
-    private static final Map<Integer, Integer> glow = new HashMap<>();
-
     // Agatha / Miria coupon profit
     private static final RepoPattern COST_LINE = RepoPattern.of("foraging.ForagingExtras.COST_LINE", "^(?:([\\d,]+)x )?(.+?)(?: x([\\d,]+))?$");
 
@@ -140,12 +132,10 @@ public final class ForagingExtras {
         loadHoney();
         ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> {
             progress = null;
-            glow.clear();
             inGift = false;
         });
         ClientTickEvents.END_CLIENT_TICK.register(ForagingExtras::tick);
         Sky2MChat.onChat(ForagingExtras::onChat);
-        EntityGlow.register(entity -> glow.isEmpty() ? -1 : glow.getOrDefault(entity.getId(), -1));
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> couponTooltip(stack, lines));
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
             dispatcher.register(ClientCommands.literal("s2foragingreset").executes(ctx -> {
@@ -324,14 +314,10 @@ public final class ForagingExtras {
         Player player = mc.player;
         ClientLevel level = mc.level;
         Config c = config();
-        if (c == null || player == null || level == null || !Compat.isOnSkyblock()) {
-            if (!glow.isEmpty()) glow.clear();
-            return;
-        }
+        if (c == null || player == null || level == null || !Compat.isOnSkyblock()) return;
         ticks++;
         if (ticks % 5 == 0 && c.treeProgress) tickProgress(player, level, c);
         else if (!c.treeProgress && progress != null) progress = null;
-        if (ticks % 10 == 0) tickHighlights(player, level, c);
         if (ticks % 40 == 0 && c.honeyhiveReminder && honeyhiveReadyAt > 0 && !honeyhiveReminded && System.currentTimeMillis() >= honeyhiveReadyAt) {
             honeyhiveReminded = true;
             honeyhiveReadyAt = 0;
@@ -367,48 +353,6 @@ public final class ForagingExtras {
                 .append(Component.literal(bestMatch.group(2) + "%").withStyle(ChatFormatting.YELLOW));
         } else {
             progress = best.getCustomName();
-        }
-    }
-
-    private static void tickHighlights(Player player, ClientLevel level, Config c) {
-        if (!c.birriesHighlight && !c.hideonleafHighlight) {
-            if (!glow.isEmpty()) glow.clear();
-            return;
-        }
-        Map<Integer, Integer> found = new HashMap<>();
-        for (ArmorStand stand : level.getEntitiesOfClass(ArmorStand.class, player.getBoundingBox().inflate(22), Entity::hasCustomName)) {
-            String name = Sky2MLocation.strip(stand.getCustomName().getString());
-            int colour;
-            double range;
-            if (c.birriesHighlight && name.contains("Birries")) {
-                colour = rgb(c.birriesColour, 0xFFFF55);
-                range = 10;
-            } else if (c.hideonleafHighlight && name.contains("Hideonleaf")) {
-                colour = rgb(c.hideonleafColour, 0x55FF55);
-                range = 20;
-            } else continue;
-            if (stand.distanceTo(player) > range) continue;
-            LivingEntity mob = null;
-            double mobDistance = Double.MAX_VALUE;
-            for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, stand.getBoundingBox().inflate(1.2, 3, 1.2),
-                e -> !(e instanceof ArmorStand) && e != player)) {
-                double d = other.distanceToSqr(stand);
-                if (d < mobDistance) {
-                    mobDistance = d;
-                    mob = other;
-                }
-            }
-            if (mob != null) found.put(mob.getId(), colour);
-        }
-        glow.clear();
-        glow.putAll(found);
-    }
-
-    private static int rgb(String value, int fallback) {
-        try {
-            return ChromaColours.parse(value).getEffectiveColourRGB() & 0xFFFFFF;
-        } catch (Exception e) {
-            return fallback;
         }
     }
 
@@ -572,26 +516,6 @@ public final class ForagingExtras {
         @ConfigOption(name = "Tutorial Quest Helper", desc = "Waypoints for the Foraging Tutorial quest line: to the NPC of the quest you are asked to start, and to the portal after a quest ends. Covers the first five quests.")
         @ConfigEditorBoolean
         public boolean questHelper = false;
-
-        @Expose
-        @ConfigOption(name = "Highlight Birries", desc = "Glows Birries near you on Galatea.")
-        @ConfigEditorBoolean
-        public boolean birriesHighlight = false;
-
-        @Expose
-        @ConfigOption(name = "Birries Colour", desc = "Colour of the Birries highlight.")
-        @ConfigEditorColour
-        public String birriesColour = "0:255:255:255:85";
-
-        @Expose
-        @ConfigOption(name = "Highlight Hideonleaf", desc = "Glows Hideonleaf near you on Galatea.")
-        @ConfigEditorBoolean
-        public boolean hideonleafHighlight = false;
-
-        @Expose
-        @ConfigOption(name = "Hideonleaf Colour", desc = "Colour of the Hideonleaf highlight.")
-        @ConfigEditorColour
-        public String hideonleafColour = "0:255:85:255:85";
 
         @Expose
         @ConfigOption(name = "Mute Phantoms", desc = "Mutes the sounds of Phantoms on Galatea.")

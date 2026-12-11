@@ -145,7 +145,7 @@ public final class DianaProfitTracker {
         Sky2MConfig c = Sky2MConfig.current();
         if (c == null) return false;
         FeatureConfigs.Diana d = c.events.diana;
-        return (d.mobTracker != null && d.mobTracker.enabled) || (d.achievements != null && d.achievements.enabled)
+        return (d.mobTracker != null && d.mobTracker.enabled) || (c.misc.achievements.diana != null && c.misc.achievements.diana.enabled)
             || (c.misc.partyCommands.enabled && c.misc.partyCommands.diana);
     }
 

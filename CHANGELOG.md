@@ -141,10 +141,13 @@ All notable changes to Sky2M are listed here, newest first.
 - Merge Item Cooldowns, Ability Timers, the Pickaxe Ability HUD and Ready Alert (now Ready Title), Class Cooldowns and the Rag Axe timers into one Inventory > Cooldowns section, with one Ready Sound for item cooldowns, ability timers and the pickaxe ability. Your settings carry over.
 - Merge Chat Filters into Spam Filters as one Chat > Chat Filters section. Lobby Joins, Ads, Watchdog & Announcements, Warping, Mystery Boxes and Ability Spam are now Show / Hide / Side Chat like the rest, and Your Own Filters and Ad Words came along. Filters you had on stay hidden.
 - Split the Chat settings into Chat Window (current chat, history, scrolling, tabs, Side Chat, Copy Chat), Filters & Compacting, and Chat Tweaks.
+- Move the fishing Rare Drops alerts and the Diana Rare Drop Announcer into Combat > Rare Drops (as Fishing Drops and Diana Drops), next to copying drops and the RNG totem animation.
+- Merge Foraging's Highlight Birries and Highlight Hideonleaf into Hunting > Mob Highlights, which already highlights them (and Hideonsun and Invisibug). If you had them on, they stay on with your colour.
 - Merge Farming pest settings into one Farming > Pests section: Spawn Timer, Spawn Alerts, Pest Finder, Pest Highlight, and Traps, Profit and Spray. Saved settings move with them.
 - Merge every "level as stack size" setting into Gui > Slot Labels: Skill Level (was Skills > Skill Level As Stack Size), HOTM and HOTF Perk Level (were in Mining), and Party Finder Floor (was Floor As Stack Size).
 - Simplify Skill Progress: the seven Overflow toggles are now one Overflow Levels setting and the six Custom Goal toggles one Custom Goals setting, used everywhere. The progress bar has one Width and Height instead of separate Textured Bar and Regular Bar sizes.
 - Move Speed Display into Status Bars as Speed Number. It still works without Status Bars turned on.
+- Move Diana achievements into Misc > Sky2M Achievements as its Diana section.
 - Sky2M chat mentions now use the Chat > Mentions sound (Play Sound, Sound, Volume) instead of their own Mention Sound and Mention Volume.
 - Move Chat Emotes into the Chat > Emojis section with the other emoji settings.
 - Merge the Pets menu Show Pet Level setting into Gui > Slot Labels > Pet Level (now on by default). The two Overflow Pet Levels settings are now one, under Pets, used by the Pets menu, the pet HUD and tooltips.

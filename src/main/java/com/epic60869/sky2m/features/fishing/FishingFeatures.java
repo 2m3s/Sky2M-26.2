@@ -122,6 +122,12 @@ public final class FishingFeatures {
         return c == null ? null : c.fishing;
     }
 
+    /** Combat > Rare Drops > Fishing Drops. */
+    private static FeatureConfigs.FishingRareDrops drops() {
+        Sky2MConfig c = Sky2MConfig.current();
+        return c == null ? new FeatureConfigs.FishingRareDrops() : c.combat.rareDrops.fishing;
+    }
+
     public static void init() {
         for (String shark : SHARKS) sharks.put(shark, 0);
         FishingRecords.load();
@@ -272,7 +278,7 @@ public final class FishingFeatures {
         }
         Matcher drop = PARTY_DROP.matcher(body);
         if (drop.matches()) {
-            if (c.rareDrops.alert && c.rareDrops.alertSource == FishingData.AlertSource.OWN_AND_PARTY) showDrop(c, drop.group(1), name, false);
+            if (drops().alert && drops().alertSource == FishingData.AlertSource.OWN_AND_PARTY) showDrop(c, drop.group(1), name, false);
             return;
         }
         boolean creatures = c.seaCreatures.alert && c.seaCreatures.alertSource == FishingData.AlertSource.OWN_AND_PARTY;
@@ -432,16 +438,16 @@ public final class FishingFeatures {
         if (item == null) return false;
         FishingData.RareDrop drop = FishingData.drop(item);
         if (drop == null) return true;
-        if (c.rareDrops.alert && dropListed(c.rareDrops.alertList, drop)) showDrop(c, drop.name(), ownName(), true);
+        if (drops().alert && dropListed(drops().alertList, drop)) showDrop(c, drop.name(), ownName(), true);
         // Counted whether or not it's shown, so the numbers are right when it's turned on.
         String since = RareSc.onDrop(drop.name(), System.currentTimeMillis());
-        boolean showSince = since != null && c.rareDrops.catchesSinceLast;
+        boolean showSince = since != null && drops().catchesSinceLast;
         if (showSince) {
             chat(Component.literal(drop.name() + ": ").withStyle(drop.colour())
                 .append(Component.literal(since).withStyle(ChatFormatting.GRAY)), true);
         }
-        if (c.rareDrops.share && dropListed(c.rareDrops.shareList, drop)) {
-            String extra = magicFind != null && c.rareDrops.shareMagicFind ? " (+" + magicFind + " ✯ Magic Find)" : "";
+        if (drops().share && dropListed(drops().shareList, drop)) {
+            String extra = magicFind != null && drops().shareMagicFind ? " (+" + magicFind + " ✯ Magic Find)" : "";
             if (showSince) extra += " (" + since + ")";
             FishingParty.send("--> " + FishingData.article(drop.name(), false) + " " + drop.name() + " has dropped" + extra + " <--");
         }
@@ -454,13 +460,13 @@ public final class FishingFeatures {
 
     private static void showDrop(FeatureConfigs.Fishing c, String itemName, Component player, boolean own) {
         FishingData.RareDrop drop = FishingData.drop(itemName);
-        if (drop == null || !dropListed(c.rareDrops.alertList, drop)) return;
+        if (drop == null || !dropListed(drops().alertList, drop)) return;
         MutableComponent title = Component.empty();
         String name = drop.name().contains(" (") ? drop.name().substring(0, drop.name().indexOf(" (")) : drop.name();
         if (drop.extremelyRare()) title.append(Component.literal("x").withStyle(ChatFormatting.GOLD, ChatFormatting.OBFUSCATED)).append(" ");
         title.append(Component.literal(name).withStyle(drop.colour(), ChatFormatting.BOLD));
         if (drop.extremelyRare()) title.append(" ").append(Component.literal("x").withStyle(ChatFormatting.GOLD, ChatFormatting.OBFUSCATED));
-        boolean price = switch (c.rareDrops.priceScope) {
+        boolean price = switch (drops().priceScope) {
             case OWN -> own;
             case OWN_AND_PARTY -> true;
             case OFF -> false;

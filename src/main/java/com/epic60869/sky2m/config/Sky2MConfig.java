@@ -2851,6 +2851,13 @@ public final class Sky2MConfig extends Config {
             changed = true;
         }
 
+        // Events > Diana > Achievements moved into Misc > Sky2M Achievements (as its Diana part).
+        JsonObject dianaSection = childObject(childObject(root, "events"), "diana");
+        if (dianaSection.has("achievements") && dianaSection.get("achievements").isJsonObject()) {
+            childObject(misc, "achievements").add("diana", dianaSection.remove("achievements"));
+            changed = true;
+        }
+
         // Skills: the Overflow (7) and Custom Goal (6) per-place toggles became Overflow Levels and Custom Goals, and
         // the Textured Bar and Regular Bar sizes one Width and Height (the ones of the bar that was in use).
         JsonObject skillsSection = childObject(root, "skills");
@@ -2901,6 +2908,21 @@ public final class Sky2MConfig extends Config {
                 if (oldFilters.has(key) && !spam.has(key)) spam.add(key, oldFilters.get(key));
             }
             changed = true;
+        }
+
+        // Foraging's Birries / Hideonleaf highlights were the same as Hunting > Mob Highlights.
+        JsonObject foragingExtras = childObject(childObject(root, "foraging"), "extras");
+        JsonObject mobHighlight = childObject(childObject(root, "hunting"), "mobHighlight");
+        for (String mob : new String[]{"birries", "hideonleaf"}) {
+            com.google.gson.JsonElement on = foragingExtras.remove(mob + "Highlight");
+            com.google.gson.JsonElement colour = foragingExtras.remove(mob + "Colour");
+            if (on == null && colour == null) continue;
+            changed = true;
+            if (on != null && on.getAsBoolean()) {
+                JsonObject target = childObject(mobHighlight, mob);
+                target.addProperty("enabled", true);
+                if (colour != null && !target.has("color")) target.add("color", colour);
+            }
         }
 
         // Changed defaults, applied once to configs saved before them.
@@ -3050,6 +3072,9 @@ public final class Sky2MConfig extends Config {
             moves.add(new String[]{"mining.features.pickaxeAbilityAlert", "inventory.cooldowns.pickaxeTitle"});
             moves.add(new String[]{"dungeons.recapExtras.classCooldowns", "inventory.cooldowns.classCooldowns"});
             moves.add(new String[]{"dungeons.timers.ragAxe", "inventory.cooldowns.ragAxe"});
+            // The fishing and Diana drop alerts joined Combat > Rare Drops.
+            moves.add(new String[]{"fishing.rareDrops", "combat.rareDrops.fishing"});
+            moves.add(new String[]{"events.diana.drops", "combat.rareDrops.diana"});
             MOVES = moves.toArray(new String[0][]);
         }
 

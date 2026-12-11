@@ -255,8 +255,8 @@ public final class DianaTracker {
     }
 
     private static FeatureConfigs.DianaDrops dropConfig() {
-        FeatureConfigs.Diana d = diana();
-        return d == null ? null : d.drops;
+        Sky2MConfig c = Sky2MConfig.current();
+        return c == null ? null : c.combat.rareDrops.diana;
     }
 
     static boolean inHub() {
