@@ -29,3 +29,7 @@ THIRD_PARTY_NOTICES.md
 src/gametest/
 run-bridge-home/
 run-bridge-home2/
+
+# Local test runs
+run-*/
+run-*.log
