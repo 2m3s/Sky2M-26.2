@@ -3,7 +3,7 @@ package com.epic60869.sky2m.features.misc.items;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.nick.Sky2MNick;
+import com.epic60869.sky2m.features.misc.nick.Sky2MNick;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.SkyHanniRepo;
 import com.epic60869.sky2m.features.sbc.SbcItems;

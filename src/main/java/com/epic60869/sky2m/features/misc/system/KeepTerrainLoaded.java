@@ -395,7 +395,7 @@ public final class KeepTerrainLoaded {
 
     /** The tab list's "Server: m24W", or null. */
     private static String tabServer() {
-        for (net.minecraft.client.multiplayer.PlayerInfo info : com.epic60869.sky2m.misc.Sky2MTabWidgetManager.players()) {
+        for (net.minecraft.client.multiplayer.PlayerInfo info : com.epic60869.sky2m.features.misc.Sky2MTabWidgetManager.players()) {
             net.minecraft.network.chat.Component name = com.epic60869.sky2m.custom.util.Compat.rawTabName(info);
             if (name == null) continue;
             String text = Sky2MLocation.strip(name.getString()).trim();

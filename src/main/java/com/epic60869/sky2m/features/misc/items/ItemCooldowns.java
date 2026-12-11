@@ -217,9 +217,9 @@ public final class ItemCooldowns {
 
     /** Bubblegum on the summoned pet doubles how long deployables placed with it last. */
     private static boolean holdingBubblegum() {
-        String pet = com.epic60869.sky2m.misc.Sky2MNopoFeatures.currentPet();
+        String pet = com.epic60869.sky2m.features.misc.Sky2MNopoFeatures.currentPet();
         if (pet.isEmpty()) return false;
-        String held = com.epic60869.sky2m.items.PetHeldItems.heldItemId(pet);
+        String held = com.epic60869.sky2m.features.misc.items.PetHeldItems.heldItemId(pet);
         return held != null && held.contains("BUBBLEGUM");
     }
 

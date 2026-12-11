@@ -27,7 +27,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.items.Sky2MStorageSearch;
+import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
 
 /**
  * /s2 recipe craft helper, ported from SkyOcean's CraftHelper (SkyOcean code is MIT licensed):

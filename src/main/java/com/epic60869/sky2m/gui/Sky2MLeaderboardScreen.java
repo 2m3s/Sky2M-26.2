@@ -23,7 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import com.epic60869.sky2m.chat.Sky2MGlobalChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat;
 import com.epic60869.sky2m.social.Sky2MLeaderboards;
 import com.epic60869.sky2m.social.Sky2MRivals;
 

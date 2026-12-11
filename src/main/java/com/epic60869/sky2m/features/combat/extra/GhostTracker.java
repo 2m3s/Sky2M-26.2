@@ -6,7 +6,7 @@ import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.price.ItemPriceResolver;
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.misc.Sky2MTabWidgetManager;
+import com.epic60869.sky2m.features.misc.Sky2MTabWidgetManager;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
 import com.epic60869.sky2m.features.core.Sky2MChat;
 import com.epic60869.sky2m.features.core.Sky2MHuds;

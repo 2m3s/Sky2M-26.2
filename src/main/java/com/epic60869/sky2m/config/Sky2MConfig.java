@@ -29,9 +29,9 @@ import com.epic60869.sky2m.gui.Sky2MDiscordScreen;
 import com.epic60869.sky2m.gui.Sky2MHudEditorScreen;
 import com.epic60869.sky2m.gui.Sky2MNotesScreen;
 import com.epic60869.sky2m.gui.Sky2MRngHudScreen;
-import com.epic60869.sky2m.items.Sky2MItemBackgrounds;
-import com.epic60869.sky2m.misc.Sky2MCustom;
-import com.epic60869.sky2m.update.Sky2MUpdateChecker;
+import com.epic60869.sky2m.features.misc.items.Sky2MItemBackgrounds;
+import com.epic60869.sky2m.features.misc.Sky2MCustom;
+import com.epic60869.sky2m.features.core.update.Sky2MUpdateChecker;
 
 /**
  * Sky2M's configuration model.

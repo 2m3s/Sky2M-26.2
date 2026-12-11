@@ -11,7 +11,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import com.epic60869.sky2m.chat.Sky2MGlobalChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat;
 
 /**
  * Proves to the SBC chat server which Minecraft account this connection is, like a Minecraft server login: the mod

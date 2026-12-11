@@ -11,7 +11,7 @@ import com.epic60869.sky2m.features.FeatureConfigs;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
 import com.epic60869.sky2m.features.itemlist.ItemListData;
 import com.epic60869.sky2m.features.profileviewer.ProfileApi;
-import com.epic60869.sky2m.items.Sky2MStorageSearch;
+import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
 import com.epic60869.sky2m.price.PriceService;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.google.gson.Gson;

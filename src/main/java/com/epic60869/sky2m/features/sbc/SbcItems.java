@@ -2,7 +2,7 @@ package com.epic60869.sky2m.features.sbc;
 
 import com.epic60869.sky2m.features.core.RepoPattern;
 
-import com.epic60869.sky2m.chat.Sky2MGlobalChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat;
 import com.epic60869.sky2m.custom.RepoItems;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.mixin.gui.Sky2MContainerScreenAccessor;

@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.player;
 
-import com.epic60869.sky2m.nick.Sky2MNick;
+import com.epic60869.sky2m.features.misc.nick.Sky2MNick;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;

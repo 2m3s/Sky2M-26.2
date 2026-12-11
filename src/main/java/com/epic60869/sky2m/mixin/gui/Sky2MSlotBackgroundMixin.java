@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.items.Sky2MItemBackgrounds;
+import com.epic60869.sky2m.features.misc.items.Sky2MItemBackgrounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;

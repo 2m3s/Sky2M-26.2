@@ -7,7 +7,7 @@ import com.epic60869.sky2m.features.core.Sky2MChat;
 import com.epic60869.sky2m.features.core.Sky2MHuds;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
 import com.epic60869.sky2m.features.dungeons.mapstyle.MapView;
-import com.epic60869.sky2m.misc.Sky2MTabWidgetManager;
+import com.epic60869.sky2m.features.misc.Sky2MTabWidgetManager;
 import com.epic60869.sky2m.sb.skyblock.dungeon.secrets.DungeonManager;
 import com.google.gson.annotations.Expose;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean;

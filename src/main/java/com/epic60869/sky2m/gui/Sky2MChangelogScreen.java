@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import com.epic60869.sky2m.update.Sky2MChangelog;
+import com.epic60869.sky2m.features.core.update.Sky2MChangelog;
 
 /**
  * /s2 log: the changelog in a window. The arrows at the top switch between versions (it opens on the one you have

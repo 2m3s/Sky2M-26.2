@@ -220,7 +220,7 @@ public final class CombatFeatures {
             {
                 // First and on its own, so a problem in the other drop features can't stop it reaching the RNG HUD.
                 try {
-                    com.epic60869.sky2m.tools.RngHud.get().onRareDrop(message.component(), dropItem, dropAmount,
+                    com.epic60869.sky2m.features.misc.tools.RngHud.get().onRareDrop(message.component(), dropItem, dropAmount,
                         rng || gardenSpecial || dropType.startsWith("CRAZY RARE") || dropType.startsWith("INSANE") || dropType.startsWith("INCREDIBLY RARE"));
                 } catch (Exception e) {
                     System.err.println("[Sky2M] RNG HUD: " + e);
@@ -246,7 +246,7 @@ public final class CombatFeatures {
             if (special != null && !someoneElsesDrop(text)) {
                 if (!rareDropLine) {
                     try {
-                        com.epic60869.sky2m.tools.RngHud.get().onRareDrop(message.component(), special, 1, true);
+                        com.epic60869.sky2m.features.misc.tools.RngHud.get().onRareDrop(message.component(), special, 1, true);
                     } catch (Exception e) {
                         System.err.println("[Sky2M] RNG HUD: " + e);
                     }

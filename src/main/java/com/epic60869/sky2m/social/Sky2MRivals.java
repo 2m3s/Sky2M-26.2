@@ -25,7 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import com.epic60869.sky2m.hud.Sky2MRivalHud;
+import com.epic60869.sky2m.features.misc.hud.Sky2MRivalHud;
 
 /**
  * Rivals: players you race on one leaderboard, or a few (Wheat and Cactus, say). /s2 rival add &lt;name&gt; &lt;board&gt;

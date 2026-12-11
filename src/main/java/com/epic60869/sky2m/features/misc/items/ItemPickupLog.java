@@ -3,7 +3,7 @@ package com.epic60869.sky2m.features.misc.items;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.items.Sky2MItemRarity;
+import com.epic60869.sky2m.features.misc.items.Sky2MItemRarity;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.epic60869.sky2m.custom.RepoItems;
 import com.epic60869.sky2m.custom.util.Compat;

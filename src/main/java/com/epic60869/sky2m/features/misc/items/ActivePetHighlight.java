@@ -3,7 +3,7 @@ package com.epic60869.sky2m.features.misc.items;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.misc.Sky2MNopoFeatures;
+import com.epic60869.sky2m.features.misc.Sky2MNopoFeatures;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
 import com.google.gson.JsonObject;

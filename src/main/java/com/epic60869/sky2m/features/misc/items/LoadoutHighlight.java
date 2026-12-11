@@ -164,7 +164,7 @@ public final class LoadoutHighlight {
                 .append(" lore=").append(lore == null ? "none" : lore.lines().stream()
                     .map(l -> Sky2MLocation.strip(l.getString())).collect(java.util.stream.Collectors.joining(" | "))).append('\n');
         }
-        if (com.epic60869.sky2m.debug.Sky2MDebug.roomDebug()) for (String row : log.toString().split("\n")) System.out.println(row);
+        if (com.epic60869.sky2m.features.core.debug.Sky2MDebug.roomDebug()) for (String row : log.toString().split("\n")) System.out.println(row);
     }
 
     public static void renderSlot(GuiGraphicsExtractor graphics, Slot slot) {

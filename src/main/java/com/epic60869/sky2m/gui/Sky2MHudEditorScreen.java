@@ -11,9 +11,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.hud.Sky2MCommissionHud;
-import com.epic60869.sky2m.hud.Sky2MRngHud;
-import com.epic60869.sky2m.misc.Sky2MNopoFeatures;
+import com.epic60869.sky2m.features.misc.hud.Sky2MCommissionHud;
+import com.epic60869.sky2m.features.misc.hud.Sky2MRngHud;
+import com.epic60869.sky2m.features.misc.Sky2MNopoFeatures;
 
 public final class Sky2MHudEditorScreen extends Screen {
     /** GLFW key code for the keypad minus key. */

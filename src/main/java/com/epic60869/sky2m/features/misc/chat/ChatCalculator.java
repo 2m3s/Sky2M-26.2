@@ -2,7 +2,7 @@ package com.epic60869.sky2m.features.misc.chat;
 
 import com.epic60869.sky2m.features.core.RepoPattern;
 
-import com.epic60869.sky2m.tools.Sky2MCalculator;
+import com.epic60869.sky2m.features.misc.tools.Sky2MCalculator;
 import com.epic60869.sky2m.custom.util.Compat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

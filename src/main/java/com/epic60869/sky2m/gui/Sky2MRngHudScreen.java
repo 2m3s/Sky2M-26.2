@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.hud.Sky2MRngHud;
+import com.epic60869.sky2m.features.misc.hud.Sky2MRngHud;
 
 /** Simple SkyHanni-style HUD editor for the RNG HUD. */
 public final class Sky2MRngHudScreen extends Screen {

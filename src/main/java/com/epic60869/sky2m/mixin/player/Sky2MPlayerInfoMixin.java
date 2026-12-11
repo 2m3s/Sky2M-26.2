@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.player;
 
-import com.epic60869.sky2m.nick.Sky2MNick;
+import com.epic60869.sky2m.features.misc.nick.Sky2MNick;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;

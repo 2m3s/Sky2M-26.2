@@ -943,7 +943,7 @@ public final class FishingFeatures {
         private static void sendOutsideParty(String message, FeatureConfigs.NoPartyShare mode) {
             switch (mode) {
                 case ALL_CHAT -> queue.add("ac " + message);
-                case SKY2M_GLOBAL -> com.epic60869.sky2m.chat.Sky2MGlobalChat.send(message);
+                case SKY2M_GLOBAL -> com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat.send(message);
                 default -> {}
             }
         }

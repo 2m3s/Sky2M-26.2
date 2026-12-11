@@ -3,7 +3,7 @@ package com.epic60869.sky2m.features.misc.items;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.misc.Sky2MNopoFeatures;
+import com.epic60869.sky2m.features.misc.Sky2MNopoFeatures;
 import com.epic60869.sky2m.custom.RepoItems;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.ChatFormatting;

@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.items;
 
-import com.epic60869.sky2m.items.Sky2MStorageSearch;
+import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import net.minecraft.world.item.ItemStack;

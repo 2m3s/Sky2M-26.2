@@ -151,12 +151,12 @@ public final class ScreenshotShare {
         java.util.concurrent.CompletableFuture<String> future = new java.util.concurrent.CompletableFuture<>();
         pendingToken = future;
         if (!com.epic60869.sky2m.features.sbc.SbcNet.online()) {
-            com.epic60869.sky2m.chat.Sky2MGlobalChat.ensureConnected();
+            com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat.ensureConnected();
         }
         com.epic60869.sky2m.social.Sky2MLogin.whenLoggedIn(() -> {
             com.google.gson.JsonObject packet = new com.google.gson.JsonObject();
             packet.addProperty("type", "uploadToken");
-            com.epic60869.sky2m.chat.Sky2MGlobalChat.send(packet);
+            com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat.send(packet);
         });
         return future;
     }

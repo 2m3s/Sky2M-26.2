@@ -13,7 +13,7 @@ import java.awt.Desktop;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import com.epic60869.sky2m.chat.Sky2MGlobalChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat;
 
 public final class Sky2MDiscordScreen extends Screen {
     private static Sky2MDiscordScreen active;

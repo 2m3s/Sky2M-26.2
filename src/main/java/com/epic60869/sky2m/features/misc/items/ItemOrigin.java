@@ -5,7 +5,7 @@ import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
 import com.epic60869.sky2m.features.dungeons.ChestHistory;
 import com.epic60869.sky2m.features.dungeons.SavedJson;
-import com.epic60869.sky2m.items.Sky2MStorageSearch;
+import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;

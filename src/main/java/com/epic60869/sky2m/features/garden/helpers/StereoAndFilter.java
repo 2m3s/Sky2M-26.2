@@ -4,7 +4,7 @@ import com.epic60869.sky2m.features.core.RepoTable;
 
 import com.epic60869.sky2m.features.core.RepoPattern;
 
-import com.epic60869.sky2m.tools.Sky2MSkyblockTime;
+import com.epic60869.sky2m.features.misc.tools.Sky2MSkyblockTime;
 import com.epic60869.sky2m.input.Sky2MMouseLock;
 import com.epic60869.sky2m.features.core.Sky2MHuds;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
