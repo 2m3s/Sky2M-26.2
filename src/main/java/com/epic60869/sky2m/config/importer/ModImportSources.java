@@ -317,7 +317,7 @@ public final class ModImportSources {
             .m("Arrow Align/enabled", "dungeons.f7.terminals.arrowAlign")
             .m("Simon Says/enabled", "dungeons.f7.terminals.simonSays")
             .m("Terminal Solver/enabled", "dungeons.f7.terminals.enabled")
-            .m("Terminal Times/enabled", "dungeons.timers.terminalTimers.enabled")
+            .m("Terminal Times/enabled", "dungeons.f7.terminalTimers.enabled")
             .m("Leap Menu/enabled", "dungeons.leapMenu.enabled")
             .m("Terracotta Timer/enabled", "dungeons.terracottaTimer")
             .m("Door Highlight/enabled", "dungeons.secrets.doorHighlight")

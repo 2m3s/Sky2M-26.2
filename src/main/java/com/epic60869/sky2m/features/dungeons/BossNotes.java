@@ -24,8 +24,8 @@ final class BossNotes {
     private BossNotes() {}
 
     private static DungeonRecapExtras.NotesConfig config() {
-        DungeonRecapExtras.Config c = DungeonRecapExtras.config();
-        return c == null ? null : c.bossNotes;
+        com.epic60869.sky2m.config.Sky2MConfig c = com.epic60869.sky2m.config.Sky2MConfig.current();
+        return c == null ? null : c.dungeons.bossPhases.bossNotes;
     }
 
     static void init() {

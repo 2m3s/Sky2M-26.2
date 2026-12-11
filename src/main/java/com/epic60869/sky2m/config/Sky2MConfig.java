@@ -3075,6 +3075,13 @@ public final class Sky2MConfig extends Config {
             moves.add(new String[]{"mining.orderedWaypoints", "misc.waypoints.ordered"});
             moves.add(new String[]{"chat.social.chatWaypoints", "misc.waypoints.chat"});
             moves.add(new String[]{"chat.social.autoChatWaypoints", "misc.waypoints.autoChat"});
+            // Settings that do one job gathered in one place (Feature Cleanup, 1.0.5).
+            moves.add(new String[]{"dungeons.recapExtras.deathRecap", "dungeons.deathTracker.deathRecap"});
+            moves.add(new String[]{"dungeons.recapExtras.runSummary", "dungeons.timers.runHistory.summaryCard"});
+            moves.add(new String[]{"dungeons.timers.terminalTimers", "dungeons.f7.terminalTimers"});
+            moves.add(new String[]{"dungeons.dungeonExtras.croesus", "dungeons.chestProfit.croesus"});
+            moves.add(new String[]{"dungeons.teamMelody", "dungeons.f7.teamMelody"});
+            moves.add(new String[]{"dungeons.recapExtras.bossNotes", "dungeons.bossPhases.bossNotes"});
             MOVES = moves.toArray(new String[0][]);
         }
 

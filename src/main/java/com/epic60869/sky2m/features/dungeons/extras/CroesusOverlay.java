@@ -80,8 +80,8 @@ public final class CroesusOverlay {
     private CroesusOverlay() {}
 
     private static DungeonExtras.Croesus config() {
-        DungeonExtras.Config c = DungeonExtras.config();
-        return c == null ? null : c.croesus;
+        com.epic60869.sky2m.config.Sky2MConfig c = com.epic60869.sky2m.config.Sky2MConfig.current();
+        return c == null ? null : c.dungeons.chestProfit.croesus;
     }
 
     /** SkyHanni Style is on: the colours DungeonChestProfit draws Croesus's runs in. */

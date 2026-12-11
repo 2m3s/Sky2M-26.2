@@ -17,18 +17,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 /**
- * Dungeons > Run Recap: the config and start-up of Death Recap ({@link DeathRecap}), the Class Cooldown HUD
- * ({@link ClassCooldowns}), the Run Summary card ({@link RunSummary}, {@link RunSummaryScreen}) and Boss Phase Notes
- * ({@link BossNotes}). All display only and off by default.
+ * The settings classes and start-up of Death Recap ({@link DeathRecap}, in Dungeons > Death Tracker), the Class Cooldown
+ * HUD ({@link ClassCooldowns}, in Inventory > Cooldowns), the Run Summary card ({@link RunSummary}, {@link RunSummaryScreen},
+ * in Dungeons > Timers and Alerts > Run History) and Boss Phase Notes ({@link BossNotes}, in Dungeons > Boss Phases).
+ * All display only and off by default.
  */
 public final class DungeonRecapExtras {
     private DungeonRecapExtras() {}
-
-    /** The config, or null before it has loaded. */
-    public static Config config() {
-        Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.dungeons.recapExtras;
-    }
 
     public static void init() {
         DeathRecap.init();
@@ -66,28 +61,6 @@ public final class DungeonRecapExtras {
         } catch (Exception e) {
             Sky2MAlerts.chat(Component.literal("Run recap failed: " + e.getMessage()).withStyle(ChatFormatting.RED));
         }
-    }
-
-    public static final class Config {
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Death Recap", desc = "Who died in the run, to what, in which room and when, listed at the end of the run and with /s2 deathrecap. Also saved with the run in Run History.")
-        public DeathRecapConfig deathRecap = new DeathRecapConfig();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Class Cooldowns", desc = "A HUD with your dungeon class and the cooldowns that can be read from chat: Bonzo's Mask, Spirit Mask and Phoenix Pet, and how long ago you used your class ultimate.")
-        public ClassCooldownConfig classCooldowns = new ClassCooldownConfig();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Run Summary Card", desc = "A card for the run that just ended (floor, time, score, secrets, deaths, splits, party, chest profit): open it with /s2 runsummary. It can be posted to /s2c with a [View] button anyone there can click. Nothing is sent to party or guild chat. Needs Run History (Timers and Alerts) to be on.")
-        public SummaryConfig runSummary = new SummaryConfig();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Boss Phase Notes", desc = "A short note for each boss phase, shown when the phase changes. Edit the notes for each floor below. Needs Boss Phases to be on for the floor.")
-        public NotesConfig bossNotes = new NotesConfig();
     }
 
     public static final class DeathRecapConfig {

@@ -303,6 +303,12 @@
         "style": "OUTLINE",
         "outlineColor": "0:255:85:255:85",
         "fillColor": "0:127:85:255:85"
+      },
+      "terminalTimers": {
+        "enabled": true,
+        "splits": true,
+        "solveTimes": true,
+        "hud": true
       }
     },
     "map": {
@@ -373,55 +379,6 @@
         "chatSummary": true,
         "announceBests": true,
         "maxRuns": 500
-      },
-      "terminalTimers": {
-        "enabled": true,
-        "splits": true,
-        "solveTimes": true,
-        "hud": true
-      },
-      "ragAxe": {
-        "enabled": true,
-        "channelTimer": true,
-        "buffTimer": true,
-        "cooldownTimer": true,
-        "cooldownSeconds": 20,
-        "mageReduction": 25,
-        "soundIsBuffStart": false,
-        "castAlert": true,
-        "cancelAlert": true,
-        "endAlert": true,
-        "readyAlert": true,
-        "strengthMessage": true,
-        "announceStrength": false,
-        "promptText": "rag",
-        "promptTitle": true,
-        "skipTankHealer": false,
-        "m7Dragons": {
-          "enabled": false,
-          "leadMs": 3000,
-          "sound": true
-        },
-        "m7DragonSpawn": {
-          "enabled": false,
-          "leadMs": 3000,
-          "sound": true
-        },
-        "necron": {
-          "enabled": false,
-          "leadMs": 3000,
-          "sound": true
-        },
-        "storm": {
-          "enabled": false,
-          "leadMs": 3000,
-          "sound": false
-        },
-        "livid": {
-          "enabled": false,
-          "leadMs": 3000,
-          "sound": false
-        }
       },
       "splits": false,
       "splitMessages": false,

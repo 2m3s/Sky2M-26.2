@@ -141,6 +141,9 @@ All notable changes to Sky2M are listed here, newest first.
 ### Changed
 - Sack Display: hovering an item in the sack menu highlights its row in the panel green, and scrolls the panel to it when it's out of view.
 - Make the three waypoint managers tabs of one screen: /s2 wp now has Area Waypoints, Groups (the /s2 waypoints editor, which gets an Area Waypoints button back) and Ordered Routes (/sho list).
+- Move Croesus Overlay into Dungeons > Chest Profit, next to Croesus Solver (they draw the same list).
+- Move Terminal Timers and Team Melody into Dungeons > F7/M7, next to Terminal Progress.
+- Move Death Recap into Dungeons > Death Tracker, the Run Summary card into Dungeons > Timers and Alerts > Run History (as Summary Card), and Boss Phase Notes into Dungeons > Boss Phases. The Run Recap page is gone.
 - Merge Item Cooldowns, Ability Timers, the Pickaxe Ability HUD and Ready Alert (now Ready Title), Class Cooldowns and the Rag Axe timers into one Inventory > Cooldowns section, with one Ready Sound for item cooldowns, ability timers and the pickaxe ability. Your settings carry over.
 - Merge Chat Filters into Spam Filters as one Chat > Chat Filters section. Lobby Joins, Ads, Watchdog & Announcements, Warping, Mystery Boxes and Ability Spam are now Show / Hide / Side Chat like the rest, and Your Own Filters and Ad Words came along. Filters you had on stay hidden.
 - Split the Chat settings into Chat Window (current chat, history, scrolling, tabs, Side Chat, Copy Chat), Filters & Compacting, and Chat Tweaks.

@@ -43,8 +43,9 @@ public final class RunSummary {
     private record Remote(RunHistory.Run run, Double profit, String owner) {}
 
     static void onRunFinished(RunHistory.Run run) {
-        DungeonRecapExtras.Config c = DungeonRecapExtras.config();
-        if (c == null || !c.runSummary.enabled || !c.runSummary.postToS2c || !run.completed) return;
+        com.epic60869.sky2m.config.Sky2MConfig root = com.epic60869.sky2m.config.Sky2MConfig.current();
+        DungeonRecapExtras.SummaryConfig c = root == null ? null : root.dungeons.timers.runHistory.summaryCard;
+        if (c == null || !c.enabled || !c.postToS2c || !run.completed) return;
         post(run, true);
     }
 

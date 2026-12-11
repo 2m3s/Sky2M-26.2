@@ -636,11 +636,6 @@ public final class FeatureConfigs {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Team Melody", desc = "Teammates' Melody progress in P3, and sending yours.")
-        public TeamMelody teamMelody = new TeamMelody();
-
-        @Expose
-        @Accordion
         @ConfigOption(name = "Party Dungeon Data", desc = "Share what you know about the run with teammates running Sky2M, and use what they know.")
         public PartyData partyData = new PartyData();
 
@@ -807,16 +802,12 @@ public final class FeatureConfigs {
         public CaseOpening caseOpeningMenu = new CaseOpening();
 
         @Expose
-        @Category(name = "Chest Profit", desc = "What dungeon reward chests are worth.")
+        @Category(name = "Chest Profit", desc = "What dungeon reward chests are worth, and Croesus.")
         public ChestProfit chestProfit = new ChestProfit();
 
         @Expose
-        @Category(name = "Dungeon Extras", desc = "Waypoints, clutter, Croesus and more.")
+        @Category(name = "Dungeon Extras", desc = "Waypoints, clutter and more.")
         public DungeonExtras.Config dungeonExtras = new DungeonExtras.Config();
-
-        @Expose
-        @Category(name = "Run Recap", desc = "Death recap, cooldowns and run summary.")
-        public DungeonRecapExtras.Config recapExtras = new DungeonRecapExtras.Config();
     }
 
     /** Odin's Blessing Display: which blessings to list, and their colours. */
@@ -885,6 +876,11 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2001)
         public boolean croesusSolver = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Croesus Overlay", desc = "Croesus's runs coloured by opened or unopened, a check on runs you used a Kismet Feather on, your unopened chests out of Croesus's limit of 60 on screen, and your Kismet Feathers on the Reroll Chest.")
+        public com.epic60869.sky2m.features.dungeons.extras.DungeonExtras.Croesus croesus = new com.epic60869.sky2m.features.dungeons.extras.DungeonExtras.Croesus();
 
         @ConfigOption(name = "Colours", desc = "The colours chests are drawn in.")
         @ConfigEditorAccordion(id = 2002)
@@ -981,6 +977,16 @@ public final class FeatureConfigs {
         @Accordion
         @ConfigOption(name = "Terminal Progress", desc = "Who did each terminal, lever and device in P3, like \"Name 3/7\", in a HUD and as a title.")
         public TerminalProgress terminalProgress = new TerminalProgress();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Terminal Timers", desc = "F7/M7 P3 terminal, device, section and phase times in chat and a HUD.")
+        public TerminalTimers terminalTimers = new TerminalTimers();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Team Melody", desc = "Teammates' Melody progress in P3, and sending yours.")
+        public TeamMelody teamMelody = new TeamMelody();
 
         @Expose
         @Accordion
@@ -3161,6 +3167,11 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         public boolean partyMessage = false;
 
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Boss Phase Notes", desc = "A short note for each boss phase, shown when the phase changes. Edit the notes for each floor below. Needs Boss Phases to be on for the floor.")
+        public com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.NotesConfig bossNotes = new com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.NotesConfig();
+
         @Expose @ConfigOption(name = "Bonzo (F1/M1)", desc = "Track Bonzo's fight.") @ConfigEditorBoolean public boolean bonzo = true;
         @Expose @ConfigOption(name = "Scarf (F2/M2)", desc = "Track Scarf's fight.") @ConfigEditorBoolean public boolean scarf = true;
         @Expose @ConfigOption(name = "The Professor (F3/M3)", desc = "Track The Professor's fight.") @ConfigEditorBoolean public boolean professor = true;
@@ -3176,16 +3187,6 @@ public final class FeatureConfigs {
         @Accordion
         @ConfigOption(name = "Run History", desc = "Save every dungeon run and see them with /s2 runs, with personal bests per floor.")
         public RunHistory runHistory = new RunHistory();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Terminal Timers", desc = "F7/M7 P3 terminal, device, section and phase times in chat and a HUD.")
-        public TerminalTimers terminalTimers = new TerminalTimers();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Rag Axe", desc = "Ragnarock Axe cast, buff and cooldown timers, and \"rag now\" prompts in boss fights.")
-        public RagAxe ragAxe = new RagAxe();
 
         @ConfigOption(name = "Splits", desc = "Run splits and their messages.")
         @ConfigEditorAccordion(id = 1701)
@@ -5447,6 +5448,11 @@ public final class FeatureConfigs {
         public boolean runReview = true;
 
         @Expose
+        @Accordion
+        @ConfigOption(name = "Run Summary Card", desc = "A card for the run that just ended (floor, time, score, secrets, deaths, splits, party, chest profit): open it with /s2 runsummary. It can be posted to /s2c with a [View] button anyone there can click. Nothing is sent to party or guild chat. Needs Run History (Timers and Alerts) to be on.")
+        public com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.SummaryConfig summaryCard = new com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.SummaryConfig();
+
+        @Expose
         @ConfigOption(name = "Runs Kept", desc = "How many runs to keep; the oldest go first.")
         @ConfigEditorSlider(minValue = 50, maxValue = 2000, minStep = 50)
         public int maxRuns = 500;
@@ -6080,6 +6086,11 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Death Map", desc = "Keep how many times you've died in each room and each boss. /s2 deathmap lists the worst.")
         @ConfigEditorBoolean
         public boolean deathMap = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Death Recap", desc = "Who died in the run, to what, in which room and when, listed at the end of the run and with /s2 deathrecap. Also saved with the run in Run History.")
+        public com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.DeathRecapConfig deathRecap = new com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.DeathRecapConfig();
     }
 
     public static final class ClassCounters {

@@ -65,7 +65,7 @@ public final class TerminalTimers {
 
     private static FeatureConfigs.TerminalTimers config() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.dungeons.timers.terminalTimers;
+        return c == null ? null : c.dungeons.f7.terminalTimers;
     }
 
     public static void init() {

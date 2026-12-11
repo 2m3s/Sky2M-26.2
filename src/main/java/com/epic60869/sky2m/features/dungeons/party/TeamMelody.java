@@ -44,7 +44,7 @@ public final class TeamMelody {
 
     static FeatureConfigs.TeamMelody config() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.dungeons.teamMelody;
+        return c == null ? null : c.dungeons.f7.teamMelody;
     }
 
     public static void init() {

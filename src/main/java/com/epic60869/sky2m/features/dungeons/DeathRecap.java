@@ -18,7 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Dungeons > Run Recap > Death Recap: records each death of the run from Hypixel's " ☠ Name was killed by X and became
+ * Dungeons > Death Tracker > Death Recap: records each death of the run from Hypixel's " ☠ Name was killed by X and became
  * a ghost." lines (the same lines {@link DeathTracker} reads) with the cause, the room and the run time, prints the
  * list when the run ends and on /s2 deathrecap, and saves it with the run in Run History.
  * <p>
@@ -40,9 +40,14 @@ final class DeathRecap {
         Sky2MChat.onChat(message -> onChat(message.text()));
     }
 
+    private static DungeonRecapExtras.DeathRecapConfig deathRecap() {
+        com.epic60869.sky2m.config.Sky2MConfig c = com.epic60869.sky2m.config.Sky2MConfig.current();
+        return c == null ? null : c.dungeons.deathTracker.deathRecap;
+    }
+
     private static boolean enabled() {
-        DungeonRecapExtras.Config c = DungeonRecapExtras.config();
-        return c != null && c.deathRecap.enabled;
+        var c = deathRecap();
+        return c != null && c.enabled;
     }
 
     private static void onChat(String raw) {
@@ -94,8 +99,8 @@ final class DeathRecap {
         if (!enabled()) return;
         run.deathLog = new ArrayList<>(deaths);
         RunHistory.save();
-        DungeonRecapExtras.Config c = DungeonRecapExtras.config();
-        if (c != null && c.deathRecap.chatAtEnd && !deaths.isEmpty()) print(run.deathLog, run.floor);
+        DungeonRecapExtras.DeathRecapConfig c = deathRecap();
+        if (c != null && c.chatAtEnd && !deaths.isEmpty()) print(run.deathLog, run.floor);
     }
 
     /** /s2 deathrecap: the run in progress, or the last saved run. */
