@@ -47,6 +47,7 @@ public final class MiningEventsHud {
     private static final RepoPattern BAR_PASSIVE = RepoPattern.of("mining.dwarven.MiningEventsHud.BAR_PASSIVE", "^PASSIVE EVENT (.+) RUNNING FOR (\\S+)$");
     private static final RepoPattern BAR_ACTIVE = RepoPattern.of("mining.dwarven.MiningEventsHud.BAR_ACTIVE", "^EVENT (.+) ACTIVE IN (.+) for (\\S+)$");
     private static final RepoPattern STARTED = RepoPattern.of("mining.dwarven.MiningEventsHud.STARTED", "^\\s*([A-Z0-9][A-Z0-9 ]+) STARTED!$");
+    private static final RepoPattern ENDED = RepoPattern.of("mining.dwarven.MiningEventsHud.ENDED", "^\\s*([A-Z0-9][A-Z0-9 ]+) ENDED!$");
 
     private static final Map<String, String> EVENT_NAMES = RepoTable.map("mining.dwarven.MiningEventsHud.EVENT_NAMES", Map.of(
         "GONE_WITH_THE_WIND", "Gone with the Wind",
@@ -80,6 +81,10 @@ public final class MiningEventsHud {
     /** How long the event is kept while the boss bar shows something else, as long as its time hasn't run out. */
     private static final long BAR_GAP_MS = 30_000;
     private static long lastStartAlert;
+    /** The event the "... ENDED!" message last named, and when: the boss bar can keep naming it for a while after. */
+    private static String endedEvent;
+    private static long endedAt;
+    private static final long ENDED_IGNORE_MS = 5 * 60_000;
 
     private MiningEventsHud() {}
 
@@ -121,6 +126,18 @@ public final class MiningEventsHud {
         } else if (c.mineshaft && trimmed.equals("WOW! You found a Glacite Mineshaft portal!")) {
             Sky2MAlerts.title(Component.literal("Glacite Mineshaft").withStyle(ChatFormatting.AQUA), null);
         }
+        Matcher ended = ENDED.matcher(text);
+        if (ended.matches() && isEventName(ended.group(1))) {
+            // Over straight away, even while the boss bar still names it.
+            endedEvent = title(ended.group(1));
+            endedAt = System.currentTimeMillis();
+            if (endedEvent.equals(currentEvent)) {
+                currentEvent = null;
+                currentEnds = 0;
+            }
+        }
+        Matcher started = STARTED.matcher(text);
+        if (started.matches() && isEventName(started.group(1)) && title(started.group(1)).equals(endedEvent)) endedEvent = null;
         if (c.startAlert) {
             Matcher m = STARTED.matcher(text);
             if (m.matches() && isEventName(m.group(1)) && System.currentTimeMillis() - lastStartAlert > 5000) {
@@ -167,6 +184,14 @@ public final class MiningEventsHud {
             }
         }
         long now = System.currentTimeMillis();
+        // The event chat said ended is over, whatever the bar still says (until it starts again).
+        if (found != null && found.equals(endedEvent) && now - endedAt < ENDED_IGNORE_MS) {
+            if (found.equals(currentEvent)) {
+                currentEvent = null;
+                currentEnds = 0;
+            }
+            found = null;
+        }
         if (found == null) {
             // The bar is showing something else for a moment: keep the event until its time is up.
             boolean stillRunning = currentEnds <= 0 || now < currentEnds;
