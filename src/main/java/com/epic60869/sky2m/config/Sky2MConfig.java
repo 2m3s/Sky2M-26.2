@@ -456,51 +456,92 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Custom Chat", desc = "Control how Sky2M command output from other players appears in chat.")
         public CustomChat customChat = new CustomChat();
 
-        @ConfigOption(name = "Chat Tweaks", desc = "Compact chat, the current chat display, copying messages and stash messages.")
-        @ConfigEditorAccordion(id = 201)
-        public boolean chatTweaksGroup = false;
-
-        @Expose
-        @ConfigOption(name = "Compact Chat", desc = "Compact repeated chat messages into one message with an occurrence counter.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
-        public boolean compactChat = false;
+        @ConfigOption(name = "Chat Window", desc = "The chat box itself: which chat you're typing in, history and scrolling, tabs, search and timestamps, the Side Chat and copying messages.")
+        @ConfigEditorAccordion(id = 203)
+        public boolean chatWindowGroup = false;
 
         @Expose
         @ConfigOption(name = "Current Chat Display", desc = "Show which chat you are typing in (All, Party, Guild, Officer, Co-op, a private conversation or Sky2M chat) just above the chat box while it is open.")
         @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
+        @ConfigAccordionId(id = 203)
         public boolean currentChatDisplay = true;
 
         @Expose
-        @ConfigOption(name = "Longer Chat History", desc = "Keep more chat lines than Minecraft's 100, so you can scroll much further back.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
-        public boolean longerChatHistory = true;
-
-        @Expose
-        @ConfigOption(name = "Unlimited Chat History", desc = "With Longer Chat History on, never delete old chat lines: scroll all the way back to the start of the session. Turn off to keep Chat History Lines lines instead.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
-        public boolean unlimitedChatHistory = true;
-
-        @Expose
-        @ConfigOption(name = "Chat History Lines", desc = "How many chat lines Longer Chat History keeps when Unlimited Chat History is off.")
+        @ConfigOption(name = "Chat History", desc = "How many chat lines to keep so you can scroll back. 100 is Minecraft's own; all the way right (10000) never deletes old lines, back to the start of the session.")
         @ConfigEditorSlider(minValue = 100, maxValue = 10000, minStep = 100)
-        @ConfigAccordionId(id = 201)
-        public int chatHistoryLines = 1000;
+        @ConfigAccordionId(id = 203)
+        public int chatHistoryLines = UNLIMITED_CHAT_HISTORY;
 
         @Expose
-        @ConfigOption(name = "Chat Emotes", desc = "Hypixel's MVP++ chat emotes for everyone: o/, <3, :shrug:, :tableflip:, :yes:, :star: and the rest turn into the emote when you send them (in chat, /pc, /gc, /msg...), so everyone sees it.")
+        @ConfigOption(name = "Keep Chat Scroll Position", desc = "While you are scrolled up in chat, new messages, compacted repeats and chat tabs don't move what you are reading. Chat goes back to the bottom when you scroll down to it, close chat or send a message.")
         @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
-        public boolean chatEmotes = true;
+        @ConfigAccordionId(id = 203)
+        public boolean keepScrollPosition = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Chat Tabs, Search & Timestamps", desc = "All, Party, Guild and Private tabs, searching your chat, and the time on each message.")
+        @ConfigAccordionId(id = 203)
+        public com.epic60869.sky2m.features.FeatureConfigs.ChatTabs chatTabs = new com.epic60869.sky2m.features.FeatureConfigs.ChatTabs();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Side Chat", desc = "A second, movable chat window (/s2 gui) for messages moved out of the main chat: Pristine procs and the spam filters set to Move to Side Chat.")
+        @ConfigAccordionId(id = 203)
+        public com.epic60869.sky2m.features.misc.chat.SideChat.Config sideChat = new com.epic60869.sky2m.features.misc.chat.SideChat.Config();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Copy Chat", desc = "Right-click chat messages to copy them.")
+        @ConfigAccordionId(id = 203)
+        public CopyChat copyChat = new CopyChat();
+
+        @ConfigOption(name = "Filters & Compacting", desc = "Hide or move chat lines (Chat Filters), your own chat rules, and compacting repeated messages, Bestiary level-ups and stash warnings.")
+        @ConfigEditorAccordion(id = 204)
+        public boolean chatFiltersGroup = false;
+
+        @Expose
+        @ConfigOption(name = "Compact Chat", desc = "Compact repeated chat messages into one message with an occurrence counter.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 204)
+        public boolean compactChat = false;
 
         @Expose
         @ConfigOption(name = "Compact Bestiary", desc = "Compact Bestiary messages: Hypixel's BESTIARY level-up block becomes one line (\"BESTIARY Zombie II➡III\"); hover it for the rewards, click it to open the Bestiary. Milestones get their own line.")
         @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
+        @ConfigAccordionId(id = 204)
         public boolean compactBestiary = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Stash Messages", desc = "Compact stash warnings: Hypixel's stash block as one clickable line, without repeats.")
+        @ConfigAccordionId(id = 204)
+        public com.epic60869.sky2m.features.misc.chat.StashCompact.Config stashMessages = new com.epic60869.sky2m.features.misc.chat.StashCompact.Config();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Chat Filters", desc = "Hide chat lines or move them to the Side Chat: your own filters, lobby joins, ads, Watchdog, warping, Mystery Boxes, ability spam, profile, Guild EXP, Kill Combo, Bazaar/AH, slayer, fire sale, event and other spam.")
+        @ConfigAccordionId(id = 204)
+        public com.epic60869.sky2m.features.misc.chat.SpamFilters.Config spamFilters = new com.epic60869.sky2m.features.misc.chat.SpamFilters.Config();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Chat Rules & Player Format", desc = "Your own hide/replace/notify chat rules, leaving the level, rank or emblem out of player chat messages, and holding a key to peek at the whole chat.")
+        @ConfigAccordionId(id = 204)
+        public com.epic60869.sky2m.features.qol.ChatRules.Config chatRules = new com.epic60869.sky2m.features.qol.ChatRules.Config();
+
+        @ConfigOption(name = "Chat Tweaks", desc = "SkyBlock XP and pet rarity in chat, mentions, clickable names and social tools.")
+        @ConfigEditorAccordion(id = 201)
+        public boolean chatTweaksGroup = false;
+
+        /** {@link #chatHistoryLines} at this value keeps every line. */
+        public static final int UNLIMITED_CHAT_HISTORY = 10000;
+
+        @Expose
+        @ConfigOption(name = "Chat Emotes", desc = "Hypixel's MVP++ chat emotes for everyone: o/, <3, :shrug:, :tableflip:, :yes:, :star: and the rest turn into the emote when you send them (in chat, /pc, /gc, /msg...), so everyone sees it.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 202)
+        public boolean chatEmotes = true;
 
         @Expose
         @ConfigOption(name = "SkyBlock XP in Chat", desc = "Also send the \"+5 SkyBlock XP (Accessories) (35/100)\" shown in the action bar to chat.")
@@ -516,57 +557,9 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Copy Chat", desc = "Right-click chat messages to copy them.")
-        @ConfigAccordionId(id = 201)
-        public CopyChat copyChat = new CopyChat();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Stash Messages", desc = "Compact stash warnings: Hypixel's stash block as one clickable line, without repeats.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.misc.chat.StashCompact.Config stashMessages = new com.epic60869.sky2m.features.misc.chat.StashCompact.Config();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Chat Tabs, Search & Timestamps", desc = "All, Party, Guild and Private tabs, searching your chat, and the time on each message.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.FeatureConfigs.ChatTabs chatTabs = new com.epic60869.sky2m.features.FeatureConfigs.ChatTabs();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Chat Filters", desc = "Hide lobby joins, ads, Watchdog lines, warping lines, Mystery Boxes, ability spam and your own filters.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.FeatureConfigs.ChatFilters filters = new com.epic60869.sky2m.features.FeatureConfigs.ChatFilters();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Spam Filters", desc = "Hide lobby, warping, profile, Guild EXP, Kill Combo, Bazaar/AH, slayer, fire sale, event and other spam, or move it to the Side Chat.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.misc.chat.SpamFilters.Config spamFilters = new com.epic60869.sky2m.features.misc.chat.SpamFilters.Config();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Side Chat", desc = "A second, movable chat window (/s2 gui) for messages moved out of the main chat: Pristine procs and the spam filters set to Move to Side Chat.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.misc.chat.SideChat.Config sideChat = new com.epic60869.sky2m.features.misc.chat.SideChat.Config();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Chat Rules & Player Format", desc = "Your own hide/replace/notify chat rules, leaving the level, rank or emblem out of player chat messages, and holding a key to peek at the whole chat.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.qol.ChatRules.Config chatRules = new com.epic60869.sky2m.features.qol.ChatRules.Config();
-
-        @Expose
-        @Accordion
         @ConfigOption(name = "Mentions", desc = "Highlight and a sound when your name or keywords appear in chat.")
         @ConfigAccordionId(id = 201)
         public com.epic60869.sky2m.features.qol.MentionAlerts.Config mentions = new com.epic60869.sky2m.features.qol.MentionAlerts.Config();
-
-        @Expose
-        @ConfigOption(name = "Keep Chat Scroll Position", desc = "While you are scrolled up in chat, new messages, compacted repeats and chat tabs don't move what you are reading. Chat goes back to the bottom when you scroll down to it, close chat or send a message.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
-        public boolean keepScrollPosition = true;
 
         @Expose
         @ConfigOption(name = "Clickable Names", desc = "Click a player's name on their chat message (all, party, guild, co-op and private chat) to open their profile in the Sky2M profile viewer. This replaces Hypixel's own click on the name.")
@@ -576,11 +569,11 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Social Tools", desc = "Party shortcut commands (/rp, /pa, /pback, /pkick), waypoints from coordinates in chat, and profile icons next to chat names.")
+        @ConfigOption(name = "Social Tools", desc = "Party shortcut commands (/rp, /pa, /pback, /pkick) and profile icons next to chat names. Chat waypoints are in Misc > Waypoints.")
         @ConfigAccordionId(id = 201)
         public com.epic60869.sky2m.features.social.SocialConfig social = new com.epic60869.sky2m.features.social.SocialConfig();
 
-        @ConfigOption(name = "Emojis", desc = "Emoji shortcodes, emoji autocomplete and SkyBlock item emojis in chat.")
+        @ConfigOption(name = "Emojis", desc = "Hypixel's chat emotes, emoji shortcodes, emoji autocomplete and SkyBlock item emojis in chat.")
         @ConfigEditorAccordion(id = 202)
         public boolean emojisGroup = false;
 
@@ -2837,6 +2830,41 @@ public final class Sky2MConfig extends Config {
             }
             changed = true;
         }
+        // Chat > Longer + Unlimited Chat History became the Chat History slider (its top keeps every line).
+        JsonObject chatSection = childObject(root, "chat");
+        if (chatSection.has("longerChatHistory") || chatSection.has("unlimitedChatHistory")) {
+            boolean longer = !chatSection.has("longerChatHistory") || chatSection.remove("longerChatHistory").getAsBoolean();
+            boolean unlimited = !chatSection.has("unlimitedChatHistory") || chatSection.remove("unlimitedChatHistory").getAsBoolean();
+            if (!longer) chatSection.addProperty("chatHistoryLines", 100);
+            else if (unlimited) chatSection.addProperty("chatHistoryLines", Chat.UNLIMITED_CHAT_HISTORY);
+            changed = true;
+        }
+
+        // Sky2M Online > Chat's Mention Sound + Mention Volume joined Chat > Mentions' Play Sound and Volume.
+        JsonObject onlineChat = childObject(childObject(root, "online"), "chat");
+        if (onlineChat.has("mentionSound") || onlineChat.has("mentionVolume")) {
+            boolean ping = !onlineChat.has("mentionSound") || onlineChat.remove("mentionSound").getAsBoolean();
+            if (onlineChat.has("mentionVolume")) onlineChat.remove("mentionVolume");
+            JsonObject mentions = childObject(childObject(root, "chat"), "mentions");
+            boolean hypixel = mentions.has("enabled") && mentions.get("enabled").getAsBoolean();
+            if (!ping && !hypixel) mentions.addProperty("sound", false);
+            changed = true;
+        }
+
+        // Chat > Chat Filters (on/off) joined Spam Filters (Show / Hide / Side Chat), now called Chat Filters.
+        JsonObject chatRoot = childObject(root, "chat");
+        if (chatRoot.has("filters") && chatRoot.get("filters").isJsonObject()) {
+            JsonObject oldFilters = chatRoot.remove("filters").getAsJsonObject();
+            JsonObject spam = childObject(chatRoot, "spamFilters");
+            for (String key : new String[]{"lobbyJoins", "ads", "watchdog", "warping", "mysteryBoxes", "abilitySpam"}) {
+                if (oldFilters.has(key) && oldFilters.get(key).getAsBoolean() && !spam.has(key)) spam.addProperty(key, "HIDE");
+            }
+            for (String key : new String[]{"adWords", "custom"}) {
+                if (oldFilters.has(key) && !spam.has(key)) spam.add(key, oldFilters.get(key));
+            }
+            changed = true;
+        }
+
         // Changed defaults, applied once to configs saved before them.
         JsonObject general = childObject(root, "general");
         int defaults = general.has("defaultsVersion") ? general.get("defaultsVersion").getAsInt() : 0;

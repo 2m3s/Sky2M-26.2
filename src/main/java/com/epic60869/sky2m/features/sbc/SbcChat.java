@@ -189,13 +189,8 @@ public final class SbcChat {
             }
         }
 
-        if (mentioned && !fromSelf && config.mentionSound) {
-            float volume = config.mentionVolume;
-            Minecraft mc = Minecraft.getInstance();
-            mc.execute(() -> {
-                if (mc.player != null && volume > 0) mc.player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, volume, 1.4f);
-            });
-        }
+        // The sound is Chat > Mentions' (Play Sound, Sound, Volume), shared with mentions in Hypixel chat.
+        if (mentioned && !fromSelf) com.epic60869.sky2m.features.qol.MentionAlerts.playMentionSound();
 
         JsonObject reply = Sbc.obj(packet, "replyTo");
         if (reply.size() == 0 || !config.replies || !Flags.isEnabled("chat.replies")) return line;

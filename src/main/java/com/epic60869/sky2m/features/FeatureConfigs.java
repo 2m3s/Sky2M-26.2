@@ -6550,48 +6550,6 @@ public final class FeatureConfigs {
         public boolean autoLoadShaft = false;
     }
 
-    public static final class ChatFilters {
-        @Expose
-        @ConfigOption(name = "Lobby Joins", desc = "Hide \"[MVP+] Name joined the lobby!\" and the other ranks' join lines.")
-        @ConfigEditorBoolean
-        public boolean lobbyJoins = false;
-
-        @Expose
-        @ConfigOption(name = "Ads", desc = "Hide all-chat messages from players that look like ads: the words below (lowballing, /visit, selling, guild recruiting, Discord invites...). Party, guild and private messages are never hidden.")
-        @ConfigEditorBoolean
-        public boolean ads = false;
-
-        @Expose
-        @ConfigOption(name = "Ad Words", desc = "What counts as an ad, separated by commas (not case sensitive).")
-        @ConfigEditorText
-        public String adWords = "lowball,/visit,visit me,visit my,selling,buying,cheap,discord.gg,dsc.gg,guild recruit,join my guild,lf guild members,carry service,carries,free coins,giveaway";
-
-        @Expose
-        @ConfigOption(name = "Watchdog & Announcements", desc = "Hide the Watchdog ban counts and Hypixel's announcement lines.")
-        @ConfigEditorBoolean
-        public boolean watchdog = false;
-
-        @Expose
-        @ConfigOption(name = "Warping", desc = "Hide \"Sending to server ...\", \"Warping...\", \"Request join for Hub #...\" and similar lines.")
-        @ConfigEditorBoolean
-        public boolean warping = false;
-
-        @Expose
-        @ConfigOption(name = "Mystery Boxes", desc = "Hide other players' Mystery Box finds.")
-        @ConfigEditorBoolean
-        public boolean mysteryBoxes = false;
-
-        @Expose
-        @ConfigOption(name = "Ability Spam", desc = "Hide \"This ability is on cooldown\", \"There are blocks in the way!\" and \"You do not have enough mana\".")
-        @ConfigEditorBoolean
-        public boolean abilitySpam = false;
-
-        @Expose
-        @ConfigOption(name = "Your Own Filters", desc = "Hide lines containing any of these, separated by semicolons (not case sensitive). Put one between slashes for a regular expression: /^Some \\w+ line$/")
-        @ConfigEditorText
-        public String custom = "";
-    }
-
     public enum TimestampFormat {
         H24("13:45"), H24_SECONDS("13:45:12"), H12("1:45 PM"), H12_SECONDS("1:45:12 PM");
 

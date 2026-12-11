@@ -11,12 +11,17 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.network.chat.Component;
 
+import com.epic60869.sky2m.features.core.RepoTable;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import com.epic60869.sky2m.features.misc.social.Sky2MAchievements;
 
 /**
- * Chat > Spam Filters: SkyHanni's chat filter categories (lobby, warping, welcome, Guild/Event EXP, Kill Combo, profile
+ * Chat > Chat Filters: SkyHanni's chat filter categories (lobby, warping, welcome, Guild/Event EXP, Kill Combo, profile
  * join, empty lines, Bazaar/AH, slayer, drops, warnings, winter, powder mining, fire sales, events and more). Each one
  * can show the message, hide it or move it to the {@link SideChat}. The patterns are SkyHanni's
  * (features/chat/ChatFilter.kt, PowderMiningChatFilter.kt and GiftProfitTracker.kt), matched against the text without
@@ -24,8 +29,8 @@ import com.epic60869.sky2m.features.misc.social.Sky2MAchievements;
  * <p>
  * Only the display is filtered: Sky2M's own features read every message from the chat packet before this runs (see
  * {@link com.epic60869.sky2m.features.core.Sky2MChat}), so trackers like the Pristine record and the Gemstone tracker
- * still count moved and hidden messages. Filters already in {@link ChatFilters} (player lobby joins, Mystery Boxes,
- * Watchdog, the basic warping lines, ability spam, ads) aren't repeated here.
+ * still count moved and hidden messages. The player-line filters (lobby joins, Mystery Boxes, Watchdog, the basic warping lines,
+ * ability spam, ads and your own filters) were Chat > Chat Filters before 1.0.5 and come first.
  */
 public final class SpamFilters {
     /** What happens to a message a filter matches. */
@@ -222,6 +227,22 @@ public final class SpamFilters {
     /** Inside a powder mining chest's reward block (between the two ▬ lines). */
     private static boolean inPowderRewards;
 
+    // Player lines (the old Chat Filters), kept under their old repo names.
+    private static final RepoPattern LOBBY_JOIN = RepoPattern.of("misc.chat.ChatFilters.LOBBY_JOIN", "^(?:>>> )?\\[[A-Z+]+] \\w{1,16} .*(?:joined|into) the lobby!(?: <<<)?$");
+    private static final RepoPattern MYSTERY_BOX = RepoPattern.of("misc.chat.ChatFilters.MYSTERY_BOX", "^(?:\\[Mystery Box] |✦ )?\\w{1,16} found an? .*Mystery Box!?.*$|^\\[Mystery Box].*");
+    /** "[123] [MVP+] Name: hello" or "Name: hello" with nothing in front saying it's party, guild or private chat. */
+    private static final RepoPattern ALL_CHAT = RepoPattern.of("misc.chat.ChatFilters.ALL_CHAT", "^(?:\\[\\d+] )?(?:\\S )?(?:\\[[A-Z+]+] )?\\w{1,16}(?: \\S)?: .+");
+    private static final List<String> PRIVATE_PREFIXES = List.of("Party > ", "Guild > ", "Officer > ", "Co-op > ", "From ", "To ", "[S2M]");
+    private static final List<String> WATCHDOG = RepoTable.list("misc.chat.ChatFilters.WATCHDOG", List.of("[WATCHDOG ANNOUNCEMENT]", "Watchdog has banned", "Staff have banned an additional",
+        "Blacklisted modifications are a bannable offense!"));
+    private static final List<String> WARPING = RepoTable.list("misc.chat.ChatFilters.WARPING", List.of("Sending to server ", "Warping...", "Warping you to your SkyBlock island...", "Request join for ",
+        "Sending you to ", "Evacuating to Hub..."));
+    private static final List<String> ABILITY = RepoTable.list("misc.chat.ChatFilters.ABILITY", List.of("This ability is on cooldown for", "There are blocks in the way!",
+        "You do not have enough mana to do this!", "This ability is currently on cooldown"));
+
+    private static String customSource;
+    private static List<Object> customFilters = List.of();
+
     private SpamFilters() {}
 
     private static Config config() {
@@ -259,6 +280,16 @@ public final class SpamFilters {
 
         Config c = config();
         if (c == null) return Mode.SHOW;
+
+        if (!text.isEmpty()) {
+            if (c.lobbyJoins != Mode.SHOW && LOBBY_JOIN.matcher(text).matches()) return c.lobbyJoins;
+            if (c.mysteryBoxes != Mode.SHOW && MYSTERY_BOX.matcher(text).matches()) return c.mysteryBoxes;
+            if (c.watchdog != Mode.SHOW && startsWithAny(text, WATCHDOG)) return c.watchdog;
+            if (c.warping != Mode.SHOW && startsWithAny(text, WARPING)) return c.warping;
+            if (c.abilitySpam != Mode.SHOW && startsWithAny(text, ABILITY)) return c.abilitySpam;
+            if (c.ads != Mode.SHOW && isAd(text, c.adWords)) return c.ads;
+            if (matchesCustom(text, c.custom)) return Mode.HIDE;
+        }
 
         // Powder mining chest blocks: the ▬ lines open and close them, everything in between belongs to them.
         if (c.powderMining != Mode.SHOW && Sky2MLocation.inMiningIsland()) {
@@ -326,6 +357,47 @@ public final class SpamFilters {
         return area.equals("The Park") || area.equals("Galatea");
     }
 
+    private static boolean startsWithAny(String text, List<String> prefixes) {
+        for (String p : prefixes) if (text.startsWith(p)) return true;
+        return false;
+    }
+
+    /** Ads are only looked for in all-chat messages from players, never in party, guild, co-op or private messages. */
+    private static boolean isAd(String text, String words) {
+        if (startsWithAny(text, PRIVATE_PREFIXES) || !ALL_CHAT.matcher(text).matches()) return false;
+        String body = text.substring(text.indexOf(": ") + 2).toLowerCase(Locale.ROOT);
+        for (String word : words.split(",")) {
+            String w = word.trim().toLowerCase(Locale.ROOT);
+            if (!w.isEmpty() && body.contains(w)) return true;
+        }
+        return false;
+    }
+
+    private static boolean matchesCustom(String text, String source) {
+        if (source == null || source.isBlank()) return false;
+        if (!source.equals(customSource)) {
+            customSource = source;
+            List<Object> parsed = new ArrayList<>();
+            for (String part : source.split(";")) {
+                String p = part.trim();
+                if (p.isEmpty()) continue;
+                if (p.length() > 2 && p.startsWith("/") && p.endsWith("/")) {
+                    try {
+                        parsed.add(Pattern.compile(p.substring(1, p.length() - 1), Pattern.CASE_INSENSITIVE));
+                    } catch (PatternSyntaxException ignored) {}
+                } else {
+                    parsed.add(p.toLowerCase(Locale.ROOT));
+                }
+            }
+            customFilters = parsed;
+        }
+        String lower = text.toLowerCase(Locale.ROOT);
+        for (Object f : customFilters) {
+            if (f instanceof Pattern p ? p.matcher(text).find() : lower.contains((String) f)) return true;
+        }
+        return false;
+    }
+
     private static boolean check(Mode mode, List<Pattern> patterns, String text) {
         return mode != Mode.SHOW && any(patterns, text);
     }
@@ -339,12 +411,52 @@ public final class SpamFilters {
 
     public static final class Config {
         @Expose
-        @ConfigOption(name = "Lobby Spam", desc = "The Hypixel SMP ad, snow particles, Mystery Dust, Pet Consumables, Prototype Lobby and tournament lines. (Player lobby joins and Mystery Boxes are under Chat Filters.)")
+        @ConfigOption(name = "Your Own Filters", desc = "Hide lines containing any of these, separated by semicolons (not case sensitive). Put one between slashes for a regular expression: /^Some \\w+ line$/")
+        @io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText
+        public String custom = "";
+
+        @Expose
+        @ConfigOption(name = "Lobby Joins", desc = "\"[MVP+] Name joined the lobby!\" and the other ranks' join lines.")
+        @ConfigEditorDropdown
+        public Mode lobbyJoins = Mode.SHOW;
+
+        @Expose
+        @ConfigOption(name = "Ads", desc = "All-chat messages from players that look like ads: the words below (lowballing, /visit, selling, guild recruiting, Discord invites...). Party, guild and private messages are never filtered.")
+        @ConfigEditorDropdown
+        public Mode ads = Mode.SHOW;
+
+        @Expose
+        @ConfigOption(name = "Ad Words", desc = "What counts as an ad, separated by commas (not case sensitive).")
+        @io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText
+        public String adWords = "lowball,/visit,visit me,visit my,selling,buying,cheap,discord.gg,dsc.gg,guild recruit,join my guild,lf guild members,carry service,carries,free coins,giveaway";
+
+        @Expose
+        @ConfigOption(name = "Watchdog & Announcements", desc = "The Watchdog ban counts and Hypixel's announcement lines.")
+        @ConfigEditorDropdown
+        public Mode watchdog = Mode.SHOW;
+
+        @Expose
+        @ConfigOption(name = "Warping", desc = "\"Sending to server ...\", \"Warping...\", \"Request join for Hub #...\" and similar lines.")
+        @ConfigEditorDropdown
+        public Mode warping = Mode.SHOW;
+
+        @Expose
+        @ConfigOption(name = "Mystery Boxes", desc = "Other players' Mystery Box finds.")
+        @ConfigEditorDropdown
+        public Mode mysteryBoxes = Mode.SHOW;
+
+        @Expose
+        @ConfigOption(name = "Ability Spam", desc = "\"This ability is on cooldown\", \"There are blocks in the way!\" and \"You do not have enough mana\".")
+        @ConfigEditorDropdown
+        public Mode abilitySpam = Mode.SHOW;
+
+        @Expose
+        @ConfigOption(name = "Lobby Spam", desc = "The Hypixel SMP ad, snow particles, Mystery Dust, Pet Consumables, Prototype Lobby and tournament lines.")
         @ConfigEditorDropdown
         public Mode lobby = Mode.SHOW;
 
         @Expose
-        @ConfigOption(name = "Visiting & Warp Portals", desc = "\"Warping using transfer token...\", \"Finding player...\", \"Sending a visit request...\" and \"Warped to ...!\". (The other warping lines are under Chat Filters.)")
+        @ConfigOption(name = "Visiting & Warp Portals", desc = "\"Warping using transfer token...\", \"Finding player...\", \"Sending a visit request...\" and \"Warped to ...!\". (The other warping lines are under Warping.)")
         @ConfigEditorDropdown
         public Mode visiting = Mode.SHOW;
 

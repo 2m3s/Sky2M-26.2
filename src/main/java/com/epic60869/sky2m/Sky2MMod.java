@@ -321,7 +321,6 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.misc.system.NetworthHistory.init(configDir); lap("NetworthHistory.init");
         com.epic60869.sky2m.features.misc.items.SackValueHistory.init(configDir); lap("SackValueHistory.init");
         com.epic60869.sky2m.features.misc.items.ItemQuality.init(); lap("ItemQuality.init");
-        com.epic60869.sky2m.features.misc.chat.ChatFilters.init(); lap("ChatFilters.init");
         com.epic60869.sky2m.features.misc.chat.SpamFilters.init(); lap("SpamFilters.init");
         com.epic60869.sky2m.features.misc.chat.SideChat.init(); lap("SideChat.init");
         com.epic60869.sky2m.features.qol.ChatRules.init(); lap("ChatRules.init");

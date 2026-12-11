@@ -84,16 +84,6 @@ public final class SbcConfig {
         public String mentionColour = "0:90:255:170:0";
 
         @Expose
-        @ConfigOption(name = "Mention Sound", desc = "Play a ping when a message mentions you.")
-        @ConfigEditorBoolean
-        public boolean mentionSound = true;
-
-        @Expose
-        @ConfigOption(name = "Mention Volume", desc = "How loud the mention ping is.")
-        @ConfigEditorSlider(minValue = 0f, maxValue = 1f, minStep = 0.05f)
-        public float mentionVolume = 0.8f;
-
-        @Expose
         @ConfigOption(name = "@Name Completion", desc = "Press Tab after @ to complete the names of Sky2M players who are online.")
         @ConfigEditorBoolean
         public boolean mentionCompletion = true;

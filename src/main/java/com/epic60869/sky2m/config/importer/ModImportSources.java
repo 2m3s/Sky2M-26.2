@@ -178,8 +178,6 @@ public final class ModImportSources {
                 "customGoalConfig.enableInProgressBar", "customGoalConfig.enableInSkillMenuTooltip", "customGoalConfig.enableInChat")
             .same("chat.filterType.stashMessages.", "chat.stashMessages.", "enabled", "hideDuplicateWarning.enabled",
                 "hideDuplicateWarning.worldChangeReset", "hideAddedMessages", "useViewStash")
-            .m("chat.filterType.warping", "chat.filters.warping")
-            .m("chat.filterType.watchDog", "chat.filters.watchdog")
             .m("chat.rareDropMessages.petRarity", "chat.petRarity")
             .m("chat.copyChat", "chat.copyChat.enabled")
             .m("chat.compactBestiaryMessage", "chat.compactBestiary")

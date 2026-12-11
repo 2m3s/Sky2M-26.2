@@ -40,16 +40,6 @@
       "timestamps": false,
       "timestampFormat": "H24"
     },
-    "filters": {
-      "lobbyJoins": false,
-      "ads": false,
-      "adWords": "lowball,/visit,visit me,visit my,selling,buying,cheap,discord.gg,dsc.gg,guild recruit,join my guild,lf guild members,carry service,carries,free coins,giveaway",
-      "watchdog": false,
-      "warping": false,
-      "mysteryBoxes": false,
-      "abilitySpam": false,
-      "custom": ""
-    },
     "spamFilters": {
       "lobby": "SHOW",
       "visiting": "SHOW",
@@ -82,7 +72,9 @@
       "gardenNoPests": "SHOW",
       "dungeonRareRewards": "SHOW",
       "dungeonSpam": "SHOW",
-      "foragingHunting": "SHOW"
+      "foragingHunting": "SHOW",
+      "adWords": "lowball,/visit,visit me,visit my,selling,buying,cheap,discord.gg,dsc.gg,guild recruit,join my guild,lf guild members,carry service,carries,free coins,giveaway",
+      "custom": ""
     },
     "sideChat": {
       "enabled": false,
