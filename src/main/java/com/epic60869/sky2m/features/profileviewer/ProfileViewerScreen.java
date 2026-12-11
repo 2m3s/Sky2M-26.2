@@ -623,8 +623,9 @@ public final class ProfileViewerScreen extends Screen {
      * The wardrobe, laid out like the in-game one: each set a column, 9 sets a page, its armour (helmet to boots) in the
      * top four rows and the Equipment Wardrobe's set of the same number (necklace, cloak, belt, gloves) in the four under
      * it. Hypixel's loadout rework moved the sets to {@code loadout.armor} (one entry per set, HELMET to BOOTS) and
-     * {@code loadout.equipment} (EQUIPMENT_SLOT_1 to 4); only profiles nobody has opened since still have the old
-     * {@code wardrobe_contents}, armour only (from Killer560's Mod, MIT).
+     * {@code loadout.equipment} (EQUIPMENT_SLOT_1 to 4), numbered from 1; only profiles nobody has opened since still
+     * have the old {@code wardrobe_contents}, armour only (from Killer560's Mod, MIT). The set being worn is empty there
+     * (its pieces are in {@code inv_armor} and {@code equipment_contents}), so it's filled from those, like in game.
      */
     List<List<PvItem>> wardrobe() {
         return wardrobe(member());
@@ -633,10 +634,13 @@ public final class ProfileViewerScreen extends Screen {
     /** {@link #wardrobe()} for a profile member's JSON, for the game test. */
     public static List<List<PvItem>> wardrobe(JsonObject member) {
         List<List<PvItem>> out = new ArrayList<>();
+        JsonObject inv = Json.obj(member, "inventory");
         java.util.Map<Integer, List<PvItem>> armour = loadoutSets(Json.path(member, "loadout.armor"),
-            new String[]{"HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"});
+            new String[]{"HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"},
+            reversed(ProfileItems.decode(Json.obj(inv, "inv_armor"))));
         java.util.Map<Integer, List<PvItem>> equipment = loadoutSets(Json.path(member, "loadout.equipment"),
-            new String[]{"EQUIPMENT_SLOT_1", "EQUIPMENT_SLOT_2", "EQUIPMENT_SLOT_3", "EQUIPMENT_SLOT_4"});
+            new String[]{"EQUIPMENT_SLOT_1", "EQUIPMENT_SLOT_2", "EQUIPMENT_SLOT_3", "EQUIPMENT_SLOT_4"},
+            ProfileItems.decode(Json.obj(inv, "equipment_contents")));
         if (armour.isEmpty() && equipment.isEmpty()) {
             split(out, ProfileItems.decode(Json.obj(Json.obj(member, "inventory"), "wardrobe_contents")), 36);
             return out;
@@ -656,10 +660,26 @@ public final class ProfileViewerScreen extends Screen {
         return out;
     }
 
-    /** A loadout section's numbered sets ({"0": {piece: items}, ..., "equipped_set": n}), each as its four pieces. */
-    private static java.util.Map<Integer, List<PvItem>> loadoutSets(JsonObject section, String[] pieces) {
+    /** Armour as worn ({@code inv_armor}: boots first) turned helmet first, like a wardrobe set. */
+    private static List<PvItem> reversed(List<PvItem> items) {
+        List<PvItem> out = new ArrayList<>(items);
+        java.util.Collections.reverse(out);
+        return out;
+    }
+
+    /**
+     * A loadout section's numbered sets ({"1": {piece: items}, ..., "equipped_set": n}), each as its four pieces, by
+     * column from 0 (Hypixel counts from 1). The worn set, empty in the section, gets {@code worn} (in piece order).
+     */
+    private static java.util.Map<Integer, List<PvItem>> loadoutSets(JsonObject section, String[] pieces, List<PvItem> worn) {
         java.util.TreeMap<Integer, List<PvItem>> sets = new java.util.TreeMap<>();
         if (section == null) return sets;
+        // Older answers may count from 0; Hypixel's own count from 1.
+        int base = section.has("0") ? 0 : 1;
+        int equipped = -1;
+        try {
+            if (section.has("equipped_set")) equipped = section.get("equipped_set").getAsInt();
+        } catch (Exception ignored) {}
         for (String key : section.keySet()) {
             int set;
             try {
@@ -674,7 +694,10 @@ public final class ProfileViewerScreen extends Screen {
                 List<PvItem> one = ProfileItems.decode(Json.obj(entry, piece));
                 four.add(one.isEmpty() ? null : one.getFirst());
             }
-            sets.put(set, four);
+            if (set == equipped && four.stream().allMatch(java.util.Objects::isNull)) {
+                for (int i = 0; i < four.size() && i < worn.size(); i++) four.set(i, worn.get(i));
+            }
+            if (set - base >= 0) sets.put(set - base, four);
         }
         return sets;
     }

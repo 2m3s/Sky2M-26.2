@@ -260,6 +260,7 @@ All notable changes to Sky2M are listed here, newest first.
 
 ### Fixed
 - Fix /pv showing too much Available and Total powder: the Mithril, Gemstone and Glacite Powder spent on Core of the Mountain (which can't be refunded) now comes off both, so Available matches the game.
+- Fix the /pv Wardrobe: every set sat one slot to the right (the first slot empty, the 9th set on a page of its own), and the set being worn was missing. It now shows in its slot, like the in-game wardrobe.
 - Fix the Powder Tracker and Mining Events HUD still showing 2x Powder for a minute or two after it ended: the "2X POWDER ENDED!" message now ends it straight away.
 - Fix the Visitor Reward Warning's grey box and outline showing on top of item tooltips in a visitor's menu.
 - Fix a new visitor ("NEW!" in the tab list) being announced again when you open its menu, and showing "?" for its items in the visitors HUD.
