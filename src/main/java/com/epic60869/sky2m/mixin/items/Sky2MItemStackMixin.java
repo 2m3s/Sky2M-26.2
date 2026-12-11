@@ -17,7 +17,7 @@ public abstract class Sky2MItemStackMixin {
             // getHoverName is asked for all the time (every slot, tooltip and tick feature): nothing renamed, no lookup.
             var names = CustomConfigManager.get().general.customItemNames;
             Component custom = names.isEmpty() ? null : names.get(Compat.uuid((ItemStack) (Object) this));
-            return custom != null ? custom : com.epic60869.sky2m.features.misc.items.RevertMasterStars.apply(original);
+            return custom != null ? custom : original;
         }
 
         return original;

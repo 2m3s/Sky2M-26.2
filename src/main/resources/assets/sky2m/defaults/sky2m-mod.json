@@ -1973,8 +1973,6 @@
       "opacity": 0.5
     },
     "enchantedBookLabels": true,
-    "revertMasterStars": false,
-    "packDisabler": false,
     "shardLevelUpHighlight": false,
     "abilityTimers": {
       "enabled": false,

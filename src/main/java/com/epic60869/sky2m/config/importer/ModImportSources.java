@@ -451,7 +451,6 @@ public final class ModImportSources {
             .m("mining.puzzlerSolver", "mining.dwarvenSolvers.puzzler")
             .m("mining.metalDetectorSolver", "mining.dwarvenSolvers.metalDetector")
             .m("foraging.galatea.muteThePhantoms", "foraging.extras.mutePhantoms")
-            .m("misc.revertMasterStars", "inventory.revertMasterStars")
             .m("misc.hideLightning", "misc.visualTweaks.hideLightning")
             .m("misc.hideEntityFire", "misc.visualTweaks.hideEntityFire")
             .m("misc.totemAnimation", "combat.rareDrops.totemAnimation")

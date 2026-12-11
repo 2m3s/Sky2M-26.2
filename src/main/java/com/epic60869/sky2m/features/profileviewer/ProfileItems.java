@@ -127,9 +127,9 @@ public final class ProfileItems {
             }
         }
         boolean unknown = stack.is(Items.BARRIER);
-        // Newer items both lists miss (Dead Plant) or only know as plain paper (Umber Key): Pack Disabler's item table.
+        // Newer items both lists miss (Dead Plant) or only know as plain paper (Umber Key): the item look table.
         if (unknown || (stack.is(Items.PAPER) && !stack.has(DataComponents.ITEM_MODEL))) {
-            ItemStack table = com.epic60869.sky2m.features.misc.items.PackDisabler.icon(id);
+            ItemStack table = com.epic60869.sky2m.features.misc.items.ItemLookTable.icon(id);
             if (table != null) {
                 // Keep the name, lore and id the list gave it.
                 copy(stack, table, DataComponents.CUSTOM_NAME);

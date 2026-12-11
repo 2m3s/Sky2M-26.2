@@ -222,6 +222,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Livid Finder points to the real Livid straight away: it's picked the moment the wool changes or she spawns (it used to check once a second), and shown while you're blind too.
 
 ### Removed
+- Remove Revert Master Stars and Pack Disabler. Its item table still provides profile viewer icons for new items.
 - Remove Rival Alerts and the Weekly Rival Recap. The Rival HUD stays.
 - Remove the Translator (Click to Translate and the Translate Button).
 - Remove the DVD Screensaver and the Trail.

@@ -285,18 +285,6 @@ public final class Sky2MConfig extends Config {
         public boolean enchantedBookLabels = true;
 
         @Expose
-        @ConfigOption(name = "Revert Master Stars", desc = "Show Master Stars in item names the old way: that many of the item's stars in red, instead of Hypixel's new numbered star after them.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2301)
-        public boolean revertMasterStars = false;
-
-        @Expose
-        @ConfigOption(name = "Pack Disabler", desc = "Draw SkyBlock items the way they looked before Hypixel's 2026 resource pack: their old vanilla item (shown by your own resource packs) or old head skin, and new textures for items that never had one. Hypixel's pack still loads, only item looks change. Off when another pack disabler mod is installed.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2301)
-        public boolean packDisabler = false;
-
-        @Expose
         @ConfigOption(name = "Shard Level Up Highlight", desc = "Highlight attribute shards you have enough of to level up or unlock, in the Hunting Box and the Attribute Menu. The Attribute Menu uses the amounts last seen in your Hunting Box (remembered between sessions), so open it once first.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2301)
@@ -2979,7 +2967,7 @@ public final class Sky2MConfig extends Config {
             }
             for (String key : new String[]{"kuudra", "ashfang"}) moves.add(new String[]{"combat." + key, "crimsonIsle." + key});
             for (String key : new String[]{"bazaar", "priceTooltip", "economy", "collectionTooltips", "enchantParsing",
-                "itemRarity", "enchantedBookLabels", "revertMasterStars", "packDisabler", "shardLevelUpHighlight",
+                "itemRarity", "enchantedBookLabels", "shardLevelUpHighlight",
                 "abilityTimers", "itemQuality", "itemCooldowns", "tooltipScroll", "calendarTimeToRealTime",
                 "storageOverlaySettings", "inventoryButtons", "slotLocking", "wardrobeHotkeys", "loadoutHighlight",
                 "mouseReset", "experimentalTable", "itemList", "signCalculator", "signEnterConfirms", "searchOverlay",
