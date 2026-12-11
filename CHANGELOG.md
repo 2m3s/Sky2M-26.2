@@ -137,6 +137,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Portfolio: set a row's quantity yourself with the Qty box instead of it being counted (leave it empty and Set qty to count again), and enter copies bought at different prices as "2x1.5m + 1x1.2m" in the buy box; profit uses their average.
 
 ### Changed
+- Sack Display: hovering an item in the sack menu highlights its row in the panel green, and scrolls the panel to it when it's out of view.
 - Add the cost of the next 10 levels (what Shift-click upgrades) to the HOTM Powder Cost Tooltip.
 - Compress the Gemstones Sack in the Sack Display to one row per gemstone: its Flawless-Fine-Flawed-Rough counts and what they're all worth, instead of a row per quality plus a total row that counted the gems twice.
 - Compact Powder takes your powder bonus from the Heart of the Mountain item in /hotm ("+29% more powder"), which fixes the true powder coming out too low (+10% for a +29% bonus). It is saved with the current Sky Mall buff, so it stays right after a relaunch without reopening /hotm.

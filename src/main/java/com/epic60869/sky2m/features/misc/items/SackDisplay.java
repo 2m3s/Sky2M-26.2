@@ -81,6 +81,8 @@ public final class SackDisplay {
     private static View view;
     private static long lastRefresh;
     private static int scroll;
+    // The row last highlighted for the hovered menu item (-1 for none), so the panel scrolls to it only once.
+    private static int lastHovered = -1;
     private static int[] priceButton = new int[4];
     private static int[] resetButton = new int[4];
     private static int[] sortButton = new int[4];
@@ -97,6 +99,7 @@ public final class SackDisplay {
             if (sackName(screen.getTitle().getString()) == null) return;
             view = null;
             scroll = 0;
+            lastHovered = -1;
             lastRefresh = 0;
             panelBox = new int[4];
             Sky2MPriceTooltip.warmup();
@@ -381,9 +384,16 @@ public final class SackDisplay {
         scroll = Math.max(0, Math.min(scroll, v.rows().size() - shown));
         int h = headerH + shown * ROW_HEIGHT + footerH;
 
+        // The row of the item under the mouse in the menu: highlighted green, and scrolled into view when it's new.
+        var access = (Sky2MContainerScreenAccessor) screen;
+        int hovered = hoveredRow(v, access.sky2m$getHoveredSlot(), screen.getMenu().slots.size() - 36);
+        if (hovered >= 0 && hovered != lastHovered && (hovered < scroll || hovered >= scroll + shown)) {
+            scroll = Math.max(0, Math.min(hovered - shown / 2, v.rows().size() - shown));
+        }
+        lastHovered = hovered;
+
         // The chosen side of the menu (left by default), else the other side, else the screen's edge. The hovered
         // item's value panel (ValueBreakdown) moves to the other side when this one is in its way.
-        var access = (Sky2MContainerScreenAccessor) screen;
         int left = access.sky2m$getLeftPos(), top = access.sky2m$getTopPos(), image = access.sky2m$getImageWidth();
         boolean onLeft = c == null || c.side != FeatureConfigs.PanelSide.RIGHT;
         int leftX = left - w - 6, rightX = left + image + 6;
@@ -429,6 +439,10 @@ public final class SackDisplay {
             Row r = v.rows().get(i);
             String[] cell = cells.get(i);
             int ry = line + (i - scroll) * ROW_HEIGHT;
+            if (i == hovered) {
+                g.fill(x + PAD - 2, ry - 1, x + w - PAD + 2, ry + ROW_HEIGHT - 1, 0x5555FF55);
+                g.outline(x + PAD - 2, ry - 1, w - PAD * 2 + 4, ROW_HEIGHT, 0xFF55FF55);
+            }
             g.pose().pushMatrix();
             g.pose().translate(x + PAD, ry);
             g.pose().scale(0.625f, 0.625f);
@@ -452,6 +466,21 @@ public final class SackDisplay {
         line += 4;
         g.text(font, totalText, x + PAD, line, 0xFFFFFFFF, true);
         g.text(font, itemsText, x + w - PAD - font.width(itemsText), line, 0xFFFFFFFF, true);
+    }
+
+    /** The panel row for the hovered menu slot (one of the sack's own slots), or -1. */
+    private static int hoveredRow(View v, Slot slot, int containerSize) {
+        if (slot == null || slot.index >= containerSize) return -1;
+        ItemStack stack = slot.getItem();
+        if (stack.isEmpty()) return -1;
+        for (int i = 0; i < v.rows().size(); i++) {
+            if (v.rows().get(i).icon() == stack) return i;
+        }
+        // The panel is rebuilt a few times a second, so the menu may hold a fresh copy of the same item.
+        for (int i = 0; i < v.rows().size(); i++) {
+            if (ItemStack.isSameItemSameComponents(v.rows().get(i).icon(), stack)) return i;
+        }
+        return -1;
     }
 
     private static boolean inside(int[] box, double mx, double my) {
