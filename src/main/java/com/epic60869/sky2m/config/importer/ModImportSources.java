@@ -137,7 +137,8 @@ public final class ModImportSources {
             .same("dungeon.lividFinder.", "dungeons.lividFinder.", "enabled", "hideWrong")
             .m("dungeon.cleanEnd.enabled", "dungeons.dungeonExtras.cleanEnd.enabled")
             .same("dungeon.partyFinder.", "dungeons.partyFinderHelper.", "markPaidCarries", "markNonPugs",
-                "markMissingClass", "showMissingClasses", "floorAsStackSize")
+                "markMissingClass", "showMissingClasses")
+            .m("dungeon.partyFinder.floorAsStackSize", "gui.slotLabels.partyFinderFloor")
             .m("dungeon.partyFinder.markIneligibleGroups", "dungeons.partyFinderHelper.markIneligible")
             .m("dungeon.partyFinder.coloredClassLevel", "dungeons.partyFinderHelper.colouredClassLevel")
             .same("dungeon.creationCooldown.", "dungeons.dungeonExtras.creationCooldown.", "enabled", "showOutside", "entranceOnly")

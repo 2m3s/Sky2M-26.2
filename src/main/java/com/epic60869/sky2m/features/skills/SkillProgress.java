@@ -104,7 +104,7 @@ public final class SkillProgress {
     /** Each skill's level on its icon in the Your Skills menu, like a stack size; the overflow level past the max (Sky2MSlotBackgroundMixin). */
     public static void renderSlotLabel(GuiGraphicsExtractor graphics, net.minecraft.world.inventory.Slot slot) {
         FeatureConfigs.SkillProgress c = config();
-        if (c == null || !c.skillLevelStackSize || !slot.hasItem() || slot.container instanceof net.minecraft.world.entity.player.Inventory) return;
+        if (c == null || !Sky2MConfig.current().gui.slotLabels.skillLevel || !slot.hasItem() || slot.container instanceof net.minecraft.world.entity.player.Inventory) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui.screen() == null || !mc.gui.screen().getTitle().getString().equals("Your Skills") || !Sky2MLocation.onSkyblock()) return;
         ItemStack stack = slot.getItem();

@@ -140,9 +140,11 @@ All notable changes to Sky2M are listed here, newest first.
 - Sack Display: hovering an item in the sack menu highlights its row in the panel green, and scrolls the panel to it when it's out of view.
 - Merge Chat Filters into Spam Filters as one Chat > Chat Filters section. Lobby Joins, Ads, Watchdog & Announcements, Warping, Mystery Boxes and Ability Spam are now Show / Hide / Side Chat like the rest, and Your Own Filters and Ad Words came along. Filters you had on stay hidden.
 - Split the Chat settings into Chat Window (current chat, history, scrolling, tabs, Side Chat, Copy Chat), Filters & Compacting, and Chat Tweaks.
+- Merge every "level as stack size" setting into Gui > Slot Labels: Skill Level (was Skills > Skill Level As Stack Size), HOTM and HOTF Perk Level (were in Mining), and Party Finder Floor (was Floor As Stack Size).
 - Move Speed Display into Status Bars as Speed Number. It still works without Status Bars turned on.
 - Sky2M chat mentions now use the Chat > Mentions sound (Play Sound, Sound, Volume) instead of their own Mention Sound and Mention Volume.
 - Move Chat Emotes into the Chat > Emojis section with the other emoji settings.
+- Merge the Pets menu Show Pet Level setting into Gui > Slot Labels > Pet Level (now on by default). The two Overflow Pet Levels settings are now one, under Pets, used by the Pets menu, the pet HUD and tooltips.
 - Merge Longer Chat History and Unlimited Chat History into one Chat History slider (100 to 10,000 lines; all the way right keeps every line).
 - Merge Misc > Random into QoL > Visual Tweaks: Low Fire, Fire Offset, Hide Explosions and Hide Block Break Particles moved there. Remove All Fog is now Visual Tweaks > Remove Fog, which also clears water, lava, powder snow, darkness and blindness fog.
 - Add the cost of the next 10 levels (what Shift-click upgrades) to the HOTM Powder Cost Tooltip.

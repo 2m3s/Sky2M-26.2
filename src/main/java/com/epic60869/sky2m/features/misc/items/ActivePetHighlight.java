@@ -45,7 +45,7 @@ public final class ActivePetHighlight {
 
     private ActivePetHighlight() {}
 
-    private static boolean inPetsMenu(net.minecraft.client.gui.screens.Screen screen) {
+    public static boolean inPetsMenu(net.minecraft.client.gui.screens.Screen screen) {
         Component title = screen.getTitle();
         if (title != lastTitle) {
             lastTitle = title;
@@ -80,7 +80,7 @@ public final class ActivePetHighlight {
     /** The pet's level over its item (bottom right, like a stack count), from Sky2MSlotBackgroundMixin. */
     public static void renderSlotLabel(GuiGraphicsExtractor graphics, Slot slot) {
         Sky2MConfig config = Sky2MConfig.current();
-        if (config == null || !config.misc.pets.showLevel || !slot.hasItem()) return;
+        if (config == null || !config.gui.slotLabels.petLevel || !slot.hasItem()) return;
         if (!Compat.isOnSkyblock() || slot.container instanceof Inventory) return;
         var screen = Minecraft.getInstance().gui.screen();
         if (!(screen instanceof AbstractContainerScreen<?>)) return;

@@ -5,6 +5,7 @@ import com.epic60869.sky2m.features.core.RepoPattern;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
+import com.epic60869.sky2m.features.misc.items.ActivePetHighlight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.nbt.CompoundTag;
@@ -60,7 +61,8 @@ public final class SlotLabels {
             if (m.find()) return m.group(1);
         }
         String name = FORMATTING.matcher(Compat.realName(stack).getString()).replaceAll("").trim();
-        if (c.petLevel && "PET".equals(id)) {
+        // The Pets menu has its own level label (gold when maxed, overflow levels): ActivePetHighlight.renderSlotLabel.
+        if (c.petLevel && "PET".equals(id) && !ActivePetHighlight.inPetsMenu(Minecraft.getInstance().gui.screen())) {
             Matcher m = PET.matcher(name);
             if (m.find()) return m.group(1);
         }

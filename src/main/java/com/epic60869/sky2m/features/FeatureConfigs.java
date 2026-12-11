@@ -2199,11 +2199,6 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         public boolean enabled = false;
 
-        @Expose
-        @ConfigOption(name = "Skill Level As Stack Size", desc = "In the Your Skills menu, show each skill's level on its icon like a stack size (Combat 58 shows 58). Past the max it shows the overflow level when Overflow > Skill Menu Stack Size is on.")
-        @ConfigEditorBoolean
-        public boolean skillLevelStackSize = true;
-
         @ConfigOption(name = "Display", desc = "What the skill progress display shows and when.")
         @ConfigEditorAccordion(id = 1201)
         public boolean displayGroup = false;
@@ -6246,11 +6241,6 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Coloured Class Levels", desc = "Member lines in the tooltip in colour: the name in aqua, the class in yellow and the level coloured by how high it is.")
         @ConfigEditorBoolean
         public boolean colouredClassLevel = true;
-
-        @Expose
-        @ConfigOption(name = "Floor As Stack Size", desc = "The floor (F7, M5, E for Entrance) on each group in the Party Finder and on the floors in the Catacombs Gate and Select Floor menus.")
-        @ConfigEditorBoolean
-        public boolean floorAsStackSize = true;
     }
 
     public static final class CataCalculator {

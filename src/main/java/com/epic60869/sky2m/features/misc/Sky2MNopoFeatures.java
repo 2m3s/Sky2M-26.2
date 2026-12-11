@@ -140,7 +140,7 @@ public final class Sky2MNopoFeatures {
     /** Overflow level for the active pet, or -1 if unknown or not above the normal maximum. */
     private static int overflowLevel(String petName, int level) {
         Sky2MConfig config = Sky2MConfig.current();
-        if (config == null || !config.misc.pets.display.overflowLevels) return -1;
+        if (config == null || !config.misc.pets.showOverflowLevel) return -1;
         if (activePetExp < 0 || !petName.equalsIgnoreCase(activePetName)) return -1;
         int overflow = calcLevel(activePetExp, rarityOffset(activePetTier));
         return overflow > level ? overflow : -1;
@@ -430,7 +430,7 @@ public final class Sky2MNopoFeatures {
 
     private static boolean overflowLevelsEnabled() {
         Sky2MConfig config = Sky2MConfig.current();
-        return config != null && config.misc.pets.display.overflowLevels;
+        return config != null && config.misc.pets.showOverflowLevel;
     }
 
     /** " 1,832,110.4/1.9M XP (97.1%)" progress towards the next overflow level, as NopoMod shows it. */

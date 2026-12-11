@@ -148,7 +148,8 @@ public final class HotxOverlay {
         DwarvenConfig.Hotx c = DwarvenMining.hotx();
         if (c == null || !slot.hasItem() || slot.container instanceof Inventory) return;
         Tree tree = screen();
-        if (tree == Tree.NONE || (tree == Tree.HOTM ? !c.hotmLevel : !c.hotfLevel)) return;
+        var labels = com.epic60869.sky2m.config.Sky2MConfig.current().gui.slotLabels;
+        if (tree == Tree.NONE || (tree == Tree.HOTM ? !labels.hotmLevel : !labels.hotfLevel)) return;
         int[] level = level(slot.getItem());
         if (level == null || level[0] == 0 || level[0] == level[1] || level[1] <= 1) return;
         String text = String.valueOf(level[0]);

@@ -160,7 +160,7 @@ public final class PartyFinderHelper {
     /** From the slot mixin, over the item: the floor, bottom right like a stack count. */
     public static void renderSlotLabel(GuiGraphicsExtractor graphics, Slot slot) {
         FeatureConfigs.PartyFinderHelper c = config();
-        if (c == null || !c.floorAsStackSize || !slot.hasItem() || slot.container instanceof Inventory) return;
+        if (c == null || !Sky2MConfig.current().gui.slotLabels.partyFinderFloor || !slot.hasItem() || slot.container instanceof Inventory) return;
         String label = label(slot.getItem());
         if (label.isEmpty()) return;
         var font = Minecraft.getInstance().font;

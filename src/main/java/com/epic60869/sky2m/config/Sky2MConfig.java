@@ -217,7 +217,7 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "More Slot Labels", desc = "Pet, attribute shard, minion, collection and bestiary levels on slots.")
+        @ConfigOption(name = "Slot Labels", desc = "Levels on item slots, like a stack size: pets, attribute shards, minions, collections, bestiary, skills, HOTM and HOTF perks, and Party Finder floors.")
         public com.epic60869.sky2m.features.qol.QolConfigs.SlotLabels slotLabels = new com.epic60869.sky2m.features.qol.QolConfigs.SlotLabels();
     }
 
@@ -969,13 +969,7 @@ public final class Sky2MConfig extends Config {
         public String activeColor = "0:170:85:255:85";
 
         @Expose
-        @ConfigOption(name = "Show Pet Level", desc = "Show each pet's level on its slot in the Pets menu, so you don't have to hover over it. Maxed pets show it in gold.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2101)
-        public boolean showLevel = true;
-
-        @Expose
-        @ConfigOption(name = "Show Overflow Pet Level", desc = "With Show Pet Level on, maxed pets show their overflow level past 100 (or 200) instead of just the max.")
+        @ConfigOption(name = "Overflow Pet Levels", desc = "Maxed pets show their overflow level past 100 (or 200) instead of just the max: on pet levels in menus (Gui > Slot Labels > Pet Level), the pet HUD and pet tooltips.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2101)
         public boolean showOverflowLevel = true;
@@ -1851,11 +1845,6 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Enabled", desc = "Show the active pet HUD.")
         @ConfigEditorBoolean
         public boolean enabled = false;
-
-        @Expose
-        @ConfigOption(name = "Overflow Pet Levels", desc = "Show pet XP beyond the normal maximum level.")
-        @ConfigEditorBoolean
-        public boolean overflowLevels = true;
 
         @Expose
         @ConfigOption(name = "Auto-Pet Display", desc = "Keep the pet display synced with the active pet.")
@@ -2840,6 +2829,23 @@ public final class Sky2MConfig extends Config {
             changed = true;
         }
 
+        // Pets menu > Show Pet Level joined Gui > Slot Labels > Pet Level (one label in every menu); the pet HUD's
+        // Overflow Pet Levels joined Pets > Overflow Pet Levels.
+        JsonObject petsSection = childObject(misc, "pets");
+        if (petsSection.has("showLevel")) {
+            boolean shown = petsSection.remove("showLevel").getAsBoolean();
+            JsonObject slotLabels = childObject(childObject(root, "gui"), "slotLabels");
+            boolean labels = slotLabels.has("petLevel") && slotLabels.get("petLevel").getAsBoolean();
+            slotLabels.addProperty("petLevel", shown || labels);
+            changed = true;
+        }
+        if (petsSection.has("display") && petsSection.get("display").isJsonObject()
+            && petsSection.getAsJsonObject("display").has("overflowLevels")) {
+            boolean hud = petsSection.getAsJsonObject("display").remove("overflowLevels").getAsBoolean();
+            if (!hud) petsSection.addProperty("showOverflowLevel", false);
+            changed = true;
+        }
+
         // Sky2M Online > Chat's Mention Sound + Mention Volume joined Chat > Mentions' Play Sound and Volume.
         JsonObject onlineChat = childObject(childObject(root, "online"), "chat");
         if (onlineChat.has("mentionSound") || onlineChat.has("mentionVolume")) {
@@ -2986,6 +2992,11 @@ public final class Sky2MConfig extends Config {
             moves.add(new String[]{"farming.visitors.timer.sixthVisitorWarning", "farming.visitors.timer.fullQueueWarning"});
             // Gui > Speed Display became Status Bars > Speed Number (the bar and the number in one place).
             moves.add(new String[]{"gui.speedDisplay.enabled", "gui.statusBars.speedNumber"});
+            // Every "level as stack size" setting joined Gui > Slot Labels.
+            moves.add(new String[]{"skills.skillLevelStackSize", "gui.slotLabels.skillLevel"});
+            moves.add(new String[]{"mining.hotx.hotmLevel", "gui.slotLabels.hotmLevel"});
+            moves.add(new String[]{"mining.hotx.hotfLevel", "gui.slotLabels.hotfLevel"});
+            moves.add(new String[]{"dungeons.partyFinderHelper.floorAsStackSize", "gui.slotLabels.partyFinderFloor"});
             MOVES = moves.toArray(new String[0][]);
         }
 
