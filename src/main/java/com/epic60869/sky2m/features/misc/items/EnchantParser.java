@@ -283,9 +283,8 @@ public final class EnchantParser {
         EnchantParsingConfig.Advanced a = c.advancedEnchantColors;
         return c.colorParsing + "|" + c.format + "|" + c.ultimateEnchantColor + "|" + c.perfectEnchantColor + "|" + c.boldPerfectEnchant
             + "|" + c.greatEnchantColor + "|" + c.goodEnchantColor + "|" + c.poorEnchantColor + "|" + c.hideEnchantDescriptions
-            + "|" + c.stackingEnchantProgress + "|" + a.useAdvancedUltimateColor + a.advancedUltimateColor + a.useAdvancedPerfectColor
-            + a.advancedPerfectColor + a.useAdvancedGreatColor + a.advancedGreatColor + a.useAdvancedGoodColor + a.advancedGoodColor
-            + a.useAdvancedPoorColor + a.advancedPoorColor;
+            + "|" + c.stackingEnchantProgress + "|" + a.useAdvancedColors + a.advancedUltimateColor
+            + a.advancedPerfectColor + a.advancedGreatColor + a.advancedGoodColor + a.advancedPoorColor;
     }
 
     /**
@@ -413,7 +412,7 @@ public final class EnchantParser {
             EnchantParsingConfig config = config();
             EnchantParsingConfig.Advanced advanced = config.advancedEnchantColors;
             if (kind == Kind.ULTIMATE) {
-                if (advanced.useAdvancedUltimateColor) return styled(text, null, advanced.advancedUltimateColor, true);
+                if (advanced.useAdvancedColors) return styled(text, null, advanced.advancedUltimateColor, true);
                 return styled(text, config.ultimateEnchantColor, null, true);
             }
 
@@ -423,16 +422,16 @@ public final class EnchantParser {
                 perfect = true;
             }
             if (perfect) {
-                if (advanced.useAdvancedPerfectColor) return styled(text, null, advanced.advancedPerfectColor, config.boldPerfectEnchant);
+                if (advanced.useAdvancedColors) return styled(text, null, advanced.advancedPerfectColor, config.boldPerfectEnchant);
                 return styled(text, config.perfectEnchantColor, null, config.boldPerfectEnchant);
             }
             if (level > goodLevel) {
-                return advanced.useAdvancedGreatColor ? styled(text, null, advanced.advancedGreatColor, false) : styled(text, config.greatEnchantColor, null, false);
+                return advanced.useAdvancedColors ? styled(text, null, advanced.advancedGreatColor, false) : styled(text, config.greatEnchantColor, null, false);
             }
             if (level == goodLevel) {
-                return advanced.useAdvancedGoodColor ? styled(text, null, advanced.advancedGoodColor, false) : styled(text, config.goodEnchantColor, null, false);
+                return advanced.useAdvancedColors ? styled(text, null, advanced.advancedGoodColor, false) : styled(text, config.goodEnchantColor, null, false);
             }
-            return advanced.useAdvancedPoorColor ? styled(text, null, advanced.advancedPoorColor, false) : styled(text, config.poorEnchantColor, null, false);
+            return advanced.useAdvancedColors ? styled(text, null, advanced.advancedPoorColor, false) : styled(text, config.poorEnchantColor, null, false);
         }
 
         String progressString(CompoundTag custom) {

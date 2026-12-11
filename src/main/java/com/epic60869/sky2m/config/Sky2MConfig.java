@@ -197,6 +197,11 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
+        @ConfigOption(name = "Low Health & Mana", desc = "A warning when your health or mana drops below a percentage.")
+        public com.epic60869.sky2m.features.FeatureConfigs.LowStats lowStats = new com.epic60869.sky2m.features.FeatureConfigs.LowStats();
+
+        @Expose
+        @Accordion
         @ConfigOption(name = "Server Info Display", desc = "FPS, TPS, ping and time HUD.")
         public com.epic60869.sky2m.features.FeatureConfigs.ServerInfoDisplay serverInfoDisplay = new com.epic60869.sky2m.features.FeatureConfigs.ServerInfoDisplay();
 
@@ -245,7 +250,7 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Economy", desc = "Item value breakdown, Bazaar best sell method and daily sales, trade value, bits, reforge and anvil helpers.")
+        @ConfigOption(name = "Economy", desc = "Bazaar best sell method and daily sales, trade value, bits, reforge and anvil helpers.")
         @ConfigAccordionId(id = 2301)
         public com.epic60869.sky2m.features.economy.EconomyConfig economy = new com.epic60869.sky2m.features.economy.EconomyConfig();
 
@@ -304,12 +309,6 @@ public final class Sky2MConfig extends Config {
         public TooltipScroll tooltipScroll = new TooltipScroll();
 
         @Expose
-        @ConfigOption(name = "Calendar Time to Real Time", desc = "When enabled, hovering a SkyBlock calendar date adds the equivalent real-world date and time in your computer's local time zone.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2301)
-        public boolean calendarTimeToRealTime = true;
-
-        @Expose
         @Accordion
         @ConfigOption(name = "Item Custom", desc = "Item and armor customization settings.")
         @ConfigAccordionId(id = 2301)
@@ -355,11 +354,22 @@ public final class Sky2MConfig extends Config {
         @ConfigAccordionId(id = 2302)
         public com.epic60869.sky2m.features.FeatureConfigs.LoadoutHighlight loadoutHighlight = new com.epic60869.sky2m.features.FeatureConfigs.LoadoutHighlight();
 
+        @ConfigOption(name = "Mouse", desc = "Mouse Reset when menus open and Mouse Lock while farming.")
+        @ConfigEditorAccordion(id = 2311)
+        @ConfigAccordionId(id = 2302)
+        public boolean mouseGroup = false;
+
         @Expose
         @Accordion
         @ConfigOption(name = "Mouse Reset", desc = "Reset the mouse cursor when selected SkyBlock menus open.")
-        @ConfigAccordionId(id = 2302)
+        @ConfigAccordionId(id = 2311)
         public MouseReset mouseReset = new MouseReset();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Mouse Lock", desc = "Fully lock the camera while holding a farming tool.")
+        @ConfigAccordionId(id = 2311)
+        public MouseLock mouseLock = new MouseLock();
 
         @Expose
         @Accordion
@@ -640,12 +650,6 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Farming Tools", desc = "Mouse lock.")
         @ConfigEditorAccordion(id = 802)
         public boolean farmingToolsGroup = false;
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Mouse Lock", desc = "Fully lock the camera while holding a farming tool.")
-        @ConfigAccordionId(id = 802)
-        public MouseLock mouseLock = new MouseLock();
 
     }
 
@@ -1028,6 +1032,12 @@ public final class Sky2MConfig extends Config {
         @ConfigAccordionId(id = 2303)
         public com.epic60869.sky2m.features.sbc.SbcConfig.EventCalendar eventCalendar = new com.epic60869.sky2m.features.sbc.SbcConfig.EventCalendar();
 
+        @Expose
+        @ConfigOption(name = "Calendar Time to Real Time", desc = "When enabled, hovering a SkyBlock calendar date adds the equivalent real-world date and time in your computer's local time zone.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 2303)
+        public boolean calendarTimeToRealTime = true;
+
         @ConfigOption(name = "Recipe HUD", desc = "The /s2 recipe HUD.")
         @ConfigEditorAccordion(id = 2304)
         @ConfigAccordionId(id = 2303)
@@ -1050,6 +1060,12 @@ public final class Sky2MConfig extends Config {
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2304)
         public boolean recipeHudGfs = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Shopping List", desc = "What you still want to get, ticked off by what you pick up (/s2 shopping).")
+        @ConfigAccordionId(id = 2303)
+        public com.epic60869.sky2m.features.FeatureConfigs.ShoppingList shoppingList = new com.epic60869.sky2m.features.FeatureConfigs.ShoppingList();
 
         @Expose
         @Accordion
@@ -1160,6 +1176,12 @@ public final class Sky2MConfig extends Config {
         public com.epic60869.sky2m.features.FeatureConfigs.PartyCommands partyCommands = new com.epic60869.sky2m.features.FeatureConfigs.PartyCommands();
 
         @Expose
+        @ConfigOption(name = "Party Shortcuts", desc = "Adds /rp (reparty: disband and re-invite everyone), /pa (accept the last party invite), /pback (give the party back to the previous leader) and /pkick <name> <reason> (says the reason in party chat, then kicks).")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 2307)
+        public boolean partyShortcuts = false;
+
+        @Expose
         @ConfigOption(name = "Warp Shortcuts", desc = "Type /dhub, /crypts, /garden and other warp names without /warp. In the Garden, /home warps to the Garden, /barn goes to the barn and /tp <plot> to a plot.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2307)
@@ -1208,12 +1230,6 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Fairy Souls", desc = "A Fairy Soul finder: outlines the ones you haven't collected, counts them on a HUD (/s2 souls).")
         @ConfigAccordionId(id = 2309)
         public com.epic60869.sky2m.features.FeatureConfigs.FairySouls fairySouls = new com.epic60869.sky2m.features.FeatureConfigs.FairySouls();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Shopping List", desc = "What you still want to get, ticked off by what you pick up (/s2 shopping).")
-        @ConfigAccordionId(id = 2309)
-        public com.epic60869.sky2m.features.FeatureConfigs.ShoppingList shoppingList = new com.epic60869.sky2m.features.FeatureConfigs.ShoppingList();
 
         @Expose
         @Accordion
@@ -1540,7 +1556,7 @@ public final class Sky2MConfig extends Config {
         public int moveDownKey = GLFW.GLFW_KEY_PAGE_DOWN;
 
         @Expose
-        @ConfigOption(name = "Horizontal Movement Key", desc = "Hold this key to make up and down movement horizontal.")
+        @ConfigOption(name = "Horizontal Movement Key", desc = "Hold this key to make up and down movement (and the mouse wheel) horizontal. Left Shift works well.")
         @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
         public int horizontalMovementKey = GLFW.GLFW_KEY_UNKNOWN;
 
@@ -1558,11 +1574,6 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Reset Position When Not Hovered", desc = "Reset tooltip movement after the tooltip disappears.")
         @ConfigEditorBoolean
         public boolean resetWhenNotHovered = false;
-
-        @Expose
-        @ConfigOption(name = "Use Left Shift", desc = "Hold left shift to move tooltips horizontally with the mouse wheel.")
-        @ConfigEditorBoolean
-        public boolean useLeftShift = false;
 
         @Expose
         @ConfigOption(name = "Invert Horizontal Movement", desc = "Invert horizontal tooltip movement.")
@@ -1930,6 +1941,21 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Estimated Item Value", desc = "Below the lowest BIN and 3 day average: the item's price plus what's applied to it (recombobulator, potato books, enchantments, master stars, gemstones, scrolls, dyes, skins and other upgrades).")
         @ConfigEditorBoolean
         public boolean estimatedValue = true;
+
+        @Expose
+        @ConfigOption(name = "Value Breakdown Panel", desc = "Hover a SkyBlock item in a menu or your inventory to see a panel beside the menu listing what its Estimated Item Value is made of: base item, stars, recombobulator, enchantments, gemstones, scrolls and other upgrades, with the total. While it is on, the Estimated Item Value line is left out of the Price Tooltip.")
+        @ConfigEditorBoolean
+        public boolean breakdownPanel = true;
+
+        @Expose
+        @ConfigOption(name = "Value Breakdown Tooltip", desc = "Hold Shift over a SkyBlock item to see what its Estimated Item Value is made of: base item, stars, recombobulator, enchantments, gemstones, scrolls and other upgrades.")
+        @ConfigEditorBoolean
+        public boolean breakdownTooltip = false;
+
+        @Expose
+        @ConfigOption(name = "Value Breakdown Screen", desc = "Press the Value Breakdown key (J by default, change it in Controls) over an item in any menu to open a window listing its value, row by row.")
+        @ConfigEditorBoolean
+        public boolean breakdownScreen = false;
 
         @Expose
         @ConfigOption(name = "Recipe Cost", desc = "Show what it costs to craft the item from its recipe (bazaar insta-buy, lowest BIN or NPC shop prices of the ingredients), and how much that saves against buying it. Hold Shift for the ingredients.")
@@ -2628,8 +2654,8 @@ public final class Sky2MConfig extends Config {
         if (old.has("farmingRngScale")) migrated.misc.rngHud.scale = old.get("farmingRngScale").getAsFloat();
         if (old.has("farmingRngX")) migrated.misc.rngHud.x = old.get("farmingRngX").getAsInt();
         if (old.has("farmingRngY")) migrated.misc.rngHud.y = old.get("farmingRngY").getAsInt();
-        if (old.has("mouseLockEnabled")) migrated.farming.mouseLock.enabled = old.get("mouseLockEnabled").getAsBoolean();
-        if (old.has("mouseLockGroundOnly")) migrated.farming.mouseLock.groundOnly = old.get("mouseLockGroundOnly").getAsBoolean();
+        if (old.has("mouseLockEnabled")) migrated.inventory.mouseLock.enabled = old.get("mouseLockEnabled").getAsBoolean();
+        if (old.has("mouseLockGroundOnly")) migrated.inventory.mouseLock.groundOnly = old.get("mouseLockGroundOnly").getAsBoolean();
 
 
         Path backup = path.resolveSibling(path.getFileName() + ".legacy-backup");
@@ -2920,6 +2946,40 @@ public final class Sky2MConfig extends Config {
             }
         }
 
+        // Enchant Parsing's five "Use Advanced <tier> Color?" switches became one. A tier whose switch was off gets
+        // its colour from above as its advanced colour, so turning the one switch on changes nothing it didn't before.
+        JsonObject enchants = childObject(childObject(root, "inventory"), "enchantParsing");
+        JsonObject advanced = childObject(enchants, "advancedEnchantColors");
+        String[] tiers = {"Ultimate", "Perfect", "Great", "Good", "Poor"};
+        boolean anyAdvanced = false, hadOld = false;
+        for (String tier : tiers) {
+            com.google.gson.JsonElement on = advanced.get("useAdvanced" + tier + "Color");
+            if (on == null) continue;
+            hadOld = true;
+            if (on.getAsBoolean()) anyAdvanced = true;
+        }
+        if (hadOld) {
+            changed = true;
+            for (String tier : tiers) {
+                com.google.gson.JsonElement on = advanced.remove("useAdvanced" + tier + "Color");
+                if (!anyAdvanced || (on != null && on.getAsBoolean())) continue;
+                com.google.gson.JsonElement chosen = enchants.get(tier.toLowerCase(java.util.Locale.ROOT) + "EnchantColor");
+                String name = chosen == null ? null : chosen.getAsString();
+                String colour = enchantColourString(name);
+                if (colour != null) advanced.addProperty("advanced" + tier + "Color", colour);
+            }
+            if (anyAdvanced) advanced.addProperty("useAdvancedColors", true);
+        }
+
+        // Tooltip Scroll's "Use Left Shift" is now just Left Shift as the Horizontal Movement Key.
+        JsonObject tooltipScroll = childObject(childObject(root, "inventory"), "tooltipScroll");
+        com.google.gson.JsonElement leftShift = tooltipScroll.remove("useLeftShift");
+        if (leftShift != null) {
+            changed = true;
+            boolean keyUnset = !tooltipScroll.has("horizontalMovementKey") || tooltipScroll.get("horizontalMovementKey").getAsInt() == org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN;
+            if (leftShift.getAsBoolean() && keyUnset) tooltipScroll.addProperty("horizontalMovementKey", org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT);
+        }
+
         // Changed defaults, applied once to configs saved before them.
         JsonObject general = childObject(root, "general");
         int defaults = general.has("defaultsVersion") ? general.get("defaultsVersion").getAsInt() : 0;
@@ -3003,6 +3063,22 @@ public final class Sky2MConfig extends Config {
     }
 
     /** {@code parent.key} as an object, created if it's missing. */
+    /** An Enchant Parsing colour choice (GOLD, CHROMA, ...) as a colour-picker string; null when unknown. */
+    private static String enchantColourString(String name) {
+        if (name == null) return null;
+        if (name.equals("CHROMA")) return "10:255:255:85:85";
+        net.minecraft.ChatFormatting formatting;
+        try {
+            formatting = com.epic60869.sky2m.features.misc.items.EnchantParsingConfig.EnchantColour.valueOf(name).formatting;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        net.minecraft.network.chat.TextColor colour = formatting == null ? null : net.minecraft.network.chat.TextColor.fromLegacyFormat(formatting);
+        if (colour == null) return null;
+        int rgb = colour.getValue();
+        return "0:255:" + ((rgb >> 16) & 0xFF) + ":" + ((rgb >> 8) & 0xFF) + ":" + (rgb & 0xFF);
+    }
+
     private static JsonObject childObject(JsonObject parent, String key) {
         if (!parent.has(key) || !parent.get(key).isJsonObject()) parent.add(key, new JsonObject());
         return parent.getAsJsonObject(key);
@@ -3075,13 +3151,21 @@ public final class Sky2MConfig extends Config {
             moves.add(new String[]{"mining.orderedWaypoints", "misc.waypoints.ordered"});
             moves.add(new String[]{"chat.social.chatWaypoints", "misc.waypoints.chat"});
             moves.add(new String[]{"chat.social.autoChatWaypoints", "misc.waypoints.autoChat"});
+            // Value Breakdown (Panel, Tooltip, Screen) joined Item Price Tooltip, next to Estimated Item Value.
             // Settings that do one job gathered in one place (Feature Cleanup, 1.0.5).
+            moves.add(new String[]{"combat.lowStats", "gui.lowStats"});
+            moves.add(new String[]{"farming.mouseLock", "inventory.mouseLock"});
+            moves.add(new String[]{"chat.social.partyShortcuts", "misc.partyShortcuts"});
+            moves.add(new String[]{"inventory.calendarTimeToRealTime", "misc.calendarTimeToRealTime"});
             moves.add(new String[]{"dungeons.recapExtras.deathRecap", "dungeons.deathTracker.deathRecap"});
             moves.add(new String[]{"dungeons.recapExtras.runSummary", "dungeons.timers.runHistory.summaryCard"});
             moves.add(new String[]{"dungeons.timers.terminalTimers", "dungeons.f7.terminalTimers"});
             moves.add(new String[]{"dungeons.dungeonExtras.croesus", "dungeons.chestProfit.croesus"});
             moves.add(new String[]{"dungeons.teamMelody", "dungeons.f7.teamMelody"});
             moves.add(new String[]{"dungeons.recapExtras.bossNotes", "dungeons.bossPhases.bossNotes"});
+            moves.add(new String[]{"inventory.economy.breakdownPanel", "inventory.priceTooltip.breakdownPanel"});
+            moves.add(new String[]{"inventory.economy.breakdownTooltip", "inventory.priceTooltip.breakdownTooltip"});
+            moves.add(new String[]{"inventory.economy.breakdownScreen", "inventory.priceTooltip.breakdownScreen"});
             MOVES = moves.toArray(new String[0][]);
         }
 

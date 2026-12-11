@@ -144,10 +144,9 @@ public final class ModImportSources {
             .same("dungeon.creationCooldown.", "dungeons.dungeonExtras.creationCooldown.", "enabled", "showOutside", "entranceOnly")
             .m("inventory.estimatedItemValues.enabled", "inventory.priceTooltip.estimatedValue")
             .same("inventory.enchantParsing.", "inventory.enchantParsing.", "colorParsing", "boldPerfectEnchant",
-                "advancedEnchantColors.useAdvancedUltimateColor", "advancedEnchantColors.useAdvancedPerfectColor",
-                "advancedEnchantColors.useAdvancedGreatColor", "advancedEnchantColors.useAdvancedGoodColor",
-                "advancedEnchantColors.useAdvancedPoorColor", "hideVanillaEnchants", "hideEnchantDescriptions",
+                "hideVanillaEnchants", "hideEnchantDescriptions",
                 "stackingEnchantProgress")
+            .m("inventory.enchantParsing.advancedEnchantColors.useAdvancedUltimateColor", "inventory.enchantParsing.advancedEnchantColors.useAdvancedColors")
             .m("inventory.customWardrobe.enabled", "inventory.customWardrobe.enabled")
             .m("inventory.chocolateFactory.timeTowerWarning", "events.chocolateFactory.timeTowerWarning")
             .same("inventory.itemPickupLog.", "inventory.itemPickupLog.", "enabled", "compactLines", "shorten", "shards",
@@ -260,9 +259,9 @@ public final class ModImportSources {
             .m("mining.glacite.enableCorpseFinder", "mining.glaciteMineshaft.corpseFinder")
             .m("mining.glacite.enableCorpseProfitTracker", "mining.glaciteMineshaft.corpseProfit")
             .m("mining.enableDrillFuel", "mining.features.drillFuelHud")
-            .m("farming.pestHighlighter.enabled", "farming.pestHighlight.enabled")
-            .m("farming.mouseLock.lockMouseTool", "farming.mouseLock.enabled")
-            .m("farming.mouseLock.lockMouseGroundOnly", "farming.mouseLock.groundOnly")
+            .m("farming.pestHighlighter.enabled", "farming.pests.highlight.enabled")
+            .m("farming.mouseLock.lockMouseTool", "inventory.mouseLock.enabled")
+            .m("farming.mouseLock.lockMouseGroundOnly", "inventory.mouseLock.groundOnly")
             .m("hunting.moongladeMobs.highlightHideonleaf", "hunting.mobHighlight.hideonleaf.enabled")
             .m("hunting.torrhusMobs.highlightHideonsun", "hunting.mobHighlight.hideonsun.enabled")
             .m("slayers.bossSpawnAlert", "slayers.bossSpawnAlert.enabled")
@@ -284,7 +283,7 @@ public final class ModImportSources {
             .m("chatRules.enabled", "chat.chatRules.enabled")
             .m("chatWaypoints.enabled", "misc.waypoints.chat")
             .m("disconnectFix.enabled", "misc.visualTweaks.disconnectFix")
-            .m("mouseLock.enabled", "farming.mouseLock.enabled")
+            .m("mouseLock.enabled", "inventory.mouseLock.enabled")
             .m("shardTracker.enabled", "hunting.shardTracker.enabled")
             .m("invisibugHighlight.enabled", "hunting.mobHighlight.invisibug.enabled")
             .m("cocoonAlert.enabled", "combat.cocoonAlert.enabled")

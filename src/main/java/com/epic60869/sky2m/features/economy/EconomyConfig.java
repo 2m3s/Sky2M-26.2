@@ -6,23 +6,8 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 
-/** Misc > Economy: Bazaar extras, item value breakdown, trade value, bits, reforge and anvil helpers. */
+/** Inventory > Economy: Bazaar extras, trade value, bits, reforge and anvil helpers. */
 public final class EconomyConfig {
-    @Expose
-    @ConfigOption(name = "Value Breakdown Panel", desc = "Hover a SkyBlock item in a menu or your inventory to see a panel beside the menu listing what its Estimated Item Value is made of: base item, stars, recombobulator, enchantments, gemstones, scrolls and other upgrades, with the total. While it is on, the Estimated Item Value line is left out of the Price Tooltip.")
-    @ConfigEditorBoolean
-    public boolean breakdownPanel = true;
-
-    @Expose
-    @ConfigOption(name = "Value Breakdown Tooltip", desc = "Hold Shift over a SkyBlock item to see what its Estimated Item Value is made of: base item, stars, recombobulator, enchantments, gemstones, scrolls and other upgrades.")
-    @ConfigEditorBoolean
-    public boolean breakdownTooltip = false;
-
-    @Expose
-    @ConfigOption(name = "Value Breakdown Screen", desc = "Press the Value Breakdown key (J by default, change it in Controls) over an item in any menu to open a window listing its value, row by row.")
-    @ConfigEditorBoolean
-    public boolean breakdownScreen = false;
-
     @Expose
     @ConfigOption(name = "Bazaar Best Sell Method", desc = "On a Bazaar product page, add a line to the tooltip of the item showing whether an instant sell or a sell offer pays more per item, and the difference.")
     @ConfigEditorBoolean

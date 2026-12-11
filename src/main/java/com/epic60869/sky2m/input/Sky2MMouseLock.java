@@ -9,7 +9,7 @@ import net.minecraft.world.item.component.CustomData;
 import java.util.Set;
 import com.epic60869.sky2m.config.Sky2MConfig;
 
-/** Farming > Mouse Lock: the camera doesn't turn while you hold a farming tool (Sky2MMouseHandlerMixin). */
+/** Inventory > Mouse > Mouse Lock: the camera doesn't turn while you hold a farming tool (Sky2MMouseHandlerMixin). */
 public final class Sky2MMouseLock {
     /**
      * Every farming tool, by SkyBlock id: Skyblocker's list (FarmingHudWidget.FARMING_TOOLS). The id is used rather
@@ -51,9 +51,9 @@ public final class Sky2MMouseLock {
      * the camera for up to a tick after a GUI closed, before the next tick turned the lock back on.
      */
     public static void tick(Minecraft mc) {
-        locked = config() != null && config().farming.mouseLock.enabled && mc.player != null
-            && (!config().farming.mouseLock.groundOnly || mc.player.onGround())
-            && (!config().farming.mouseLock.gardenOnly || com.epic60869.sky2m.features.core.Sky2MLocation.inGarden())
+        locked = config() != null && config().inventory.mouseLock.enabled && mc.player != null
+            && (!config().inventory.mouseLock.groundOnly || mc.player.onGround())
+            && (!config().inventory.mouseLock.gardenOnly || com.epic60869.sky2m.features.core.Sky2MLocation.inGarden())
             && !(com.epic60869.sky2m.features.core.Sky2MLocation.inGarden() && isInBarn(mc.player))
             && isFarmingTool(mc.player.getMainHandItem());
     }

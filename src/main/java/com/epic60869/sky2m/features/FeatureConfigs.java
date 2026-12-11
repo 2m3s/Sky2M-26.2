@@ -103,6 +103,11 @@ public final class FeatureConfigs {
 
         @Expose
         @Accordion
+        @ConfigOption(name = "Damage Numbers", desc = "Short damage numbers (1.2M), and a HUD adding up the damage around you.")
+        public DamageNumbers damageNumbers = new DamageNumbers();
+
+        @Expose
+        @Accordion
         @ConfigOption(name = "Ghost Counter", desc = "Ghost kills and drop profit in the Mist of the Dwarven Mines.")
         public CombatExtraConfig.GhostCounter ghostCounter = new CombatExtraConfig.GhostCounter();
 
@@ -135,16 +140,6 @@ public final class FeatureConfigs {
         @Accordion
         @ConfigOption(name = "Bestiary Overlay", desc = "A Bestiary Data overlay in the Bestiary menu.")
         public Bestiary bestiary = new Bestiary();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Damage Numbers", desc = "Short damage numbers (1.2M), and a HUD adding up the damage around you.")
-        public DamageNumbers damageNumbers = new DamageNumbers();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Low Health & Mana", desc = "A warning when your health or mana drops below a percentage.")
-        public LowStats lowStats = new LowStats();
     }
 
     /** Crimson Isle: Kuudra and Ashfang. */

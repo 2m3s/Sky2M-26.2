@@ -33,6 +33,12 @@ public final class ValueBreakdown {
 
     private ValueBreakdown() {}
 
+    /** Inventory > Item Price Tooltip, which holds the Value Breakdown options. */
+    static Sky2MConfig.PriceTooltip priceTooltip() {
+        Sky2MConfig c = Sky2MConfig.current();
+        return c == null ? new Sky2MConfig.PriceTooltip() : c.inventory.priceTooltip;
+    }
+
     static EconomyConfig config() {
         Sky2MConfig c = Sky2MConfig.current();
         return c == null ? null : c.inventory.economy;
@@ -162,7 +168,7 @@ public final class ValueBreakdown {
     /** Whether the side panel is on, which replaces the Price Tooltip's Estimated Item Value line. */
     public static boolean panelEnabled() {
         EconomyConfig c = config();
-        return c != null && c.breakdownPanel;
+        return c != null && priceTooltip().breakdownPanel;
     }
 
     /** A sack menu is open ("Agronomy Sack", "Sack of Sacks", "Large Mining Sack", ...): no Estimated Item Value there. */
@@ -288,7 +294,7 @@ public final class ValueBreakdown {
     /** Adds the breakdown rows to a tooltip while Shift is held. */
     static void tooltip(ItemStack stack, List<Component> lines) {
         EconomyConfig c = config();
-        if (c == null || !c.breakdownTooltip || !Compat.isOnSkyblock() || !Economy.shiftDown() || inSackMenu()) return;
+        if (c == null || !priceTooltip().breakdownTooltip || !Compat.isOnSkyblock() || !Economy.shiftDown() || inSackMenu()) return;
         List<Row> rows = rows(stack);
         if (rows.size() < 2) return;
         lines.add(Component.empty());

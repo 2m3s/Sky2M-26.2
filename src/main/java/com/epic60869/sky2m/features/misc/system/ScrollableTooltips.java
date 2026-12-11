@@ -167,7 +167,7 @@ public final class ScrollableTooltips {
     }
 
     private static boolean isHorizontalModifierDown(Sky2MConfig.TooltipScroll settings) {
-        return (settings.useLeftShift && isKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT)) || isKeyDown(settings.horizontalMovementKey);
+        return isKeyDown(settings.horizontalMovementKey);
     }
 
     private static boolean isKeyDown(int key) {

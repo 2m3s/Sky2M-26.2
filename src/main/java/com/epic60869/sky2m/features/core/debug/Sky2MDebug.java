@@ -51,7 +51,7 @@ public final class Sky2MDebug {
         line("Sidebar location line", catacombs);
         if (config != null) {
             line("Item rarity enabled", String.valueOf(config.inventory.itemRarity.enabled));
-            line("Calendar enabled", String.valueOf(config.inventory.calendarTimeToRealTime));
+            line("Calendar enabled", String.valueOf(config.misc.calendarTimeToRealTime));
         }
 
         ItemStack held = mc.player.getMainHandItem();

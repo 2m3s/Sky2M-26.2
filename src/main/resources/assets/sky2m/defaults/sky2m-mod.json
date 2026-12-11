@@ -773,10 +773,53 @@
       "coinRainSeconds": 3,
       "coinMultiplier": "AUTO"
     },
-    "mouseLock": {
-      "enabled": true,
-      "gardenOnly": true,
-      "groundOnly": true
+    "pests": {
+      "timer": {
+        "enabled": false,
+        "onlyWhenHolding": [
+          "FARMING_TOOL"
+        ],
+        "pestDisplay": [
+          "PEST_TIMER",
+          "PEST_COOLDOWN"
+        ],
+        "cooldownOverWarning": false,
+        "repeatWarning": false,
+        "cooldownWarningTime": 5,
+        "averagePestSpawnTimeout": 30,
+        "pestSpawnChatMessage": false,
+        "sound": {
+          "name": "block.note_block.pling",
+          "pitch": 0.5,
+          "repeatDuration": 20
+        }
+      },
+      "spawn": {
+        "chatMessageFormat": "HYPIXEL",
+        "showTitle": false,
+        "soundMode": "DEFAULT",
+        "sound": {
+          "name": "block.note_block.bass",
+          "pitch": 1.4920635,
+          "repeatFrequency": 150,
+          "repeatAmount": 3
+        }
+      },
+      "finder": {
+        "teleportHotkey": -1,
+        "alwaysTp": false,
+        "backToGarden": false,
+        "highlightInfestedPlots": false,
+        "pestPlotBorders": true,
+        "plotPanel": false
+      },
+      "highlight": {
+        "enabled": true,
+        "colour": "0:255:255:85:255",
+        "tracer": false,
+        "beacon": false,
+        "hud": false
+      }
     }
   },
   "mining": {
@@ -1901,7 +1944,6 @@
       "invertVertical": false,
       "scrollSmoothness": 25
     },
-    "calendarTimeToRealTime": true,
     "storageOverlaySettings": {
       "enabled": true,
       "valueBreakdown": false,

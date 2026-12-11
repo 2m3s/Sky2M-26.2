@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Farming > Mouse Lock: skips turning the camera while locked. The mouse movement is still used up, so the camera
+ * Inventory > Mouse > Mouse Lock: skips turning the camera while locked. The mouse movement is still used up, so the camera
  * doesn't jump when the lock ends. Wrapping the turn (instead of replacing the sensitivity) works alongside other
  * mods that change mouse handling.
  */
