@@ -34,10 +34,6 @@
       "hideLowWarningsThreshold": 0,
       "useViewStash": true
     },
-    "translator": {
-      "enabled": false,
-      "language": "ENGLISH"
-    },
     "chatTabs": {
       "tabs": true,
       "search": false,

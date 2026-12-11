@@ -545,12 +545,6 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Translator", desc = "Click a player's message to translate it, and /s2 translate for your own.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.FeatureConfigs.Translator translator = new com.epic60869.sky2m.features.FeatureConfigs.Translator();
-
-        @Expose
-        @Accordion
         @ConfigOption(name = "Chat Tabs, Search & Timestamps", desc = "All, Party, Guild and Private tabs, searching your chat, and the time on each message.")
         @ConfigAccordionId(id = 201)
         public com.epic60869.sky2m.features.FeatureConfigs.ChatTabs chatTabs = new com.epic60869.sky2m.features.FeatureConfigs.ChatTabs();
@@ -2964,9 +2958,7 @@ public final class Sky2MConfig extends Config {
             changed = true;
         }
         if (defaults < 10) {
-            // Chat > Translator: clicking the message itself translates it now, so the [T] button is off by default.
-            JsonObject translator = childObject(childObject(root, "chat"), "translator");
-            translator.addProperty("button", false);
+            // Was: Chat > Translator's [T] button off by default. The Translator is gone; the step only bumps the version.
             general.addProperty("defaultsVersion", 10);
             changed = true;
         }

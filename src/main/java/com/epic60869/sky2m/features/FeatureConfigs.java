@@ -4450,41 +4450,6 @@ public final class FeatureConfigs {
         public int threshold = 50000;
     }
 
-    /** SkyHanni's chat Translator. */
-    public static final class Translator {
-        public enum Language {
-            ENGLISH("English", "en"), SPANISH("Spanish", "es"), FRENCH("French", "fr"), GERMAN("German", "de"), PORTUGUESE("Portuguese", "pt"), RUSSIAN("Russian", "ru"), POLISH("Polish", "pl"), DUTCH("Dutch", "nl"), ITALIAN("Italian", "it"), TURKISH("Turkish", "tr"), SWEDISH("Swedish", "sv"), NORWEGIAN("Norwegian", "no"), DANISH("Danish", "da"), FINNISH("Finnish", "fi"), CZECH("Czech", "cs"), HUNGARIAN("Hungarian", "hu"), ROMANIAN("Romanian", "ro"), GREEK("Greek", "el"), UKRAINIAN("Ukrainian", "uk"), ARABIC("Arabic", "ar"), HEBREW("Hebrew", "iw"), HINDI("Hindi", "hi"), CHINESE("Chinese", "zh-CN"), JAPANESE("Japanese", "ja"), KOREAN("Korean", "ko"), INDONESIAN("Indonesian", "id"), VIETNAMESE("Vietnamese", "vi"), THAI("Thai", "th"), FILIPINO("Filipino", "tl");
-
-            public final String label;
-            public final String code;
-
-            Language(String label, String code) {
-                this.label = label;
-                this.code = code;
-            }
-
-            @Override
-            public String toString() {
-                return label;
-            }
-        }
-
-        @Expose
-        @ConfigOption(name = "Click to Translate", desc = "Click a player's chat message to translate it into your language below. /s2 translate <language> <message> translates your own message and copies it, ready to paste. Uses Google Translate, with MyMemory when Google fails: only what you click or type is sent.")
-        @ConfigEditorBoolean
-        public boolean enabled = false;
-
-        @Expose
-        @ConfigOption(name = "Translate Button", desc = "Also add a small [T] at the end of each player message that translates it. Off by default: clicking the message itself translates it.")
-        @ConfigEditorBoolean
-        public boolean button = false;
-
-        @Expose
-        @ConfigOption(name = "Your Language", desc = "What clicked messages are translated into.")
-        @ConfigEditorDropdown
-        public Language language = Language.ENGLISH;
-    }
-
     /** Odin's Better Party Finder. */
     public static final class PartyFinderStats {
         @Expose

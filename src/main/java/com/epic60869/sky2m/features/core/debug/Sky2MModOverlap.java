@@ -32,7 +32,7 @@ public final class Sky2MModOverlap {
     private static final Map<String, String> NAMES = new LinkedHashMap<>();
 
     static {
-        add("skyhanni", "SkyHanni", "Estimated Item Value", "Bestiary overlay", "Compact chat", "Slayer, Diana and mining HUDs", "Chat translator");
+        add("skyhanni", "SkyHanni", "Estimated Item Value", "Bestiary overlay", "Compact chat", "Slayer, Diana and mining HUDs");
         add("skyblocker", "Skyblocker", "Item price tooltips", "Dungeon map and solvers", "Fishing and mining HUDs", "Search overlays", "Quick navigation");
         add("noammaddons", "NoammAddons", "Dungeon features", "Kuudra features");
         add("odin", "Odin", "Dungeon features", "Chat commands");
