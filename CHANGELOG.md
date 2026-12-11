@@ -140,7 +140,6 @@ All notable changes to Sky2M are listed here, newest first.
 - Portfolio: set a row's quantity yourself with the Qty box instead of it being counted (leave it empty and Set qty to count again), and enter copies bought at different prices as "2x1.5m + 1x1.2m" in the buy box; profit uses their average.
 
 ### Changed
-- Sack Display: hovering an item in the sack menu highlights its row in the panel green, and scrolls the panel to it when it's out of view.
 - Make the three waypoint managers tabs of one screen: /s2 wp now has Area Waypoints, Groups (the /s2 waypoints editor, which gets an Area Waypoints button back) and Ordered Routes (/sho list).
 - Move Value Breakdown (Panel, Tooltip, Screen) into Inventory > Item Price Tooltip, next to Estimated Item Value.
 - Move Croesus Overlay into Dungeons > Chest Profit, next to Croesus Solver (they draw the same list).
@@ -166,6 +165,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Merge the Pets menu Show Pet Level setting into Gui > Slot Labels > Pet Level (now on by default). The two Overflow Pet Levels settings are now one, under Pets, used by the Pets menu, the pet HUD and tooltips.
 - Merge Longer Chat History and Unlimited Chat History into one Chat History slider (100 to 10,000 lines; all the way right keeps every line).
 - Merge Misc > Random into QoL > Visual Tweaks: Low Fire, Fire Offset, Hide Explosions and Hide Block Break Particles moved there. Remove All Fog is now Visual Tweaks > Remove Fog, which also clears water, lava, powder snow, darkness and blindness fog.
+- Sack Display: hovering an item in the sack menu highlights its row in the panel green, and scrolls the panel to it when it's out of view. Hovering a row in the panel highlights that item in the sack menu.
 - Add the cost of the next 10 levels (what Shift-click upgrades) to the HOTM Powder Cost Tooltip.
 - Compress the Gemstones Sack in the Sack Display to one row per gemstone: its Flawless-Fine-Flawed-Rough counts and what they're all worth, instead of a row per quality plus a total row that counted the gems twice.
 - Compact Powder takes your powder bonus from the Heart of the Mountain item in /hotm ("+29% more powder"), which fixes the true powder coming out too low (+10% for a +29% bonus). It is saved with the current Sky Mall buff, so it stays right after a relaunch without reopening /hotm.

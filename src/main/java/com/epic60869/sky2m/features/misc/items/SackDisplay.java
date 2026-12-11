@@ -404,7 +404,26 @@ public final class SackDisplay {
         int y = Math.clamp(top, 4, Math.max(4, screen.height - h - 4));
         panelBox = new int[]{x, y, w, h};
 
+        // A row under the mouse in the panel: highlighted, and its item's slot in the menu lit up green too.
+        Minecraft mc = Minecraft.getInstance();
+        double mx = mc.mouseHandler.getScaledXPos(mc.getWindow()), my = mc.mouseHandler.getScaledYPos(mc.getWindow());
+        int rowsTop = y + 5 + 12 + 12 + 12 - 1;
+        boolean fromPanel = false;
+        if (mx >= x && mx < x + w && my >= rowsTop && my < rowsTop + shown * ROW_HEIGHT) {
+            int under = scroll + (int) ((my - rowsTop) / ROW_HEIGHT);
+            if (under < v.rows().size()) hovered = under;
+            fromPanel = under < v.rows().size();
+        }
+
         g.nextStratum();
+        if (fromPanel) {
+            Slot slot = slotFor(screen, v.rows().get(hovered), screen.getMenu().slots.size() - 36);
+            if (slot != null) {
+                int sx = left + slot.x, sy = top + slot.y;
+                g.fill(sx, sy, sx + 16, sy + 16, 0x8055FF55);
+                g.outline(sx - 1, sy - 1, 18, 18, 0xFF55FF55);
+            }
+        }
         boolean background = c == null || c.background;
         if (background) {
             g.fill(x, y, x + w, y + h, 0xE0101216);
@@ -466,6 +485,19 @@ public final class SackDisplay {
         line += 4;
         g.text(font, totalText, x + PAD, line, 0xFFFFFFFF, true);
         g.text(font, itemsText, x + w - PAD - font.width(itemsText), line, 0xFFFFFFFF, true);
+    }
+
+    /** The sack's own menu slot holding a panel row's item, or null. */
+    public static Slot slotFor(AbstractContainerScreen<?> screen, Row row, int containerSize) {
+        Slot same = null;
+        for (Slot slot : screen.getMenu().slots) {
+            if (slot.index >= containerSize) break;
+            ItemStack stack = slot.getItem();
+            if (stack.isEmpty()) continue;
+            if (stack == row.icon()) return slot;
+            if (same == null && ItemStack.isSameItemSameComponents(stack, row.icon())) same = slot;
+        }
+        return same;
     }
 
     /** The panel row for the hovered menu slot (one of the sack's own slots), or -1. */
