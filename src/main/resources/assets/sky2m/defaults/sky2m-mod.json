@@ -665,54 +665,8 @@
     "garden": {
       "yawPitch": true,
       "pestCooldownSeconds": 300,
-      "pestTimer": {
-        "enabled": false,
-        "onlyWhenHolding": [
-          "FARMING_TOOL"
-        ],
-        "pestDisplay": [
-          "PEST_TIMER",
-          "PEST_COOLDOWN"
-        ],
-        "cooldownOverWarning": false,
-        "repeatWarning": false,
-        "cooldownWarningTime": 5,
-        "averagePestSpawnTimeout": 30,
-        "pestSpawnChatMessage": false,
-        "sound": {
-          "name": "block.note_block.pling",
-          "pitch": 0.5,
-          "repeatDuration": 20
-        }
-      },
-      "pestSpawn": {
-        "chatMessageFormat": "HYPIXEL",
-        "showTitle": false,
-        "soundMode": "DEFAULT",
-        "sound": {
-          "name": "block.note_block.bass",
-          "pitch": 1.4920635,
-          "repeatFrequency": 150,
-          "repeatAmount": 3
-        }
-      },
-      "pestFinder": {
-        "teleportHotkey": -1,
-        "alwaysTp": false,
-        "backToGarden": false,
-        "highlightInfestedPlots": false,
-        "pestPlotBorders": true,
-        "plotPanel": false
-      },
       "blocksPerSecond": false,
       "muteOverflowDropSound": false
-    },
-    "pestHighlight": {
-      "enabled": true,
-      "colour": "0:255:255:85:255",
-      "tracer": false,
-      "beacon": false,
-      "hud": false
     },
     "visitors": {
       "timer": {

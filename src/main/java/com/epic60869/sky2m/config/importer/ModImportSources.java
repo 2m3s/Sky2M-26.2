@@ -81,10 +81,10 @@ public final class ModImportSources {
                 "dropsStatistics.enabled", "dropsStatistics.displayNumbersFirst", "dropsStatistics.onlyOnBarn",
                 "charmed.enabled", "notificationChat", "compactRewardChat", "notificationTitle", "hypixelArrivedMessage",
                 "hideChat", "highlightVisitors")
-            .m("garden.pests.pestSpawn.showTitle", "farming.garden.pestSpawn.showTitle")
-            .same("garden.pests.", "farming.garden.", "pestFinder.alwaysTp", "pestFinder.backToGarden",
-                "pestTimer.enabled", "pestTimer.cooldownOverWarning", "pestTimer.repeatWarning", "pestTimer.pestSpawnChatMessage")
-            .m("garden.pests.spray.showNotSprayed", "farming.skyhanniGarden.pests.showNotSprayed")
+            .m("garden.pests.pestSpawn.showTitle", "farming.pests.spawn.showTitle")
+            .same("garden.pests.pestFinder.", "farming.pests.finder.", "alwaysTp", "backToGarden")
+            .same("garden.pests.pestTimer.", "farming.pests.timer.", "enabled", "cooldownOverWarning", "repeatWarning", "pestSpawnChatMessage")
+            .m("garden.pests.spray.showNotSprayed", "farming.pests.extras.showNotSprayed")
             .m("garden.pests.stereoHarmony.hideWhenNone", "farming.gardenHelpers.stereo.hideWhenNone")
             .m("garden.composters.roundDown", "farming.gardenHelpers.composter.roundDown")
             .m("garden.anitaShop.extraFarmingFortune", "farming.gardenHelpers.anita.extraFarmingFortune")

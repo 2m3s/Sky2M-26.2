@@ -60,7 +60,7 @@ public final class PestHighlight {
 
     private static SbcConfig.PestHighlight config() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? new SbcConfig.PestHighlight() : c.farming.pestHighlight;
+        return c == null ? new SbcConfig.PestHighlight() : c.farming.pests.highlight;
     }
 
     private static boolean active() {

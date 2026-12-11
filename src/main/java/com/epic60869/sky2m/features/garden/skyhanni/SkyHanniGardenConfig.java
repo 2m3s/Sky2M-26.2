@@ -41,10 +41,6 @@ public final class SkyHanniGardenConfig {
     @Accordion
     public Plots plots = new Plots();
 
-    @Expose
-    @ConfigOption(name = "Pest Traps, Profit and Spray", desc = "")
-    @Accordion
-    public PestExtras pests = new PestExtras();
 
     public static final class FarmingHud {
         @Expose

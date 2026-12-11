@@ -1474,21 +1474,6 @@ public final class FeatureConfigs {
         public float pestCooldownSeconds = 300;
 
         @Expose
-        @Accordion
-        @ConfigOption(name = "Pest Spawn Timer", desc = "Time since the last pest, the pest cooldown and cooldown warnings.")
-        public PestTimer pestTimer = new PestTimer();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Pest Spawn", desc = "A pest spawn title, chat format and spawn sound.")
-        public PestSpawn pestSpawn = new PestSpawn();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Pest Finder", desc = "A Teleport Hotkey and /shtpinfested: warp to the nearest plot with pests on it.")
-        public PestFinder pestFinder = new PestFinder();
-
-        @Expose
         @ConfigOption(name = "Blocks Per Second", desc = "HUD showing how many blocks per second you are breaking.")
         @ConfigEditorBoolean
         public boolean blocksPerSecond = false;
@@ -1522,6 +1507,34 @@ public final class FeatureConfigs {
     }
 
     /** SkyHanni's PestTimerConfig (LGPL-2.1). */
+    /** Farming > Pests: every pest setting in one section. */
+    public static final class Pests {
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Spawn Timer", desc = "Time since the last pest, the pest cooldown and cooldown warnings.")
+        public PestTimer timer = new PestTimer();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Spawn Alerts", desc = "A pest spawn title, chat format and spawn sound.")
+        public PestSpawn spawn = new PestSpawn();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Pest Finder", desc = "A Teleport Hotkey and /shtpinfested: warp to the nearest plot with pests on it.")
+        public PestFinder finder = new PestFinder();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Pest Highlight", desc = "Outline pests in the Garden, with an optional line or beacon to the nearest one and a pests/plots HUD.")
+        public com.epic60869.sky2m.features.sbc.SbcConfig.PestHighlight highlight = new com.epic60869.sky2m.features.sbc.SbcConfig.PestHighlight();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Traps, Profit and Spray", desc = "Pest trap reminders, the pest profit tracker and sprayed plots.")
+        public com.epic60869.sky2m.features.garden.skyhanni.SkyHanniGardenConfig.PestExtras extras = new com.epic60869.sky2m.features.garden.skyhanni.SkyHanniGardenConfig.PestExtras();
+    }
+
     public static final class PestTimer {
         @Expose
         @ConfigOption(name = "Enabled", desc = "Show the time since the last pest spawned in your garden.")

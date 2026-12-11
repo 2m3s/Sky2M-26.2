@@ -180,7 +180,7 @@ public final class PestFinder {
 
     static FeatureConfigs.PestFinder config() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.farming.garden.pestFinder;
+        return c == null ? null : c.farming.pests.finder;
     }
 
     public static void init() {

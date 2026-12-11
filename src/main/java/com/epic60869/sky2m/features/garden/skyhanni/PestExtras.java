@@ -55,7 +55,7 @@ public final class PestExtras {
 
     private static SkyHanniGardenConfig.PestExtras config() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.farming.skyhanniGarden.pests;
+        return c == null ? null : c.farming.pests.extras;
     }
 
     public static void init() {

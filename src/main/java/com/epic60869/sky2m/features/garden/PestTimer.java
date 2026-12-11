@@ -89,12 +89,14 @@ public final class PestTimer {
 
     private static FeatureConfigs.PestTimer config() {
         FeatureConfigs.Garden g = garden();
-        return g == null ? null : g.pestTimer;
+        Sky2MConfig c = Sky2MConfig.current();
+        return c == null ? null : c.farming.pests.timer;
     }
 
     private static FeatureConfigs.PestSpawn spawnConfig() {
         FeatureConfigs.Garden g = garden();
-        return g == null ? null : g.pestSpawn;
+        Sky2MConfig c = Sky2MConfig.current();
+        return c == null ? null : c.farming.pests.spawn;
     }
 
     public static void init() {

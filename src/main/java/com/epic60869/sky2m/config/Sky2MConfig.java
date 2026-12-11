@@ -615,9 +615,9 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Pest Highlight", desc = "Outline pests in the Garden, with an optional line or beacon to the nearest one and a pests/plots HUD.")
+        @ConfigOption(name = "Pests", desc = "Every pest feature: the spawn timer and alerts, Pest Finder, Pest Highlight, traps, profit and spray.")
         @ConfigAccordionId(id = 801)
-        public com.epic60869.sky2m.features.sbc.SbcConfig.PestHighlight pestHighlight = new com.epic60869.sky2m.features.sbc.SbcConfig.PestHighlight();
+        public com.epic60869.sky2m.features.FeatureConfigs.Pests pests = new com.epic60869.sky2m.features.FeatureConfigs.Pests();
 
         @Expose
         @Accordion
@@ -3028,6 +3028,12 @@ public final class Sky2MConfig extends Config {
             moves.add(new String[]{"mining.hotx.hotmLevel", "gui.slotLabels.hotmLevel"});
             moves.add(new String[]{"mining.hotx.hotfLevel", "gui.slotLabels.hotfLevel"});
             moves.add(new String[]{"dungeons.partyFinderHelper.floorAsStackSize", "gui.slotLabels.partyFinderFloor"});
+            // The five pest sections (in Garden, Farming and SkyHanni Garden) became Farming > Pests.
+            moves.add(new String[]{"farming.garden.pestTimer", "farming.pests.timer"});
+            moves.add(new String[]{"farming.garden.pestSpawn", "farming.pests.spawn"});
+            moves.add(new String[]{"farming.garden.pestFinder", "farming.pests.finder"});
+            moves.add(new String[]{"farming.pestHighlight", "farming.pests.highlight"});
+            moves.add(new String[]{"farming.skyhanniGarden.pests", "farming.pests.extras"});
             MOVES = moves.toArray(new String[0][]);
         }
 

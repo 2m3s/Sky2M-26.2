@@ -140,6 +140,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Sack Display: hovering an item in the sack menu highlights its row in the panel green, and scrolls the panel to it when it's out of view.
 - Merge Chat Filters into Spam Filters as one Chat > Chat Filters section. Lobby Joins, Ads, Watchdog & Announcements, Warping, Mystery Boxes and Ability Spam are now Show / Hide / Side Chat like the rest, and Your Own Filters and Ad Words came along. Filters you had on stay hidden.
 - Split the Chat settings into Chat Window (current chat, history, scrolling, tabs, Side Chat, Copy Chat), Filters & Compacting, and Chat Tweaks.
+- Merge Farming pest settings into one Farming > Pests section: Spawn Timer, Spawn Alerts, Pest Finder, Pest Highlight, and Traps, Profit and Spray. Saved settings move with them.
 - Merge every "level as stack size" setting into Gui > Slot Labels: Skill Level (was Skills > Skill Level As Stack Size), HOTM and HOTF Perk Level (were in Mining), and Party Finder Floor (was Floor As Stack Size).
 - Simplify Skill Progress: the seven Overflow toggles are now one Overflow Levels setting and the six Custom Goal toggles one Custom Goals setting, used everywhere. The progress bar has one Width and Height instead of separate Textured Bar and Regular Bar sizes.
 - Move Speed Display into Status Bars as Speed Number. It still works without Status Bars turned on.
