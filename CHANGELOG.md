@@ -259,6 +259,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
+- Fix Custom Skies crashing the game on 26.3 (or turning itself off) the first time a sky texture loaded.
 - Fix Custom Skies showing a pack's night sky all day: a layer with an end of fade out but no start (most packs' stars) now fades out like in OptiFine, Replace layers no longer pop in at full strength when their fade starts, packs without an axis turn the right way, and the cube's edges no longer show lines.
 - Fix Item List recipes 0.28 changed that the NEU repo still has the old way: every Fishing Sack (now Raw Cod and Lily Pads), Sea Creature Talisman and Ring (Enchanted Sponge) and Stereo Pants (Enchanted Sponge and a Jukebox).
 - Fix /pv showing too much Available and Total powder: the Mithril, Gemstone and Glacite Powder spent on Core of the Mountain (which can't be refunded) now comes off both, so Available matches the game.

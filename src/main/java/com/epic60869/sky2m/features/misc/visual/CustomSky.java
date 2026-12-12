@@ -142,6 +142,8 @@ public final class CustomSky {
 
     private static final Map<Blend, RenderPipeline> PIPELINES = new EnumMap<>(Blend.class);
     private static volatile List<Layer> layers = List.of();
+    /** The layers whose textures are loaded: drawing only uses these, so it never loads a texture mid-frame. */
+    private static volatile List<Layer> ready = List.of();
     private static String loadedPacks = null;
     private static long checkedAt;
     private static GpuBuffer cube;
@@ -151,6 +153,7 @@ public final class CustomSky {
 
     /** Registers a pipeline per blend mode at startup, so they're compiled with the others. */
     public static void init() {
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(CustomSky::prepare);
         try {
             registerPipelines();
         } catch (Throwable t) {
@@ -247,6 +250,27 @@ public final class CustomSky {
             path = s.substring(s.indexOf(':') + 1);
         } else path = s;
         return Identifier.tryBuild(ns.toLowerCase(Locale.ROOT), path.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Each tick, outside any render pass: reads the layers when the packs changed, loads their textures and builds the
+     * cube. 26.3 draws the sky inside its own open render pass, where uploading a texture throws (and crashed the game).
+     */
+    private static void prepare(Minecraft mc) {
+        if (failed || !VisualTweaks.customSkies() || PIPELINES.isEmpty()) return;
+        try {
+            reloadIfChanged(mc);
+            List<Layer> current = layers;
+            if (current != ready) {
+                for (Layer layer : current) mc.getTextureManager().getTexture(layer.texture());
+                if (!current.isEmpty()) cube();
+                ready = current;
+            }
+        } catch (Throwable t) {
+            failed = true;
+            System.err.println("[Sky2M] Custom Skies stopped after an error: " + t);
+            t.printStackTrace();
+        }
     }
 
     /** Reads the layers again when the resource packs changed (checked once a second). */
@@ -352,9 +376,8 @@ public final class CustomSky {
     private static void draw(RenderTarget target, PoseStack pose, float sunAngle) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        reloadIfChanged(mc);
-        List<Layer> current = layers;
-        if (current.isEmpty()) return;
+        List<Layer> current = ready;
+        if (current.isEmpty() || cube == null) return;
 
         long dayTime = mc.level.getOverworldClockTime();
         float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
