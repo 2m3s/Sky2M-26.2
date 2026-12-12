@@ -50,10 +50,12 @@ import java.util.regex.Pattern;
  * <li>{@code source}: the texture, a 3x2 cube map (bottom, top, south / north, east, west); default {@code skyN.png}
  * next to the file. {@code ./name.png} is next to the file, {@code textures/...} or {@code namespace:path} anywhere.</li>
  * <li>{@code startFadeIn}, {@code endFadeIn}, {@code startFadeOut}, {@code endFadeOut} ({@code hh:mm}): when the layer
- * shows. None: always.</li>
+ * shows. None: always. Without {@code startFadeOut} the fade out takes as long as the fade in, ending at
+ * {@code endFadeOut} (what most packs do for their night layer).</li>
  * <li>{@code blend}: alpha, add (default), subtract, multiply, dodge, burn, screen, overlay or replace.</li>
  * <li>{@code rotate} (default true), {@code speed} (default 1) and {@code axis} (default {@code 0 0 1}): turning with
- * the sun.</li>
+ * the sun. Like OptiFine, the axis {@code x y z} is read as {@code (z, y, -x)}, and a speed that isn't a whole number
+ * starts each day where the last one left off.</li>
  * <li>{@code weather}: clear (default), rain and/or thunder.</li>
  * </ul>
  *
@@ -197,11 +199,15 @@ public final class CustomSky {
 
         int startIn = ticks(p.getProperty("startFadeIn")), endIn = ticks(p.getProperty("endFadeIn"));
         int startOut = ticks(p.getProperty("startFadeOut")), endOut = ticks(p.getProperty("endFadeOut"));
-        if (startIn < 0 || endIn < 0 || startOut < 0) {
+        int fadeIn = Math.floorMod(endIn - startIn, 24000);
+        if (startIn < 0 || endIn < 0 || (startOut < 0 && endOut < 0)) {
             startIn = endIn = startOut = endOut = -1;
+        } else if (startOut < 0) {
+            // OptiFine: startFadeOut is optional; the fade out then takes as long as the fade in, ending at endFadeOut.
+            startOut = Math.floorMod(endOut - fadeIn, 24000);
         } else if (endOut < 0) {
-            // OptiFine: without endFadeOut the fade out takes as long as the fade in.
-            endOut = Math.floorMod(startOut + Math.floorMod(endIn - startIn, 24000), 24000);
+            // Not OptiFine's format, but some packs leave out endFadeOut instead: same length, from startFadeOut.
+            endOut = Math.floorMod(startOut + fadeIn, 24000);
         }
 
         float speed = 1;
@@ -209,11 +215,12 @@ public final class CustomSky {
             speed = Float.parseFloat(p.getProperty("speed", "1").trim());
         } catch (NumberFormatException ignored) {
         }
-        Vector3f axis = new Vector3f(0, 0, 1);
+        // OptiFine turns the pack's "x y z" into (z, y, -x), so the default "0 0 1" is the X axis.
+        Vector3f axis = new Vector3f(1, 0, 0);
         String[] parts = p.getProperty("axis", "").trim().split("\\s+");
         if (parts.length == 3) {
             try {
-                Vector3f a = new Vector3f(Float.parseFloat(parts[0]), Float.parseFloat(parts[1]), Float.parseFloat(parts[2]));
+                Vector3f a = new Vector3f(Float.parseFloat(parts[2]), Float.parseFloat(parts[1]), -Float.parseFloat(parts[0]));
                 if (a.lengthSquared() > 0) axis = a.normalize();
             } catch (NumberFormatException ignored) {
             }
@@ -275,6 +282,16 @@ public final class CustomSky {
             if (!out.isEmpty()) return List.copyOf(out);
         }
         return List.of();
+    }
+
+    /**
+     * How far round a layer is, in turns: the sun's turn times its speed, plus, for a speed that isn't a whole number,
+     * where the last day left off (OptiFine), so it doesn't jump back at the start of each day. Public for the game test.
+     */
+    public static float turn(long dayTime, float celestial, float speed) {
+        float dayStart = 0;
+        if (speed != Math.round(speed)) dayStart = (((dayTime + 18000L) / 24000L) * (speed % 1)) % 1;
+        return dayStart + celestial * speed;
     }
 
     private static int number(Identifier id) {
@@ -349,18 +366,21 @@ public final class CustomSky {
         GpuBuffer indexBuffer = indices.getBuffer(36);
         for (Layer layer : current) {
             float brightness = layer.brightness(dayTime, rain, thunder);
-            if (brightness <= 0.0001f) continue;
+            // Replace draws without blending, so it can't fade: like OptiFine (alpha test at 0.1), it shows from 10%.
+            if (brightness <= 0.0001f || (layer.blend() == Blend.REPLACE && brightness < 0.1f)) continue;
             AbstractTexture texture = mc.getTextureManager().getTexture(layer.texture());
             Matrix4f model = RenderSystem.getModelViewMatrixCopy().mul(pose.last().pose());
             model.rotateY((float) Math.toRadians(-90));
-            if (layer.rotate()) model.rotate((float) (celestial * 2 * Math.PI * layer.speed()), layer.axis());
+            if (layer.rotate()) model.rotate((float) (2 * Math.PI * turn(dayTime, celestial, layer.speed())), layer.axis());
             GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(model, layer.blend().modulator(brightness));
             try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Sky2M custom sky",
                 target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
                 pass.setPipeline(PIPELINES.get(layer.blend()));
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", transform);
-                pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
+                // Clamped and sharp, like OptiFine: the texture's own sampler can repeat and show lines on the cube's edges.
+                pass.bindTexture("Sampler0", texture.getTextureView(),
+                    RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.NEAREST));
                 pass.setVertexBuffer(0, vertices.slice());
                 pass.setIndexBuffer(indexBuffer, indices.type());
                 pass.drawIndexed(36, 1, 0, 0, 0);
