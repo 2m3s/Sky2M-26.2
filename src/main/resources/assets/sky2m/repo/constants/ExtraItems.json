@@ -3365,6 +3365,174 @@
         }
       ],
       "replaceRecipes": true
+    },
+    "BEGINNER_FISHING_SACK": {
+      "internalname": "BEGINNER_FISHING_SACK",
+      "crafttext": "Requires: Raw Cod I",
+      "replaceRecipes": true,
+      "recipes": [
+        {
+          "A1": "RAW_FISH:1",
+          "A2": "RAW_FISH:1",
+          "A3": "RAW_FISH:1",
+          "B1": "RAW_FISH:1",
+          "B2": "LEATHER:1",
+          "B3": "RAW_FISH:1",
+          "C1": "RAW_FISH:1",
+          "C2": "RAW_FISH:1",
+          "C3": "RAW_FISH:1",
+          "type": "crafting",
+          "count": 1,
+          "overrideOutputId": "BEGINNER_FISHING_SACK"
+        }
+      ]
+    },
+    "SMALL_FISHING_SACK": {
+      "internalname": "SMALL_FISHING_SACK",
+      "crafttext": "Requires: Lily Pad II",
+      "replaceRecipes": true,
+      "recipes": [
+        {
+          "A1": "WATER_LILY:1",
+          "A2": "WATER_LILY:1",
+          "A3": "WATER_LILY:1",
+          "B1": "WATER_LILY:1",
+          "B2": "BEGINNER_FISHING_SACK:1",
+          "B3": "WATER_LILY:1",
+          "C1": "WATER_LILY:1",
+          "C2": "WATER_LILY:1",
+          "C3": "WATER_LILY:1",
+          "type": "crafting",
+          "count": 1,
+          "overrideOutputId": "SMALL_FISHING_SACK"
+        }
+      ]
+    },
+    "MEDIUM_FISHING_SACK": {
+      "internalname": "MEDIUM_FISHING_SACK",
+      "crafttext": "Requires: Lily Pad VI",
+      "replaceRecipes": true,
+      "recipes": [
+        {
+          "A1": "ENCHANTED_WATER_LILY:1",
+          "A2": "ENCHANTED_WATER_LILY:1",
+          "A3": "ENCHANTED_WATER_LILY:1",
+          "B1": "ENCHANTED_WATER_LILY:1",
+          "B2": "SMALL_FISHING_SACK:1",
+          "B3": "ENCHANTED_WATER_LILY:1",
+          "C1": "ENCHANTED_WATER_LILY:1",
+          "C2": "ENCHANTED_WATER_LILY:1",
+          "C3": "ENCHANTED_WATER_LILY:1",
+          "type": "crafting",
+          "count": 1,
+          "overrideOutputId": "MEDIUM_FISHING_SACK"
+        }
+      ]
+    },
+    "LARGE_FISHING_SACK": {
+      "internalname": "LARGE_FISHING_SACK",
+      "crafttext": "Requires: Lily Pad VIII",
+      "replaceRecipes": true,
+      "recipes": [
+        {
+          "A1": "ENCHANTED_WATER_LILY:8",
+          "A2": "ENCHANTED_WATER_LILY:8",
+          "A3": "ENCHANTED_WATER_LILY:8",
+          "B1": "ENCHANTED_WATER_LILY:8",
+          "B2": "MEDIUM_FISHING_SACK:1",
+          "B3": "ENCHANTED_WATER_LILY:8",
+          "C1": "ENCHANTED_WATER_LILY:8",
+          "C2": "ENCHANTED_WATER_LILY:8",
+          "C3": "ENCHANTED_WATER_LILY:8",
+          "type": "crafting",
+          "count": 1,
+          "overrideOutputId": "LARGE_FISHING_SACK"
+        }
+      ]
+    },
+    "LARGE_ENCHANTED_FISHING_SACK": {
+      "internalname": "LARGE_ENCHANTED_FISHING_SACK",
+      "crafttext": "Requires: Lily Pad IX",
+      "replaceRecipes": true,
+      "recipes": [
+        {
+          "A1": "ENCHANTED_WATER_LILY:16",
+          "A2": "ENCHANTED_WATER_LILY:16",
+          "A3": "ENCHANTED_WATER_LILY:16",
+          "B1": "ENCHANTED_WATER_LILY:16",
+          "B2": "LARGE_FISHING_SACK:1",
+          "B3": "ENCHANTED_WATER_LILY:16",
+          "C1": "ENCHANTED_WATER_LILY:16",
+          "C2": "ENCHANTED_WATER_LILY:16",
+          "C3": "ENCHANTED_WATER_LILY:16",
+          "type": "crafting",
+          "count": 1,
+          "overrideOutputId": "LARGE_ENCHANTED_FISHING_SACK"
+        }
+      ]
+    },
+    "SEA_CREATURE_TALISMAN": {
+      "internalname": "SEA_CREATURE_TALISMAN",
+      "crafttext": "Requires: Sponge IV",
+      "replaceRecipes": true,
+      "recipes": [
+        {
+          "A1": "ENCHANTED_SPONGE:1",
+          "A2": "ENCHANTED_SPONGE:1",
+          "A3": "ENCHANTED_SPONGE:1",
+          "B1": "ENCHANTED_SPONGE:1",
+          "B2": "",
+          "B3": "ENCHANTED_SPONGE:1",
+          "C1": "ENCHANTED_SPONGE:1",
+          "C2": "ENCHANTED_SPONGE:1",
+          "C3": "ENCHANTED_SPONGE:1",
+          "type": "crafting",
+          "count": 1,
+          "overrideOutputId": "SEA_CREATURE_TALISMAN"
+        }
+      ]
+    },
+    "SEA_CREATURE_RING": {
+      "internalname": "SEA_CREATURE_RING",
+      "crafttext": "Requires: Sponge VI",
+      "replaceRecipes": true,
+      "recipes": [
+        {
+          "A1": "ENCHANTED_SPONGE:2",
+          "A2": "ENCHANTED_SPONGE:2",
+          "A3": "ENCHANTED_SPONGE:2",
+          "B1": "ENCHANTED_SPONGE:2",
+          "B2": "SEA_CREATURE_TALISMAN:1",
+          "B3": "ENCHANTED_SPONGE:2",
+          "C1": "ENCHANTED_SPONGE:2",
+          "C2": "ENCHANTED_SPONGE:2",
+          "C3": "ENCHANTED_SPONGE:2",
+          "type": "crafting",
+          "count": 1,
+          "overrideOutputId": "SEA_CREATURE_RING"
+        }
+      ]
+    },
+    "MUSIC_PANTS": {
+      "internalname": "MUSIC_PANTS",
+      "crafttext": "Requires: Sponge VII",
+      "replaceRecipes": true,
+      "recipes": [
+        {
+          "A1": "ENCHANTED_SPONGE:8",
+          "A2": "JUKEBOX:1",
+          "A3": "ENCHANTED_SPONGE:8",
+          "B1": "ENCHANTED_SPONGE:8",
+          "B2": "",
+          "B3": "ENCHANTED_SPONGE:8",
+          "C1": "ENCHANTED_SPONGE:8",
+          "C2": "",
+          "C3": "ENCHANTED_SPONGE:8",
+          "type": "crafting",
+          "count": 1,
+          "overrideOutputId": "MUSIC_PANTS"
+        }
+      ]
     }
   }
 }
