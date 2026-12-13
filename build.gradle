@@ -4,7 +4,22 @@ plugins {
 }
 
 group = project.maven_group
-version = project.mod_version
+
+// No version numbers to bump: the version is the build number, the number of commits on the branch (git rev-list
+// --count HEAD), so every push to main gets the next one and GitHub releases it as "Build <n>". Without git it falls
+// back to mod_version.
+def gitText(List<String> args) {
+    try {
+        def process = (['git'] + args).execute(null, projectDir)
+        def out = process.inputStream.getText('UTF-8')
+        process.waitFor()
+        return process.exitValue() == 0 ? out : ''
+    } catch (Exception ignored) {
+        return ''
+    }
+}
+def buildNumber = gitText(['rev-list', '--count', 'HEAD']).trim()
+version = buildNumber ==~ /\d+/ ? buildNumber : project.mod_version
 
 base {
     archivesName = project.archives_base_name
@@ -233,14 +248,104 @@ tasks.register('downloadNopoEmojiAssets') {
 
 tasks.named('sourcesJar') { dependsOn tasks.named('downloadNopoEmojiAssets') }
 
+// The changelog in the jar: "## Unreleased" in CHANGELOG.md becomes one "## <build> — <date>" section per build, each
+// line under the build that first had it (git blame finds the commit that added the line, and the build-<n> release
+// tags on the branch say which build that commit went out in). Lines not released yet, or not committed, go under this
+// build. /s2 log and /s2 whatsnew read these sections, so nobody writes version headings by hand.
+tasks.register('generateChangelog') {
+    def source = rootProject.file('CHANGELOG.md')
+    def out = layout.buildDirectory.file('generated/sky2m-changelog/CHANGELOG.md')
+    def thisBuild = version.toString()
+    inputs.file(source)
+    inputs.property('build', thisBuild)
+    // The tags and commits behind the grouping aren't inputs Gradle can see, so always run (it takes a moment).
+    outputs.upToDateWhen { false }
+    outputs.file(out)
+    doLast {
+        List<String> lines = source.getText('UTF-8').replace('\r\n', '\n').split('\n', -1) as List<String>
+        int start = lines.findIndexOf { it.trim() == '## Unreleased' }
+        String text
+        if (start < 0) {
+            text = lines.join('\n')
+        } else {
+            int end = lines.findIndexOf(start + 1) { it.startsWith('## ') }
+            if (end < 0) end = lines.size()
+            // The commit that added each line (git blame; 0000... for a line not committed yet).
+            Map<Integer, String> commitOf = [:]
+            String current = null
+            Integer finalLine = null
+            gitText(['blame', '--line-porcelain', '--', 'CHANGELOG.md']).split('\n').each { String row ->
+                def header = row =~ /^([0-9a-f]{40}) \d+ (\d+)/
+                if (header.find()) {
+                    current = header.group(1)
+                    finalLine = header.group(2) as Integer
+                } else if (row.startsWith('\t') && finalLine != null) {
+                    commitOf[finalLine - 1] = current
+                }
+            }
+            // build-<n> tags on the first-parent history, oldest first: each commit goes out in the next tagged build.
+            Map<String, String> buildOfCommit = [:]
+            Map<String, String> dateOfBuild = [:]
+            List<String> pending = []
+            String firstBuild = null
+            gitText(['log', '--first-parent', '--reverse', '--format=%H%x09%cs%x09%D', '--decorate-refs=refs/tags/build-*', 'HEAD'])
+                .split('\n').each { String row ->
+                    if (row.isBlank()) return
+                    def parts = row.split('\t', -1)
+                    pending << parts[0]
+                    def tag = parts.length > 2 ? (parts[2] =~ /tag: build-(\d+)/) : null
+                    if (tag != null && tag.find()) {
+                        String n = tag.group(1)
+                        if (firstBuild == null) firstBuild = n
+                        dateOfBuild[n] = parts[1]
+                        pending.each { buildOfCommit[it] = n }
+                        pending = []
+                    }
+                }
+            dateOfBuild[thisBuild] = new Date().format('yyyy-MM-dd')
+            // A line from a commit that was merged in (not on the first-parent history) went out in the first build.
+            Closure<String> buildOf = { String commit ->
+                if (commit == null || commit ==~ /0+/) return thisBuild
+                if (buildOfCommit.containsKey(commit)) return buildOfCommit[commit]
+                return firstBuild ?: thisBuild
+            }
+            // build -> section title -> entries, keeping the order the sections and entries are written in.
+            Map<String, Map<String, List<String>>> byBuild = [:]
+            String section = 'Changed'
+            for (int i = start + 1; i < end; i++) {
+                String line = lines[i]
+                if (line.startsWith('### ')) section = line.substring(4).trim()
+                else if (line.startsWith('- ')) {
+                    String n = buildOf(commitOf[i])
+                    byBuild.computeIfAbsent(n) { [:] }.computeIfAbsent(section) { [] } << line
+                }
+            }
+            List<String> generated = []
+            byBuild.keySet().sort { a, b -> (b as long) <=> (a as long) }.each { String n ->
+                generated << ('## ' + n + ' \u2014 ' + (dateOfBuild[n] ?: '')) << ''
+                byBuild[n].each { String title, List<String> entries ->
+                    generated << ('### ' + title)
+                    generated.addAll(entries)
+                    generated << ''
+                }
+            }
+            text = (lines.subList(0, start) + generated + lines.subList(end, lines.size())).join('\n')
+        }
+        def file = out.get().asFile
+        file.parentFile.mkdirs()
+        file.setText(text, 'UTF-8')
+    }
+}
+
 processResources {
     dependsOn tasks.named('downloadNopoEmojiAssets')
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {
         expand 'version': project.version
     }
-    // /s2 log reads the changelog from the jar.
-    from(rootProject.file('CHANGELOG.md')) {
+    // /s2 log reads the changelog from the jar: CHANGELOG.md with its Unreleased lines grouped by build.
+    dependsOn tasks.named('generateChangelog')
+    from(layout.buildDirectory.dir('generated/sky2m-changelog')) {
         into 'assets/sky2m'
     }
 }

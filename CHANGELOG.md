@@ -2,7 +2,7 @@
 
 All notable changes to Sky2M are listed here, newest first.
 
-## 1.0.5
+## Unreleased
 
 ### Added
 - Add Line to Waypoint for Diana burrows and guesses (Events > Diana > Burrows): a line from your crosshair to the nearest waypoint or to all of them, in the waypoint's colour. Off by default.
@@ -31,6 +31,103 @@ All notable changes to Sky2M are listed here, newest first.
 - Fruit Digging helper (Events > Carnival > Fruit Digging, off by default): during a game it shows each dig's hint above its cell (bombs nearby, Treasure and Anchor fruit), the fruit found, a HUD of the fruit, bombs and rum still hidden, and the best cell to dig next with which shovel mode and its bomb chance. Move the HUDs in `/s2 gui`.
 - Carnival Quick Start (Events > Carnival, off by default): click a game NPC again while its options are in chat to start the game straight away.
 - Zombie Shootout lamp timer (Events > Carnival > Zombie Shootout, on with Zombie Shootout): a HUD with how long a lit Redstone Lamp stays lit, the lamp highlighted in red, and an optional line to it.
+
+### Changed
+- Replace version numbers with build numbers: every update is a numbered build ("Build 1185"), released as soon as it's made. Update Notifications, /s2 log and /s2 whatsnew use them, and the new Update Channel setting (General) picks Every Build or only builds marked Stable.
+- Make the three waypoint managers tabs of one screen: /s2 wp now has Area Waypoints, Groups (the /s2 waypoints editor, which gets an Area Waypoints button back) and Ordered Routes (/sho list).
+- Move Value Breakdown (Panel, Tooltip, Screen) into Inventory > Item Price Tooltip, next to Estimated Item Value.
+- Move Croesus Overlay into Dungeons > Chest Profit, next to Croesus Solver (they draw the same list).
+- Move Terminal Timers and Team Melody into Dungeons > F7/M7, next to Terminal Progress.
+- Move Death Recap into Dungeons > Death Tracker, the Run Summary card into Dungeons > Timers and Alerts > Run History (as Summary Card), and Boss Phase Notes into Dungeons > Boss Phases. The Run Recap page is gone.
+- Put Mouse Reset and Mouse Lock together in one Inventory > Mouse section.
+- Move Low Health & Mana next to Status Bars in Gui, Party Shortcuts next to Party Commands in Misc, Calendar Time to Real Time next to the Event Calendar, and Shopping List next to the Recipe HUD.
+- Replace Enchant Parsing's five "Use Advanced <tier> Color?" switches with one Use Advanced Colours switch. Tiers you hadn't switched keep their colour.
+- Replace Tooltip Scroll's Use Left Shift with the Horizontal Movement Key: if it was on, that key is now Left Shift.
+- Merge Item Cooldowns, Ability Timers, the Pickaxe Ability HUD and Ready Alert (now Ready Title), Class Cooldowns and the Rag Axe timers into one Inventory > Cooldowns section, with one Ready Sound for item cooldowns, ability timers and the pickaxe ability. Your settings carry over.
+- Merge Chat Filters into Spam Filters as one Chat > Chat Filters section. Lobby Joins, Ads, Watchdog & Announcements, Warping, Mystery Boxes and Ability Spam are now Show / Hide / Side Chat like the rest, and Your Own Filters and Ad Words came along. Filters you had on stay hidden.
+- Split the Chat settings into Chat Window (current chat, history, scrolling, tabs, Side Chat, Copy Chat), Filters & Compacting, and Chat Tweaks.
+- Move the fishing Rare Drops alerts and the Diana Rare Drop Announcer into Combat > Rare Drops (as Fishing Drops and Diana Drops), next to copying drops and the RNG totem animation.
+- Merge Chat Waypoints, Auto Chat Waypoints, Area Waypoints and Ordered Waypoints into one Misc > Waypoints section.
+- Merge Foraging's Highlight Birries and Highlight Hideonleaf into Hunting > Mob Highlights, which already highlights them (and Hideonsun and Invisibug). If you had them on, they stay on with your colour.
+- Merge Farming pest settings into one Farming > Pests section: Spawn Timer, Spawn Alerts, Pest Finder, Pest Highlight, and Traps, Profit and Spray. Saved settings move with them.
+- Merge every "level as stack size" setting into Gui > Slot Labels: Skill Level (was Skills > Skill Level As Stack Size), HOTM and HOTF Perk Level (were in Mining), and Party Finder Floor (was Floor As Stack Size).
+- Simplify Skill Progress: the seven Overflow toggles are now one Overflow Levels setting and the six Custom Goal toggles one Custom Goals setting, used everywhere. The progress bar has one Width and Height instead of separate Textured Bar and Regular Bar sizes.
+- Move Speed Display into Status Bars as Speed Number. It still works without Status Bars turned on.
+- Move Diana achievements into Misc > Sky2M Achievements as its Diana section.
+- Sky2M chat mentions now use the Chat > Mentions sound (Play Sound, Sound, Volume) instead of their own Mention Sound and Mention Volume.
+- Move Chat Emotes into the Chat > Emojis section with the other emoji settings.
+- Merge the Pets menu Show Pet Level setting into Gui > Slot Labels > Pet Level (now on by default). The two Overflow Pet Levels settings are now one, under Pets, used by the Pets menu, the pet HUD and tooltips.
+- Merge Longer Chat History and Unlimited Chat History into one Chat History slider (100 to 10,000 lines; all the way right keeps every line).
+- Merge Misc > Random into QoL > Visual Tweaks: Low Fire, Fire Offset, Hide Explosions and Hide Block Break Particles moved there. Remove All Fog is now Visual Tweaks > Remove Fog, which also clears water, lava, powder snow, darkness and blindness fog.
+- Sack Display: hovering an item in the sack menu highlights its row in the panel green, and scrolls the panel to it when it's out of view. Hovering a row in the panel highlights that item in the sack menu.
+- Add the cost of the next 10 levels (what Shift-click upgrades) to the HOTM Powder Cost Tooltip.
+- Compress the Gemstones Sack in the Sack Display to one row per gemstone: its Flawless-Fine-Flawed-Rough counts and what they're all worth, instead of a row per quality plus a total row that counted the gems twice.
+- Compact Powder takes your powder bonus from the Heart of the Mountain item in /hotm ("+29% more powder"), which fixes the true powder coming out too low (+10% for a +29% bonus). It is saved with the current Sky Mall buff, so it stays right after a relaunch without reopening /hotm.
+- Get ready for SkyBlock 0.27.4 / 0.28 (Tier 5 Wolf Slayer, Fishing Outpost, Mining Remastered): Tier 5 Sven Packmaster (and its Packmaster Soul phase) is known to slayer times, PBs, leaderboards, RNG meter, boss profit (100k quest cost) and cocoon alerts; the new Restless Cave counts as a Sven area; the Water Hydra is now a Mythic sea creature; the Epic Bait and Legendary Bait renames are hidden by the GOOD CATCH spam filter; the Golemforge counts as a mining island for the Pickaxe Ability HUD, Precision Mining and Command Keys (`golemforge`).
+- The `mining` Command Keys condition now also covers the Gold Mine, Deep Caverns and the Golemforge.
+- `/s2 rng`: the Pet drop note says Beastmaster Crests give Pet Growth instead of Pet Luck after the Pet Luck revamp; the formula is unchanged.
+- Copy Rare Drops copies drops that come together (a mob dropping several items) as one copy, one drop per line, instead of each replacing the last. The chat preview names each drop as it is added.
+- Sack Display: the panel now sits left of the sack menu (Panel Side to put it back on the right), and Panel Background turns its background off. The hovered item's Estimated Item Value moves to the other side when the panel is in its way.
+- Updated for the Magic Find Rework (SkyBlock 0.27.3). `/s2 rng` now applies Magic Find to every mob drop (not just drops under 5%), caps it at 500, and shows the average number of drops when your chance goes over 100% (like x1.50 each). Looting and Luck are part of Magic Find now, so their boxes are gone; enter your total Magic Find.
+- RARE DROP messages with Magic Find written without a % or with a decimal (like `(+212.5 ✯ Magic Find)`) are still read by the Diana tracker, Fishing rare drops and the Ghost tracker.
+- The Diana achievement for Looting V on a Daedalus Axe also counts Looting VI and VII.
+- `/s2 greenhouse paste` shows the SkyMutations layout on your greenhouse plot instead of a screen, like Skyblocker's: each spot still to plant gets a box in the crop's colour with its name, a wrong crop a red box and a mutation spot a green outline, and spots planted right show nothing. `/s2 greenhouse rotate left|right`, `mirror` and `clear`; `/s2 greenhouse` still opens the grid. Turn off Greenhouse Paste In World (Garden) for the screen as before.
+
+### Removed
+- Remove Revert Master Stars and Pack Disabler. Its item table still provides profile viewer icons for new items.
+- Remove Rival Alerts and the Weekly Rival Recap. The Rival HUD stays.
+- Remove the Translator (Click to Translate and the Translate Button).
+- Remove the DVD Screensaver and the Trail.
+
+### Fixed
+- Fix all text sometimes turning into boxes after leaving a server, until the next server join or restart.
+- Fix the Metal Detector Solver doing nothing in most of the Mines of Divan: it now finds the middle from the Keepers anywhere in the Mines, tells you when it can't, knows three more chest spots, and finds the right middle near the Jade Crystal.
+- Fix the delete (red X) buttons in /s2 keys showing blank.
+- Fix the game crashing when a pet lands in your hotbar (a pet drop) with Slot Labels' pet level on.
+- Fix Custom Skies crashing the game on 26.3 (or turning itself off) the first time a sky texture loaded.
+- Fix Custom Skies showing a pack's night sky all day: a layer with an end of fade out but no start (most packs' stars) now fades out like in OptiFine, Replace layers no longer pop in at full strength when their fade starts, packs without an axis turn the right way, and the cube's edges no longer show lines.
+- Fix Item List recipes 0.28 changed that the NEU repo still has the old way: every Fishing Sack (now Raw Cod and Lily Pads), Sea Creature Talisman and Ring (Enchanted Sponge) and Stereo Pants (Enchanted Sponge and a Jukebox).
+- Fix /pv showing too much Available and Total powder: the Mithril, Gemstone and Glacite Powder spent on Core of the Mountain (which can't be refunded) now comes off both, so Available matches the game.
+- Fix the /pv Wardrobe: every set sat one slot to the right (the first slot empty, the 9th set on a page of its own), and the set being worn was missing. It now shows in its slot, like the in-game wardrobe.
+- Fix the Powder Tracker and Mining Events HUD still showing 2x Powder for a minute or two after it ended: the "2X POWDER ENDED!" message now ends it straight away.
+- Fix the Visitor Reward Warning's grey box and outline showing on top of item tooltips in a visitor's menu.
+- Fix a new visitor ("NEW!" in the tab list) being announced again when you open its menu, and showing "?" for its items in the visitors HUD.
+- Fix the NPC Sell Price on a sack item showing the price of one instead of everything stored, like the Bazaar lines.
+- Fix 2x Powder being missed on some chests (Compact Powder, Powder Tracker) while the boss bar showed other text between the event.
+- Fix Compact Bestiary dropping the first digit of a two-digit milestone ("BESTIARY MILESTONE 6➡27" instead of 26➡27).
+- Fix the Item Pickup Log showing Prehistoric Eggs, hatched Armadillos and other items that change rarity in the wrong colour (eggs in Legendary gold): items use the rarity in their own lore, found anywhere in an egg's lore, and a hatching egg and its Armadillo the rarity from the hatch message.
+- Fix Compact Powder showing every rare reward in Epic purple: a Common Prehistoric Egg (and the rest) now keeps the rarity colour from the chest message.
+- Fix the Powder Tracker counting chat lines that weren't chest loot (like recipes): only the chest's own reward message counts now.
+- Fix pets the NEU repo doesn't have yet (like the Gold Golem) showing as a bone in the Profile Viewer: a pet missing at its rarity uses its head from another rarity, and the heads of your pets are learned when you open /pets (or see a pet item), so they show from then on.
+- Fix the Item List showing the old pet drops from before 0.28: Bal, Enderman, Flying Fish, Ghoul, Magma Cube, Megalodon, Scatha, Slug, Squid and Tarantula pets now drop as Common (e.g. Scatha 0.75%, Loch Emperor 5%, Magma Boss 2.5%, Great White Shark 2.5%, Inkling 0.5%), the missing Common / Uncommon / Rare pets are in the Item List, and every pet's Kat upgrades up to Legendary use the new costs (Hound too). The Scatha Tracker counts Common pet drops and shows the older Rare / Epic / Legendary counts only when you have any.
+- Fix Click to Translate (Chat > Translator) doing nothing: clicking a player's message text now translates it even where Hypixel put its own click on the whole line (the name still opens their profile), the click no longer breaks on symbols in the message, public chat with a symbol after the name (♲) can be translated, MyMemory is tried when Google Translate fails, and a failed translation now says so in chat. The [T] button after each message (Translate Button) is now off, also for existing settings.
+- Fix Powder Chests sometimes missing a treasure chest: a chest on the block you just mined was dropped before Minecraft showed it, and right after "You uncovered a treasure chest!" the blocks around you are now checked for the new chest too.
+- Fix the game slowly filling its memory and stuttering more and more the longer it runs: with Revert Master Stars on, every item name seen was kept in memory.
+- Fix protected items being blocked in the Loadouts Reclaim menu and in the Wardrobe or Equipment opened from a Loadout: a menu whose Go Back arrow leads to Loadouts, the Wardrobe or another item menu now counts as safe.
+- Fix the Command Keys profile you switch to going back to the default after a restart: a profile you pick becomes the default for multiplayer (or singleplayer, in a world) and is used on this server from then on.
+- Fix Slayer Items on Ground labels showing all in white: the amount, the name in its rarity colour and the price in gold now show, bigger, on a dark backing, and growing a little with distance.
+- Fix the game crashing when you open an item in /s2 portfolio that has no repo icon (enchanted books, shards, runes, pets), and give every portfolio item its icon (pet skins and runes too, from the NEU repo).
+- Fix enchanted books on profit trackers showing as "Enchanted Book" or their id: they now show the enchant and level ("Pyroclasm 6"), with Magmarizer under its current name, Pyroclasm.
+- Fix profit trackers missing enchanted books, runes and pets on their drop lists (Pyroclasm, Fire Protection, Charm, Guardian and Squid pets, foraging books and runes, and the farming and mining lists). Pyroclasm books added by hand before now show their price.
+- Fix the Dragon tracker never counting Ender Dragon pets or dragon shards.
+- Fix the Gemstone, Diana, Ender Node and Dragon trackers missing items you pick up from your stash by clicking the chat message.
+- Fix Glacite Mineshaft corpse loot leaving out enchanted books and shards (no price), and the Ender Node tracker giving Magical Runes no value.
+- Fix Sky2M adding to Mojang's login limit (status 429, which stops you joining servers): the profile viewer no longer signs in at every launch and keeps its sign-in for 23 hours across restarts, and after a refused Mojang login it waits (1 minute, up to 10) before trying again.
+- Fix profit trackers counting items you buy on the Auction House or Bazaar, and missing items you pick up from your stash by clicking the chat message.
+- Fix lines through bold text with the Inter font (HUD titles, sea creature names).
+- Fix dyed leather armour showing as plain brown in the Item List, recipes and profit trackers.
+- Fix the skill average on your nametag and in the profile viewer: it now matches Hypixel's Your Skills menu (whole levels, Hunting included), and Taming is capped by the pet types you've sacrificed.
+- Sack Display no longer covers the hovered item's tooltip.
+- Missing Accessories (`/s2 mp`) and the accessory tooltip read the new Accessory Bag again (0.27.3 titles it "(1/6) Accessory Bag"), and read your total from "Accessory Power", Hypixel's new name for Magical Power. SPECIAL accessories now count as 0, as on Hypixel, and the Rift Prism is listed as an accessory to own instead of being skipped. `/s2 mp` says Accessory Power (AP) instead of Magical Power (MP).
+- Item List: the Catacombs Gobbler's recipe (14 Wither Catalysts and a Devourer) now shows. Sky2M-REPO can now add a recipe to an item NotEnoughUpdates has without one.
+- Item List: the new Personal Compactors for each skill (Farming, Mining, Combat, Foraging, Fishing and Husbandry) now show, with their recipes and the collection that unlocks them. Items Hypixel adds before NotEnoughUpdates has them can now be added from Sky2M-REPO.
+- Fix the location being empty when Hypixel's sidebar shows its new pin icon instead of ⏣ (as at the Carnival), which hid location-based features like Carnival Goals. The location line is now a Sky2M-REPO pattern, so a new icon can be fixed without an update.
+- Fix the location (the sidebar's ⏣ line) sometimes being empty when Hypixel sends more than one SKYBLOCK scoreboard, which hid location-based HUDs like Carnival Goals. `/s2 debug` now lists the scoreboard objectives.
+- Fix Carnival Goals never updating from the Carnival Goals menu: goals are now found by their wording anywhere in an item's description, whatever its icon, and an unrecognised menu is written to the game log.
+
+## 1.0.5
+
+### Added
 - Adaptive Routes (Dungeons > Secrets and Routes > Waypoints & Routes, off by default): learns from how you clear rooms on your own. Each clear counts towards the route you followed, a new secret order is saved as a learned route, and the room shows the route you're usually fastest on. Learned routes have your secrets, levers and walked line, but not your pearls, warps or superbooms. A HUD shows the route and your usual time; `/s2 route adaptive` lists a room's numbers and `/s2 route adaptive reset` forgets them. Needs Room Personal Bests.
 - Copy Chat colours: hold Left Ctrl and press the Copy Message Key to copy a message with its colours as `&c` codes. Codes in a Sky2M chat message (`/s2c`) now show as colours, for anyone on this version or newer.
 - Timer (`/s2 timer`): a countdown or stopwatch with its own GUI. Type a time or press a preset and Start. A HUD shows it only while it's on, and a countdown ends with a title, a ding and a chat line. Pause and Stop are in the GUI, and you can move the HUD in `/s2 gui`. A running timer isn't kept when the game closes.
@@ -142,44 +239,6 @@ All notable changes to Sky2M are listed here, newest first.
 - Portfolio: set a row's quantity yourself with the Qty box instead of it being counted (leave it empty and Set qty to count again), and enter copies bought at different prices as "2x1.5m + 1x1.2m" in the buy box; profit uses their average.
 
 ### Changed
-- Make the three waypoint managers tabs of one screen: /s2 wp now has Area Waypoints, Groups (the /s2 waypoints editor, which gets an Area Waypoints button back) and Ordered Routes (/sho list).
-- Move Value Breakdown (Panel, Tooltip, Screen) into Inventory > Item Price Tooltip, next to Estimated Item Value.
-- Move Croesus Overlay into Dungeons > Chest Profit, next to Croesus Solver (they draw the same list).
-- Move Terminal Timers and Team Melody into Dungeons > F7/M7, next to Terminal Progress.
-- Move Death Recap into Dungeons > Death Tracker, the Run Summary card into Dungeons > Timers and Alerts > Run History (as Summary Card), and Boss Phase Notes into Dungeons > Boss Phases. The Run Recap page is gone.
-- Put Mouse Reset and Mouse Lock together in one Inventory > Mouse section.
-- Move Low Health & Mana next to Status Bars in Gui, Party Shortcuts next to Party Commands in Misc, Calendar Time to Real Time next to the Event Calendar, and Shopping List next to the Recipe HUD.
-- Replace Enchant Parsing's five "Use Advanced <tier> Color?" switches with one Use Advanced Colours switch. Tiers you hadn't switched keep their colour.
-- Replace Tooltip Scroll's Use Left Shift with the Horizontal Movement Key: if it was on, that key is now Left Shift.
-- Merge Item Cooldowns, Ability Timers, the Pickaxe Ability HUD and Ready Alert (now Ready Title), Class Cooldowns and the Rag Axe timers into one Inventory > Cooldowns section, with one Ready Sound for item cooldowns, ability timers and the pickaxe ability. Your settings carry over.
-- Merge Chat Filters into Spam Filters as one Chat > Chat Filters section. Lobby Joins, Ads, Watchdog & Announcements, Warping, Mystery Boxes and Ability Spam are now Show / Hide / Side Chat like the rest, and Your Own Filters and Ad Words came along. Filters you had on stay hidden.
-- Split the Chat settings into Chat Window (current chat, history, scrolling, tabs, Side Chat, Copy Chat), Filters & Compacting, and Chat Tweaks.
-- Move the fishing Rare Drops alerts and the Diana Rare Drop Announcer into Combat > Rare Drops (as Fishing Drops and Diana Drops), next to copying drops and the RNG totem animation.
-- Merge Chat Waypoints, Auto Chat Waypoints, Area Waypoints and Ordered Waypoints into one Misc > Waypoints section.
-- Merge Foraging's Highlight Birries and Highlight Hideonleaf into Hunting > Mob Highlights, which already highlights them (and Hideonsun and Invisibug). If you had them on, they stay on with your colour.
-- Merge Farming pest settings into one Farming > Pests section: Spawn Timer, Spawn Alerts, Pest Finder, Pest Highlight, and Traps, Profit and Spray. Saved settings move with them.
-- Merge every "level as stack size" setting into Gui > Slot Labels: Skill Level (was Skills > Skill Level As Stack Size), HOTM and HOTF Perk Level (were in Mining), and Party Finder Floor (was Floor As Stack Size).
-- Simplify Skill Progress: the seven Overflow toggles are now one Overflow Levels setting and the six Custom Goal toggles one Custom Goals setting, used everywhere. The progress bar has one Width and Height instead of separate Textured Bar and Regular Bar sizes.
-- Move Speed Display into Status Bars as Speed Number. It still works without Status Bars turned on.
-- Move Diana achievements into Misc > Sky2M Achievements as its Diana section.
-- Sky2M chat mentions now use the Chat > Mentions sound (Play Sound, Sound, Volume) instead of their own Mention Sound and Mention Volume.
-- Move Chat Emotes into the Chat > Emojis section with the other emoji settings.
-- Merge the Pets menu Show Pet Level setting into Gui > Slot Labels > Pet Level (now on by default). The two Overflow Pet Levels settings are now one, under Pets, used by the Pets menu, the pet HUD and tooltips.
-- Merge Longer Chat History and Unlimited Chat History into one Chat History slider (100 to 10,000 lines; all the way right keeps every line).
-- Merge Misc > Random into QoL > Visual Tweaks: Low Fire, Fire Offset, Hide Explosions and Hide Block Break Particles moved there. Remove All Fog is now Visual Tweaks > Remove Fog, which also clears water, lava, powder snow, darkness and blindness fog.
-- Sack Display: hovering an item in the sack menu highlights its row in the panel green, and scrolls the panel to it when it's out of view. Hovering a row in the panel highlights that item in the sack menu.
-- Add the cost of the next 10 levels (what Shift-click upgrades) to the HOTM Powder Cost Tooltip.
-- Compress the Gemstones Sack in the Sack Display to one row per gemstone: its Flawless-Fine-Flawed-Rough counts and what they're all worth, instead of a row per quality plus a total row that counted the gems twice.
-- Compact Powder takes your powder bonus from the Heart of the Mountain item in /hotm ("+29% more powder"), which fixes the true powder coming out too low (+10% for a +29% bonus). It is saved with the current Sky Mall buff, so it stays right after a relaunch without reopening /hotm.
-- Get ready for SkyBlock 0.27.4 / 0.28 (Tier 5 Wolf Slayer, Fishing Outpost, Mining Remastered): Tier 5 Sven Packmaster (and its Packmaster Soul phase) is known to slayer times, PBs, leaderboards, RNG meter, boss profit (100k quest cost) and cocoon alerts; the new Restless Cave counts as a Sven area; the Water Hydra is now a Mythic sea creature; the Epic Bait and Legendary Bait renames are hidden by the GOOD CATCH spam filter; the Golemforge counts as a mining island for the Pickaxe Ability HUD, Precision Mining and Command Keys (`golemforge`).
-- The `mining` Command Keys condition now also covers the Gold Mine, Deep Caverns and the Golemforge.
-- `/s2 rng`: the Pet drop note says Beastmaster Crests give Pet Growth instead of Pet Luck after the Pet Luck revamp; the formula is unchanged.
-- Copy Rare Drops copies drops that come together (a mob dropping several items) as one copy, one drop per line, instead of each replacing the last. The chat preview names each drop as it is added.
-- Sack Display: the panel now sits left of the sack menu (Panel Side to put it back on the right), and Panel Background turns its background off. The hovered item's Estimated Item Value moves to the other side when the panel is in its way.
-- Updated for the Magic Find Rework (SkyBlock 0.27.3). `/s2 rng` now applies Magic Find to every mob drop (not just drops under 5%), caps it at 500, and shows the average number of drops when your chance goes over 100% (like x1.50 each). Looting and Luck are part of Magic Find now, so their boxes are gone; enter your total Magic Find.
-- RARE DROP messages with Magic Find written without a % or with a decimal (like `(+212.5 ✯ Magic Find)`) are still read by the Diana tracker, Fishing rare drops and the Ghost tracker.
-- The Diana achievement for Looting V on a Daedalus Axe also counts Looting VI and VII.
-- `/s2 greenhouse paste` shows the SkyMutations layout on your greenhouse plot instead of a screen, like Skyblocker's: each spot still to plant gets a box in the crop's colour with its name, a wrong crop a red box and a mutation spot a green outline, and spots planted right show nothing. `/s2 greenhouse rotate left|right`, `mirror` and `clear`; `/s2 greenhouse` still opens the grid. Turn off Greenhouse Paste In World (Garden) for the screen as before.
 - Party command `!kick` also works as `!k`, and `!k` or `!kick` with no name kicks the player who sent it (never you).
 - Auto Kick's requirements have their own screen, like `/s2 hour`: open it with the Requirements button in the Party Finder Stats settings or `/s2 autokick [floor]` (`/s2 pfreq` still works). Click through the Default and F1-F7 / M1-M7, and type the slowest S+ as a time like `1:25`, the minimum Catacombs, secrets (`15k`) and magical power. Typing in a floor's boxes gives it its own requirements; floors without their own use the Default, which also picks the floor whose S+ it checks. Your old slider settings become the Default, and the sliders and Per-Floor Requirements setting are gone.
 - Fabric Language Kotlin is no longer bundled inside Sky2M, so install it as its own mod (Sky2M won't start without it and the loader says so). The jar is about half the size (31 MB to 16 MB): dungeon room data is stored more compactly and the mod's code leaves out debugger-only data. Nothing else changes.
@@ -252,59 +311,11 @@ All notable changes to Sky2M are listed here, newest first.
 - Livid Finder points to the real Livid straight away: it's picked the moment the wool changes or she spawns (it used to check once a second), and shown while you're blind too.
 
 ### Removed
-- Remove Revert Master Stars and Pack Disabler. Its item table still provides profile viewer icons for new items.
-- Remove Rival Alerts and the Weekly Rival Recap. The Rival HUD stays.
-- Remove the Translator (Click to Translate and the Translate Button).
-- Remove the DVD Screensaver and the Trail.
 - Remove the Dungeon Sim's M6 Terracottas that kept rising during Sadan's Giants phase.
 - Remove the Dungeon Sim's Angry Archaeologist's Harming potions (Hypixel's has none).
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
-- Fix all text sometimes turning into boxes after leaving a server, until the next server join or restart.
-- Fix the Metal Detector Solver doing nothing in most of the Mines of Divan: it now finds the middle from the Keepers anywhere in the Mines, tells you when it can't, knows three more chest spots, and finds the right middle near the Jade Crystal.
-- Fix the delete (red X) buttons in /s2 keys showing blank.
-- Fix the game crashing when a pet lands in your hotbar (a pet drop) with Slot Labels' pet level on.
-- Fix Custom Skies crashing the game on 26.3 (or turning itself off) the first time a sky texture loaded.
-- Fix Custom Skies showing a pack's night sky all day: a layer with an end of fade out but no start (most packs' stars) now fades out like in OptiFine, Replace layers no longer pop in at full strength when their fade starts, packs without an axis turn the right way, and the cube's edges no longer show lines.
-- Fix Item List recipes 0.28 changed that the NEU repo still has the old way: every Fishing Sack (now Raw Cod and Lily Pads), Sea Creature Talisman and Ring (Enchanted Sponge) and Stereo Pants (Enchanted Sponge and a Jukebox).
-- Fix /pv showing too much Available and Total powder: the Mithril, Gemstone and Glacite Powder spent on Core of the Mountain (which can't be refunded) now comes off both, so Available matches the game.
-- Fix the /pv Wardrobe: every set sat one slot to the right (the first slot empty, the 9th set on a page of its own), and the set being worn was missing. It now shows in its slot, like the in-game wardrobe.
-- Fix the Powder Tracker and Mining Events HUD still showing 2x Powder for a minute or two after it ended: the "2X POWDER ENDED!" message now ends it straight away.
-- Fix the Visitor Reward Warning's grey box and outline showing on top of item tooltips in a visitor's menu.
-- Fix a new visitor ("NEW!" in the tab list) being announced again when you open its menu, and showing "?" for its items in the visitors HUD.
-- Fix the NPC Sell Price on a sack item showing the price of one instead of everything stored, like the Bazaar lines.
-- Fix 2x Powder being missed on some chests (Compact Powder, Powder Tracker) while the boss bar showed other text between the event.
-- Fix Compact Bestiary dropping the first digit of a two-digit milestone ("BESTIARY MILESTONE 6➡27" instead of 26➡27).
-- Fix the Item Pickup Log showing Prehistoric Eggs, hatched Armadillos and other items that change rarity in the wrong colour (eggs in Legendary gold): items use the rarity in their own lore, found anywhere in an egg's lore, and a hatching egg and its Armadillo the rarity from the hatch message.
-- Fix Compact Powder showing every rare reward in Epic purple: a Common Prehistoric Egg (and the rest) now keeps the rarity colour from the chest message.
-- Fix the Powder Tracker counting chat lines that weren't chest loot (like recipes): only the chest's own reward message counts now.
-- Fix pets the NEU repo doesn't have yet (like the Gold Golem) showing as a bone in the Profile Viewer: a pet missing at its rarity uses its head from another rarity, and the heads of your pets are learned when you open /pets (or see a pet item), so they show from then on.
-- Fix the Item List showing the old pet drops from before 0.28: Bal, Enderman, Flying Fish, Ghoul, Magma Cube, Megalodon, Scatha, Slug, Squid and Tarantula pets now drop as Common (e.g. Scatha 0.75%, Loch Emperor 5%, Magma Boss 2.5%, Great White Shark 2.5%, Inkling 0.5%), the missing Common / Uncommon / Rare pets are in the Item List, and every pet's Kat upgrades up to Legendary use the new costs (Hound too). The Scatha Tracker counts Common pet drops and shows the older Rare / Epic / Legendary counts only when you have any.
-- Fix Click to Translate (Chat > Translator) doing nothing: clicking a player's message text now translates it even where Hypixel put its own click on the whole line (the name still opens their profile), the click no longer breaks on symbols in the message, public chat with a symbol after the name (♲) can be translated, MyMemory is tried when Google Translate fails, and a failed translation now says so in chat. The [T] button after each message (Translate Button) is now off, also for existing settings.
-- Fix Powder Chests sometimes missing a treasure chest: a chest on the block you just mined was dropped before Minecraft showed it, and right after "You uncovered a treasure chest!" the blocks around you are now checked for the new chest too.
-- Fix the game slowly filling its memory and stuttering more and more the longer it runs: with Revert Master Stars on, every item name seen was kept in memory.
-- Fix protected items being blocked in the Loadouts Reclaim menu and in the Wardrobe or Equipment opened from a Loadout: a menu whose Go Back arrow leads to Loadouts, the Wardrobe or another item menu now counts as safe.
-- Fix the Command Keys profile you switch to going back to the default after a restart: a profile you pick becomes the default for multiplayer (or singleplayer, in a world) and is used on this server from then on.
-- Fix Slayer Items on Ground labels showing all in white: the amount, the name in its rarity colour and the price in gold now show, bigger, on a dark backing, and growing a little with distance.
-- Fix the game crashing when you open an item in /s2 portfolio that has no repo icon (enchanted books, shards, runes, pets), and give every portfolio item its icon (pet skins and runes too, from the NEU repo).
-- Fix enchanted books on profit trackers showing as "Enchanted Book" or their id: they now show the enchant and level ("Pyroclasm 6"), with Magmarizer under its current name, Pyroclasm.
-- Fix profit trackers missing enchanted books, runes and pets on their drop lists (Pyroclasm, Fire Protection, Charm, Guardian and Squid pets, foraging books and runes, and the farming and mining lists). Pyroclasm books added by hand before now show their price.
-- Fix the Dragon tracker never counting Ender Dragon pets or dragon shards.
-- Fix the Gemstone, Diana, Ender Node and Dragon trackers missing items you pick up from your stash by clicking the chat message.
-- Fix Glacite Mineshaft corpse loot leaving out enchanted books and shards (no price), and the Ender Node tracker giving Magical Runes no value.
-- Fix Sky2M adding to Mojang's login limit (status 429, which stops you joining servers): the profile viewer no longer signs in at every launch and keeps its sign-in for 23 hours across restarts, and after a refused Mojang login it waits (1 minute, up to 10) before trying again.
-- Fix profit trackers counting items you buy on the Auction House or Bazaar, and missing items you pick up from your stash by clicking the chat message.
-- Fix lines through bold text with the Inter font (HUD titles, sea creature names).
-- Fix dyed leather armour showing as plain brown in the Item List, recipes and profit trackers.
-- Fix the skill average on your nametag and in the profile viewer: it now matches Hypixel's Your Skills menu (whole levels, Hunting included), and Taming is capped by the pet types you've sacrificed.
-- Sack Display no longer covers the hovered item's tooltip.
-- Missing Accessories (`/s2 mp`) and the accessory tooltip read the new Accessory Bag again (0.27.3 titles it "(1/6) Accessory Bag"), and read your total from "Accessory Power", Hypixel's new name for Magical Power. SPECIAL accessories now count as 0, as on Hypixel, and the Rift Prism is listed as an accessory to own instead of being skipped. `/s2 mp` says Accessory Power (AP) instead of Magical Power (MP).
-- Item List: the Catacombs Gobbler's recipe (14 Wither Catalysts and a Devourer) now shows. Sky2M-REPO can now add a recipe to an item NotEnoughUpdates has without one.
-- Item List: the new Personal Compactors for each skill (Farming, Mining, Combat, Foraging, Fishing and Husbandry) now show, with their recipes and the collection that unlocks them. Items Hypixel adds before NotEnoughUpdates has them can now be added from Sky2M-REPO.
-- Fix the location being empty when Hypixel's sidebar shows its new pin icon instead of ⏣ (as at the Carnival), which hid location-based features like Carnival Goals. The location line is now a Sky2M-REPO pattern, so a new icon can be fixed without an update.
-- Fix the location (the sidebar's ⏣ line) sometimes being empty when Hypixel sends more than one SKYBLOCK scoreboard, which hid location-based HUDs like Carnival Goals. `/s2 debug` now lists the scoreboard objectives.
-- Fix Carnival Goals never updating from the Carnival Goals menu: goals are now found by their wording anywhere in an item's description, whatever its icon, and an unrecognised menu is written to the game log.
 - Fix the profile viewer showing newer items as a barrier (Dead Plant in Sacks) or blank paper (Umber Key in Inventory): items the item lists can't draw now use Pack Disabler's item table, with Hypixel's model when its pack is loaded.
 - Fix HUDs drawn in a menu (Storage Value, Profit Tracker, Composter, Anita shop and others) missing from /s2 gui's On screen list: any HUD on your screen when you press the Edit HUDs key, or open /s2 gui, is there to move.
 - Fix Bazaar Order Colours not colouring enchanted book orders (like Legion I), and orders seen before the bazaar prices loaded staying uncoloured until the menu was reopened.

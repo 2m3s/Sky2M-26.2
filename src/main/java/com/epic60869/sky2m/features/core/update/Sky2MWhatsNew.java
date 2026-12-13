@@ -142,7 +142,7 @@ public final class Sky2MWhatsNew {
             .withClickEvent(new ClickEvent.RunCommand("s2 whatsnew"))
             .withHoverEvent(new HoverEvent.ShowText(Component.literal("See the new features and turn them on or off"))));
         Component message = Component.literal("[S2M] ").withStyle(ChatFormatting.LIGHT_PURPLE)
-            .append(Component.literal("Sky2M updated to " + installed + "! ")
+            .append(Component.literal("Sky2M updated to " + Sky2MChangelog.label(installed) + "! ")
                 .withStyle(ChatFormatting.GOLD))
             .append(button);
         Minecraft mc = Minecraft.getInstance();
@@ -188,20 +188,19 @@ public final class Sky2MWhatsNew {
     }
 
     /**
-     * Every section of every version newer than {@code since}, newest first, down to the installed version. When
-     * {@code since} is unknown, the installed version's (and anything listed above it, like "Unreleased").
+     * Every section newer than {@code since} and not newer than the installed build, newest first. Sections are
+     * builds ("1185") and old versions ("1.0.5"), compared by number, so a build with no changelog lines of its own
+     * still works as either end. When {@code since} is unknown, only the newest section up to the installed build.
      */
     private static void forEachSection(String sinceVersion, java.util.function.BiConsumer<Sky2MChangelog.Version, Sky2MChangelog.Section> each) {
         List<Sky2MChangelog.Version> versions = Sky2MChangelog.versions();
         String installed = Sky2MChangelog.installedVersion();
-        // A version that isn't in the changelog (a test build): only show what's new in this one.
-        String since = versions.stream().anyMatch(v -> v.name().equalsIgnoreCase(sinceVersion)) ? sinceVersion : "";
-        boolean reachedInstalled = false;
+        boolean known = sinceVersion != null && !sinceVersion.isBlank();
         for (Sky2MChangelog.Version version : versions) {
-            if (!since.isEmpty() && version.name().equalsIgnoreCase(since)) break;
-            if (reachedInstalled) break;
-            if (version.name().equalsIgnoreCase(installed)) reachedInstalled = since.isEmpty();
+            if (!installed.isEmpty() && Sky2MUpdateChecker.compare(version.name(), installed) > 0) continue;
+            if (known && Sky2MUpdateChecker.compare(version.name(), sinceVersion) <= 0) break;
             for (Sky2MChangelog.Section section : version.sections()) each.accept(version, section);
+            if (!known) break;
         }
     }
 

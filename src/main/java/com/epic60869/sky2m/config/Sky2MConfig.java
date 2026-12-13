@@ -50,9 +50,22 @@ public final class Sky2MConfig extends Config {
         public boolean whatsNewMessage = true;
 
         @Expose
-        @ConfigOption(name = "Update Notifications", desc = "Tell you in chat when a newer Sky2M version is out (\"New Sky2M Mod Version 1.2.3 --> 1.2.5\"), with a download link.")
+        @ConfigOption(name = "Update Notifications", desc = "Tell you in chat when a newer Sky2M build is out (\"New Sky2M build: Build 1180 --> Build 1185\"), with a download link.")
         @ConfigEditorBoolean
         public boolean updateNotifications = true;
+
+        @Expose
+        @ConfigOption(name = "Update Channel", desc = "Which builds Update Notifications tells you about. Every Build: each new build, as soon as it's out. Stable: only builds marked stable once they've been tried.")
+        @ConfigEditorDropdown
+        public UpdateChannel updateChannel = UpdateChannel.EVERY_BUILD;
+
+        public enum UpdateChannel {
+            EVERY_BUILD("Every Build"), STABLE("Stable");
+
+            private final String label;
+            UpdateChannel(String label) { this.label = label; }
+            @Override public String toString() { return label; }
+        }
 
         @ConfigOption(name = "Sky2M GitHub", desc = "Open Sky2M's GitHub page for this Minecraft version, with the downloads and source code.")
         @ConfigEditorButton(buttonText = "GITHUB")

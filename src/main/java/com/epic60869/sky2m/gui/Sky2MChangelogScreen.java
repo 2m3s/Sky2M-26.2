@@ -126,7 +126,7 @@ public final class Sky2MChangelogScreen extends Screen {
         // Version title between the arrows.
         if (!versions.isEmpty()) {
             Sky2MChangelog.Version version = versions.get(index);
-            Component title = Component.literal("Sky2M " + version.name()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+            Component title = Component.literal("Sky2M " + com.epic60869.sky2m.features.core.update.Sky2MChangelog.label(version.name())).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
             g.centeredText(font, title, width / 2, 17, 0xFFFFFFFF);
             String sub = version.date() + (version.name().equalsIgnoreCase(installed) ? (version.date().isEmpty() ? "" : "  •  ") + "installed" : "");
             g.centeredText(font, Component.literal(sub).withStyle(ChatFormatting.GRAY), width / 2, 29, 0xFFAAAAAA);

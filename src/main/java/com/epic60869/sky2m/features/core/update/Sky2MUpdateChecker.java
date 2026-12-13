@@ -21,20 +21,24 @@ import java.util.concurrent.TimeUnit;
 import com.epic60869.sky2m.config.Sky2MConfig;
 
 /**
- * Tells you in chat when a newer Sky2M is out: "New Sky2M Mod Version 1.2.3 --> 1.2.5" (the newest release, even if
- * you're several versions behind), with a link to the download. Checked from GitHub's latest release (2m3s/Sky2M-26.2)
- * when you join a server and every minute while you're in game, so a release made while you play shows up within a
- * minute. Repeat checks send the last answer's ETag, and GitHub's "not changed" (304) doesn't count toward its limit.
- * Each new version is only announced once per game session.
+ * Tells you in chat when a newer Sky2M build is out: "New Sky2M build: Build 1180 --> Build 1185" (the newest one, even
+ * if you're several builds behind), with a link to the download. Every push to main is released on GitHub as
+ * "Build <n>" (tag build-<n>, n = commits on main); the Every Build channel reads GitHub's latest release, Stable the
+ * release tagged "stable" (named "Build <n> (Stable)"), which the Promote workflow points at a tried build. Checked
+ * when you join a server and every minute while you're in game. Repeat checks send the last answer's ETag, and GitHub's
+ * "not changed" (304) doesn't count toward its limit. Each new build is only announced once per game session.
  */
 public final class Sky2MUpdateChecker {
     /** The Sky2M GitHub page for this Minecraft version, linked from the update message and the settings. */
     public static final String GITHUB_URL = "https://github.com/2m3s/Sky2M-26.2";
     private static final String LATEST_URL = "https://api.github.com/repos/2m3s/Sky2M-26.2/releases/latest";
+    private static final String STABLE_URL = "https://api.github.com/repos/2m3s/Sky2M-26.2/releases/tags/stable";
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("Sky2M");
     private static final long CHECK_EVERY_MS = 60_000L;
     /** GitHub's ETag for the last answer: asking "changed since?" gets a 304 that doesn't count toward the rate limit. */
     private static volatile String etag;
+    /** The URL {@link #etag} belongs to: switching channel starts without one. */
+    private static volatile String etagUrl;
 
     private static long lastCheck;
     /** While rate limited, no check before this time (GitHub's reset time, or 15 minutes without one). */
@@ -62,6 +66,24 @@ public final class Sky2MUpdateChecker {
         return c == null || c.general.updateNotifications;
     }
 
+    private static String channelUrl() {
+        Sky2MConfig c = Sky2MConfig.current();
+        return c != null && c.general.updateChannel == Sky2MConfig.General.UpdateChannel.STABLE ? STABLE_URL : LATEST_URL;
+    }
+
+    /**
+     * A release's build number: tag build-1185 gives "1185"; the stable release, from its name "Build 1185 (Stable)";
+     * an old release, its version (v1.0.5 gives "1.0.5").
+     */
+    static String releaseBuild(String tag, String name) {
+        if (tag.startsWith("build-")) return tag.substring("build-".length()).trim();
+        if (tag.equalsIgnoreCase("stable")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)").matcher(name == null ? "" : name);
+            return m.find() ? m.group(1) : "";
+        }
+        return tag.replaceFirst("^[vV]", "").trim();
+    }
+
     private static String installed() {
         return FabricLoader.getInstance().getModContainer("sky2m")
             .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("");
@@ -72,7 +94,12 @@ public final class Sky2MUpdateChecker {
         if (!enabled() || checking || now - lastCheck < CHECK_EVERY_MS || now < retryAt) return;
         lastCheck = now;
         checking = true;
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(LATEST_URL))
+        String url = channelUrl();
+        if (!url.equals(etagUrl)) {
+            etag = null;
+            etagUrl = url;
+        }
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
             .timeout(Duration.ofSeconds(10))
             .header("Accept", "application/vnd.github+json")
             .header("User-Agent", "Sky2M/" + installed());
@@ -87,20 +114,26 @@ public final class Sky2MUpdateChecker {
                     Math.max(1, (retryAt - System.currentTimeMillis()) / 60_000L));
                 return;
             }
+            if (response.statusCode() == 404 && url.equals(STABLE_URL)) {
+                LOGGER.info("[Sky2M] Update check: no build has been marked stable yet");
+                return;
+            }
             if (response.statusCode() != 200) {
                 LOGGER.info("[Sky2M] Update check: GitHub answered HTTP {}", response.statusCode());
                 return;
             }
             response.headers().firstValue("ETag").ifPresent(tag -> etag = tag);
             JsonObject release = JsonParser.parseString(response.body()).getAsJsonObject();
-            String latest = release.get("tag_name").getAsString().replaceFirst("^[vV]", "").trim();
-            String url = release.has("html_url") ? release.get("html_url").getAsString() : "https://github.com/2m3s/Sky2M-26.2/releases/latest";
+            String latest = releaseBuild(release.get("tag_name").getAsString(),
+                release.has("name") && !release.get("name").isJsonNull() ? release.get("name").getAsString() : "");
+            if (latest.isEmpty()) return;
+            String page = release.has("html_url") ? release.get("html_url").getAsString() : "https://github.com/2m3s/Sky2M-26.2/releases/latest";
             String current = installed();
             LOGGER.info("[Sky2M] Update check: installed {}, latest {}", current, latest);
             if (current.isEmpty() || compare(latest, current) <= 0 || latest.equals(announced)) return;
             announced = latest;
             // Give the server's join messages a moment so this doesn't get buried.
-            CompletableFuture.delayedExecutor(3, TimeUnit.SECONDS).execute(() -> announce(current, latest, url));
+            CompletableFuture.delayedExecutor(3, TimeUnit.SECONDS).execute(() -> announce(current, latest, page));
         }).exceptionally(e -> {
             LOGGER.info("[Sky2M] Update check failed: {}", e.getMessage());
             return null;
@@ -124,13 +157,13 @@ public final class Sky2MUpdateChecker {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             if (mc.player == null) return;
-            Component message = Component.literal("New Sky2M Mod Version ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
-                .append(Component.literal(current).withStyle(Style.EMPTY.withColor(ChatFormatting.RED).withBold(false)))
+            Component message = Component.literal("New Sky2M build: ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
+                .append(Component.literal(Sky2MChangelog.label(current)).withStyle(Style.EMPTY.withColor(ChatFormatting.RED).withBold(false)))
                 .append(Component.literal(" --> ").withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withBold(false)))
-                .append(Component.literal(latest).withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN).withBold(false)))
+                .append(Component.literal(Sky2MChangelog.label(latest)).withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN).withBold(false)))
                 .append(Component.literal("  [Download]").withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withBold(false).withUnderlined(true)
                     .withClickEvent(new ClickEvent.OpenUrl(URI.create(url)))
-                    .withHoverEvent(new HoverEvent.ShowText(Component.literal("Open the Sky2M " + latest + " release on GitHub")))))
+                    .withHoverEvent(new HoverEvent.ShowText(Component.literal("Open Sky2M " + Sky2MChangelog.label(latest) + " on GitHub")))))
                 .append(githubLink());
             mc.gui.hud.getChat().addClientSystemMessage(message);
         });

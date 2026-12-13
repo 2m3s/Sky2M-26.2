@@ -100,7 +100,12 @@ public final class Sky2MChangelog {
         return null;
     }
 
-    /** The installed Sky2M version, e.g. "1.2.3". */
+    /** How a version is shown: a build number as "Build 1185", an old version number ("1.0.5") as it is. */
+    public static String label(String version) {
+        return version != null && version.matches("\\d+") ? "Build " + version : version;
+    }
+
+    /** The installed Sky2M version: its build number, e.g. "1185" (or an old version number, e.g. "1.0.5"). */
     static String installedVersion() {
         return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("sky2m")
             .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("");

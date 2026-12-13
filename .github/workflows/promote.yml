@@ -1,0 +1,47 @@
+name: Promote to Stable
+
+# Marks a build as Stable: players on the Stable update channel are told about it. Run it by hand (Actions > Promote to
+# Stable > Run workflow) once a build has been tried. It copies that build's release to the "stable" release (a
+# pre-release, so GitHub's "latest" stays the newest build for the Every Build channel).
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Build number to mark as stable (empty: the newest build)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy the build to the stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          if [ -z "$BUILD" ]; then
+            BUILD=$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(startswith("build-")) | ltrimstr("build-") | tonumber] | max')
+          fi
+          TAG="build-${BUILD}"
+          gh release view "$TAG" >/dev/null || { echo "No release $TAG"; exit 1; }
+          SHA=$(gh api "repos/${GH_REPO}/git/ref/tags/${TAG}" --jq .object.sha)
+          mkdir assets
+          gh release download "$TAG" --dir assets
+          gh release view "$TAG" --json body --jq .body > notes.md
+          gh release delete stable --yes --cleanup-tag || true
+          gh release create stable assets/* \
+            --target "$SHA" \
+            --title "Build ${BUILD} (Stable)" \
+            --notes-file notes.md \
+            --prerelease \
+            --latest=false
+          echo "Build ${BUILD} is now Stable"
