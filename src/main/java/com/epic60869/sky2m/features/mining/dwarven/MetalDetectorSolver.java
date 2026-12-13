@@ -57,6 +57,20 @@ public final class MetalDetectorSolver {
     private static long lastTreasureFound;
     private static Vec3 lastPlayerPos;
     private static boolean playedPling;
+    /**
+     * The chest spots every reading so far fits (null before the first one). Each reading taken standing still narrows
+     * it, wherever you stand, so it doesn't start again from scratch at each spot.
+     */
+    private static java.util.Set<BlockPos> candidates;
+    /** Where you were last tick, and for how many ticks you've stayed there (a reading taken mid-step is off). */
+    private static Vec3 lastTickPos;
+    private static int stillTicks;
+    private static boolean saidNoFit;
+    /** Ticks standing still before a reading counts: the action bar is worked out from where the server last saw you. */
+    private static final int STILL_TICKS = 5;
+    /** Why the solver last skipped a TREASURE reading, so it's said once, not on every action bar. */
+    private static String lastSkipReason = "";
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     private MetalDetectorSolver() {}
 
@@ -83,10 +97,13 @@ public final class MetalDetectorSolver {
         base = null;
         lastSearchedForBase = 0;
         predicted.clear();
+        candidates = null;
+        saidNoFit = false;
         ignore = null;
         lastPlayerPos = null;
         playedPling = false;
         lastTreasureFound = 0;
+        lastSkipReason = "";
     }
 
     private static boolean enabled() {
@@ -118,11 +135,27 @@ public final class MetalDetectorSolver {
     }
 
     private static void onActionBar(String text) {
-        if (!enabled() || predicted.size() == 1 || offsets.isEmpty()) return;
+        if (!text.contains("TREASURE:")) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         DwarvenConfig.Solvers c = DwarvenMining.solvers();
-        if (c.metalDetectorStopWhenAllTools && hasAllTools(mc)) return;
+        if (c == null || !c.metalDetector) return;
+        // The Metal Detector is in use: when the solver won't run, say why once instead of doing nothing.
+        if (!enabled()) {
+            skipped("not in the Mines of Divan (area \"" + Sky2MLocation.area() + "\", location \"" + Sky2MLocation.location() + "\")", false);
+            return;
+        }
+        if (offsets.isEmpty()) {
+            skipped("the chest locations haven't loaded", false);
+            return;
+        }
+        if (c.metalDetectorStopWhenAllTools && hasAllTools(mc)) {
+            skipped("you carry all four Scavenged tools", true);
+            return;
+        }
+        lastSkipReason = "";
+        if (predicted.size() == 1) return;
+        if (stillTicks < STILL_TICKS) return; // mid-step: the reading is for where the server last saw you
         Vec3 player = mc.player.position();
         if (lastPlayerPos == null || !lastPlayerPos.equals(player)) {
             lastPlayerPos = player;
@@ -144,30 +177,41 @@ public final class MetalDetectorSolver {
             return;
         }
 
-        predicted.clear();
+        java.util.Set<BlockPos> matches = new java.util.LinkedHashSet<>();
         for (int[] o : offsets) {
             BlockPos loc = base.offset(-o[0], -o[1], -o[2]);
-            if (loc.equals(ignore)) {
-                ignore = null;
-                return;
-            }
+            if (loc.equals(ignore)) continue; // the chest you just dug up
             double d = player.distanceTo(new Vec3(loc.getX(), loc.getY() + 1, loc.getZ()));
-            if (Math.round(d * 10) / 10.0 == distance) {
-                if (predicted.isEmpty() && !playedPling && c.metalDetectorSound) {
-                    Sky2MAlerts.ding();
-                    playedPling = true;
-                }
-                predicted.add(loc);
+            if (Math.round(d * 10) / 10.0 == distance) matches.add(loc);
+        }
+        if (matches.isEmpty()) {
+            // Keep showing what earlier readings found: one odd reading shouldn't wipe it.
+            if ((candidates == null || candidates.isEmpty()) && !saidNoFit) {
+                saidNoFit = true;
+                say("No chest fits this reading. Stand still for a moment somewhere else.", ChatFormatting.YELLOW);
             }
+            return;
+        }
+        saidNoFit = false;
+        // Narrow down with every reading; if none of the old spots fit any more, it's a new treasure.
+        java.util.Set<BlockPos> next = new java.util.LinkedHashSet<>(matches);
+        if (candidates != null) {
+            next.retainAll(candidates);
+            if (next.isEmpty()) next = new java.util.LinkedHashSet<>(matches);
+        }
+        if (next.equals(candidates)) return;
+        boolean first = candidates == null || candidates.isEmpty();
+        candidates = next;
+        predicted.clear();
+        predicted.addAll(next);
+        if (first && !playedPling && c.metalDetectorSound) {
+            Sky2MAlerts.ding();
+            playedPling = true;
         }
         if (predicted.size() == 1) {
-            say("Found a treasure chest location.", ChatFormatting.GREEN);
-        } else if (System.currentTimeMillis() - lastTreasureFound >= 500) {
-            if (predicted.isEmpty()) {
-                say("No chests found. Try standing still with the metal detector in a different spot.", ChatFormatting.YELLOW);
-            } else {
-                say(predicted.size() + " possible locations found. Please try standing still with the metal detector in a different spot.", ChatFormatting.YELLOW);
-            }
+            say("Found the treasure chest.", ChatFormatting.GREEN);
+        } else {
+            say(predicted.size() + " spots fit. Stop for a moment a few blocks away to narrow it down.", ChatFormatting.YELLOW);
         }
     }
 
@@ -175,23 +219,23 @@ public final class MetalDetectorSolver {
         if (!enabled() || !FOUND.matcher(text).matches()) return;
         playedPling = false;
         predicted.clear();
-        long now = System.currentTimeMillis();
-        DwarvenConfig.Solvers c = DwarvenMining.solvers();
-        if (c.metalDetectorTime && lastTreasureFound > 0) {
-            say("You found the treasure in " + (now - lastTreasureFound) / 1000 + " seconds.", ChatFormatting.GREEN);
-        }
-        lastTreasureFound = now;
+        candidates = null;
+        lastTreasureFound = System.currentTimeMillis();
     }
 
     private static void tick() {
         if (!enabled()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
+        Vec3 now = mc.player.position();
+        stillTicks = lastTickPos != null && now.distanceToSqr(lastTickPos) < 1.0E-6 ? stillTicks + 1 : 0;
+        lastTickPos = now;
         if (predicted.size() == 1) {
             BlockPos p = predicted.get(0);
             if (mc.player.position().distanceToSqr(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5) <= 25) {
                 ignore = p;
                 predicted.clear();
+                candidates = null;
             }
         } else if (predicted.isEmpty() && ignore != null
             && mc.player.position().distanceToSqr(ignore.getX() + 0.5, ignore.getY() + 0.5, ignore.getZ() + 0.5) > 100) {
@@ -254,13 +298,27 @@ public final class MetalDetectorSolver {
         float[] gold = {1f, 0.67f, 0f};
         float[] red = {1f, 0.2f, 0.2f};
         float[] white = {1f, 1f, 1f};
+        BlockPos nearest = null;
+        for (BlockPos p : predicted) {
+            if (nearest == null || mc.player.distanceToSqr(Vec3.atCenterOf(p)) < mc.player.distanceToSqr(Vec3.atCenterOf(nearest))) nearest = p;
+        }
         for (BlockPos p : predicted) {
             collector.submitOutlinedBox(p, gold, 3f, true);
             collector.submitFilledBoxWithBeaconBeam(p, red, 0.4f, true);
-            collector.submitLineFromCursor(Vec3.atCenterOf(p), white, 1f, 3f);
+            if (p.equals(nearest)) collector.submitLineFromCursor(Vec3.atCenterOf(p), white, 1f, 3f);
             double d = mc.player.position().distanceTo(Vec3.atCenterOf(p));
             collector.submitText(Component.literal(String.format(Locale.US, "Treasure: %.1fm", d)).withStyle(ChatFormatting.YELLOW),
                 Vec3.atCenterOf(p).add(0, 1.2, 0), 1.5f, true);
+        }
+    }
+
+    /** Logs why the solver isn't running (once per reason); in chat too when it's a setting you can change. */
+    private static void skipped(String reason, boolean tellPlayer) {
+        if (reason.equals(lastSkipReason)) return;
+        lastSkipReason = reason;
+        LOGGER.info("[Sky2M] Metal Detector Solver skipped: {}", reason);
+        if (tellPlayer) {
+            say("Metal Detector Solver is off while " + reason + " (Mining > Dwarven Mines Solvers > Stop When You Have All Tools).", ChatFormatting.YELLOW);
         }
     }
 

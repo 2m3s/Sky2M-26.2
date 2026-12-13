@@ -33,6 +33,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Zombie Shootout lamp timer (Events > Carnival > Zombie Shootout, on with Zombie Shootout): a HUD with how long a lit Redstone Lamp stays lit, the lamp highlighted in red, and an optional line to it.
 
 ### Changed
+- Make the Metal Detector Solver quicker and steadier: every reading narrows down the spots the earlier ones left, all spots that fit stay shown (with a line to the nearest), and readings taken mid-step are skipped instead of giving "No chests found".
 - The Crystal Hollows map shows every structure and NPC found this lobby in its own colour, including Wishing Compass finds, chat coordinates and NPCs from the Crystal Hollows waypoints.
 - Replace version numbers with build numbers: every update is a numbered build ("Build 1185"), released as soon as it's made. Update Notifications, /s2 log and /s2 whatsnew use them, and the new Update Channel setting (General) picks Every Build or only builds marked Stable.
 - Make the three waypoint managers tabs of one screen: /s2 wp now has Area Waypoints, Groups (the /s2 waypoints editor, which gets an Area Waypoints button back) and Ordered Routes (/sho list).
@@ -75,6 +76,7 @@ All notable changes to Sky2M are listed here, newest first.
 - `/s2 greenhouse paste` shows the SkyMutations layout on your greenhouse plot instead of a screen, like Skyblocker's: each spot still to plant gets a box in the crop's colour with its name, a wrong crop a red box and a mutation spot a green outline, and spots planted right show nothing. `/s2 greenhouse rotate left|right`, `mirror` and `clear`; `/s2 greenhouse` still opens the grid. Turn off Greenhouse Paste In World (Garden) for the screen as before.
 
 ### Removed
+- Remove the Metal Detector Solver's "You found the treasure in N seconds" message and its Show Time Taken setting.
 - Remove Revert Master Stars and Pack Disabler. Its item table still provides profile viewer icons for new items.
 - Remove Rival Alerts and the Weekly Rival Recap. The Rival HUD stays.
 - Remove the Translator (Click to Translate and the Translate Button).
@@ -84,6 +86,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Fix the Mines of Divan Tools Alert only going off for your first set of four tools: it goes off again for each new set once you've put the old one away.
 - Fix the location reading as "Mines of §yDivan" (Hypixel puts odd codes inside sidebar names), which kept the Metal Detector Solver off, made Powder Chests count the Metal Detector's chest and left structures off the Crystal Hollows map.
 - Fix Powder Chests marking the Metal Detector's treasure chest in the Mines of Divan as a powder chest.
+- The Metal Detector Solver now says in chat when it's off because you carry all four Scavenged tools, instead of doing nothing.
 - Fix the Sky2M server telling builds "SkyBalls is now Sky2M" and offering Sky2M 1.0 as an update.
 - Fix the Metal Detector Solver doing nothing in the Mines of Divan since the sidebar started showing the island above the zone.
 - Fix all text sometimes turning into boxes after leaving a server, until the next server join or restart.

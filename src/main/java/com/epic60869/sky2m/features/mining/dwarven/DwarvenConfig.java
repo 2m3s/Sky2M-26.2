@@ -25,7 +25,7 @@ public final class DwarvenConfig {
         public boolean puzzler = false;
 
         @Expose
-        @ConfigOption(name = "Metal Detector Solver", desc = "In the Mines of Divan, mark where the treasure chest is while you hold the Metal Detector. Stand still in a few different spots until only one place is left.")
+        @ConfigOption(name = "Metal Detector Solver", desc = "In the Mines of Divan, mark where the treasure chest is while you hold the Metal Detector. Every spot that fits is shown at once; each time you stop for a moment somewhere else, the ones that no longer fit go, until one is left.")
         @ConfigEditorBoolean
         public boolean metalDetector = false;
 
@@ -38,11 +38,6 @@ public final class DwarvenConfig {
         @ConfigOption(name = "Stop When You Have All Tools", desc = "Turn the Metal Detector solver off while you carry all four Scavenged tools.")
         @ConfigEditorBoolean
         public boolean metalDetectorStopWhenAllTools = true;
-
-        @Expose
-        @ConfigOption(name = "Show Time Taken", desc = "After finding a treasure, show in chat how long it took since the last one.")
-        @ConfigEditorBoolean
-        public boolean metalDetectorTime = true;
     }
 
     public static final class Nucleus {
