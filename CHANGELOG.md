@@ -80,6 +80,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix the Sky2M server telling builds "SkyBalls is now Sky2M" and offering Sky2M 1.0 as an update.
 - Fix the Metal Detector Solver doing nothing in the Mines of Divan since the sidebar started showing the island above the zone.
 - Fix all text sometimes turning into boxes after leaving a server, until the next server join or restart.
 - Fix the Metal Detector Solver doing nothing in most of the Mines of Divan: it now finds the middle from the Keepers anywhere in the Mines, tells you when it can't, knows three more chest spots, and finds the right middle near the Jade Crystal.

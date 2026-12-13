@@ -317,6 +317,8 @@ public final class Sky2MGlobalChat {
                 features.add("reportThreads");
                 hello.add("features", features);
                 hello.addProperty("minecraftUuid", Minecraft.getInstance().getUser().getProfileId().toString());
+                // Which mod this is: the server can't tell Sky2M builds ("1488") from old SkyBalls versions by number.
+                hello.addProperty("mod", "sky2m");
                 hello.addProperty("modVersion", com.epic60869.sky2m.features.sbc.SbcInfo.modVersion());
                 hello.addProperty("mcVersion", com.epic60869.sky2m.features.sbc.SbcInfo.mcVersion());
                 ws.sendText(GSON.toJson(hello), true);
