@@ -91,7 +91,19 @@ public final class MetalDetectorSolver {
 
     private static boolean enabled() {
         DwarvenConfig.Solvers c = DwarvenMining.solvers();
-        return c != null && c.metalDetector && Sky2MLocation.inCrystalHollows() && "Mines of Divan".equals(Sky2MLocation.location());
+        return c != null && c.metalDetector && Sky2MLocation.inCrystalHollows() && inMinesOfDivan();
+    }
+
+    /**
+     * The sidebar's location, or any sidebar line naming the Mines: the sidebar now shows the island ("⏣ Crystal
+     * Hollows") above the zone (a map pin, then "Mines of Divan"), so the zone isn't always the line read as the location.
+     */
+    private static boolean inMinesOfDivan() {
+        if ("Mines of Divan".equals(Sky2MLocation.location())) return true;
+        for (String line : Sky2MLocation.scoreboard()) {
+            if (line.endsWith("Mines of Divan")) return true;
+        }
+        return false;
     }
 
     private static boolean hasAllTools(Minecraft mc) {

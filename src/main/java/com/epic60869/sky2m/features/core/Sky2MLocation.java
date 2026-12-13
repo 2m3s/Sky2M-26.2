@@ -32,11 +32,11 @@ public final class Sky2MLocation {
     private static final RepoPattern PADDING_EMOJI = RepoPattern.of("core.Sky2MLocation.PADDING_EMOJI", "[\\x{10000}-\\x{10FFFF}]");
     private static final RepoPattern NOT_ASCII = RepoPattern.of("core.Sky2MLocation.NOT_ASCII", "[^\\x20-\\x7E]");
     /**
-     * The sidebar's location line: a symbol, a space, then the area. Hypixel used "⏣" (and "ф" in the Rift); in 2026
+     * The sidebar's location line: a symbol, usually a space, then the area. Hypixel used "⏣" (and "ф" in the Rift); in 2026
      * it also uses its resource pack's icons, the private-use characters U+E067 and U+E020 (the same set the custom
      * scoreboard's AREA pattern accepts). Sky2M-REPO can add new symbols.
      */
-    private static final RepoPattern LOCATION_LINE = RepoPattern.of("core.Sky2MLocation.LOCATION_LINE", "[⏣ф\\x{E067}\\x{E020}] (?<location>.+)");
+    private static final RepoPattern LOCATION_LINE = RepoPattern.of("core.Sky2MLocation.LOCATION_LINE", "[⏣ф\\x{E067}\\x{E020}] ?(?<location>\\S.*)");
     /**
      * "[MVP+] Name entered The Catacombs, Floor VII!" (MM before The Catacombs in Master Mode), between two lines of
      * dashes, when the party is sent into a run (Odin's DungeonQueue reads the same message).
