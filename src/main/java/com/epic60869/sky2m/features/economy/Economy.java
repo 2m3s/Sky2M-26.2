@@ -58,7 +58,7 @@ public final class Economy {
                     com.epic60869.sky2m.price.Sky2MRecipeCommand.openPriceGraph(id);
                     return false;
                 }
-                if (c == null || !c.breakdownScreen || VALUE_BREAKDOWN == null || !VALUE_BREAKDOWN.matches(event)) return true;
+                if (c == null || !ValueBreakdown.priceTooltip().breakdownScreen || VALUE_BREAKDOWN == null || !VALUE_BREAKDOWN.matches(event)) return true;
                 Slot hovered = ((Sky2MContainerScreenAccessor) container).sky2m$getHoveredSlot();
                 if (hovered == null || !hovered.hasItem() || !Compat.isOnSkyblock()) return true;
                 client.gui.setScreen(new ValueBreakdownScreen(container, hovered.getItem()));

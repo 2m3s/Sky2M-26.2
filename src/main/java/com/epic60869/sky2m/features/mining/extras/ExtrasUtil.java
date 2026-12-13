@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.features.mining.extras;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.epic60869.sky2m.custom.RepoItems;
 import com.epic60869.sky2m.sim.util.TabText;
@@ -15,8 +17,8 @@ import java.util.regex.Pattern;
 /** Shared helpers of the Glacite Mineshaft and Fossil Excavator features: loot lines, prices and the tab list. */
 final class ExtrasUtil {
     /** A loot line without colours: "☠ Fine Onyx Gemstone x2", "Tusk Fossil", "Enchanted Book (Ice Cold I)". */
-    private static final Pattern LOOT = Pattern.compile("^(?<name>.+?)(?: x(?<amount>[\\d,]+))?$");
-    static final Pattern DIVIDER = Pattern.compile("^\\s*▬{20,}\\s*$");
+    private static final RepoPattern LOOT = RepoPattern.of("mining.extras.ExtrasUtil.LOOT", "^(?<name>.+?)(?: x(?<amount>[\\d,]+))?$");
+    static final RepoPattern DIVIDER = RepoPattern.of("mining.extras.ExtrasUtil.DIVIDER", "^\\s*▬{20,}\\s*$");
 
     record Loot(String name, int amount) {}
 
@@ -44,13 +46,44 @@ final class ExtrasUtil {
         String id = IDS.get(name);
         if (id == null) {
             if (!RepoItems.itemsLoaded()) return -1;
-            String found = RepoItems.idByLooseName(name);
+            String found = bookOrShardId(name);
+            if (found == null) found = RepoItems.idByLooseName(name);
             id = found == null ? "" : found;
             IDS.put(name, id);
         }
         if (id.isEmpty()) return -1;
         double price = Sky2MPriceTooltip.unitPrice(id);
         return price > 0 ? price : -1;
+    }
+
+    /**
+     * The price id of a book ("Enchanted Book (Ice Cold I)" is ENCHANTMENT_ICE_COLD_1) or a shard ("Glacite Walker
+     * Shard", its bazaar id), which no repo item is named; null for anything else.
+     */
+    static String bookOrShardId(String name) {
+        Matcher book = BOOK.matcher(name);
+        if (book.matches()) {
+            String level = book.group(2);
+            int n = level.chars().allMatch(Character::isDigit) ? Integer.parseInt(level) : roman(level);
+            return "ENCHANTMENT_" + book.group(1).trim().toUpperCase(java.util.Locale.ROOT).replaceAll("[ '-]+", "_") + "_" + n;
+        }
+        if (name.endsWith(" Shard") || name.endsWith(" Shards")) {
+            var shard = com.epic60869.sky2m.features.hunting.AttributeShards.byName(name.replaceAll(" Shards?$", ""));
+            if (shard != null) return shard.bazaarName();
+        }
+        return null;
+    }
+
+    private static final Pattern BOOK = Pattern.compile("^Enchanted Book \\((.+) ([IVXL]+|\\d+)\\)$");
+
+    private static int roman(String s) {
+        int total = 0, prev = 0;
+        for (int i = s.length() - 1; i >= 0; i--) {
+            int v = switch (s.charAt(i)) { case 'I' -> 1; case 'V' -> 5; case 'X' -> 10; case 'L' -> 50; default -> 0; };
+            total += v < prev ? -v : v;
+            prev = Math.max(prev, v);
+        }
+        return total;
     }
 
     /** What one item costs to get (a key), 0 when unknown. */

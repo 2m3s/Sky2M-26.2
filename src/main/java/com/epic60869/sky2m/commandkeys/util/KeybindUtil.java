@@ -93,7 +93,7 @@ public class KeybindUtil {
                     triggerKb = kb;
                     macros = profile().macroMap.get(triggerKb)
                             .stream()
-                            .filter((macro) -> !macro.getStrategy().equals(AVOID))
+                            .filter((macro) -> !macro.getStrategy().equals(AVOID) && macro.allowedHere())
                             .toList();
                     if (!macros.isEmpty())
                         break;
@@ -111,7 +111,7 @@ public class KeybindUtil {
                 // Otherwise we get all macros matching the backup
                 macros = profile().macroMap.get(triggerKb)
                         .stream()
-                        .filter((macro) -> !macro.getStrategy().equals(AVOID))
+                        .filter((macro) -> !macro.getStrategy().equals(AVOID) && macro.allowedHere())
                         .toList();
                 // If we don't have any matching macros, we exit
                 if (macros.isEmpty())

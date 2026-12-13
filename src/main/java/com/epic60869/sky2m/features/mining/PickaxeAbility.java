@@ -1,7 +1,9 @@
 package com.epic60869.sky2m.features.mining;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.misc.Sky2MTabWidgetManager;
+import com.epic60869.sky2m.features.misc.Sky2MTabWidgetManager;
 import com.epic60869.sky2m.features.FeatureConfigs;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
 import com.epic60869.sky2m.features.core.Sky2MHuds;
@@ -22,9 +24,9 @@ import java.util.regex.Pattern;
  * it is always right whatever your Heart of the Mountain perks are. Turn the widget on in Hypixel's tab list settings.
  */
 public final class PickaxeAbility {
-    private static final Pattern LINE = Pattern.compile("^(?<ability>[A-Za-z' ]+?)\\s*:\\s*(?<value>.+)$");
-    private static final Pattern MINUTES = Pattern.compile("(\\d+)\\s*m");
-    private static final Pattern SECONDS = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*s");
+    private static final RepoPattern LINE = RepoPattern.of("mining.PickaxeAbility.LINE", "^(?<ability>[A-Za-z' ]+?)\\s*:\\s*(?<value>.+)$");
+    private static final RepoPattern MINUTES = RepoPattern.of("mining.PickaxeAbility.MINUTES", "(\\d+)\\s*m");
+    private static final RepoPattern SECONDS = RepoPattern.of("mining.PickaxeAbility.SECONDS", "(\\d+(?:\\.\\d+)?)\\s*s");
 
     private static String ability = "";
     /** When the ability is ready (millis), or -1 when it already is. */
@@ -34,22 +36,22 @@ public final class PickaxeAbility {
 
     private PickaxeAbility() {}
 
-    private static FeatureConfigs.MiningFeatures config() {
-        Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.mining.features;
+    /** The mining islands: Gold Mine, Deep Caverns, the Golemforge (Mining Remastered), Dwarven Mines (with the Glacite Tunnels), Crystal Hollows, Mineshafts. */
+    private static FeatureConfigs.Cooldowns cooldowns() {
+        com.epic60869.sky2m.config.Sky2MConfig c = com.epic60869.sky2m.config.Sky2MConfig.current();
+        return c == null ? null : c.inventory.cooldowns;
     }
 
-    /** The mining islands: Gold Mine, Deep Caverns, Dwarven Mines (with the Glacite Tunnels), Crystal Hollows, Mineshafts. */
     private static boolean inMiningArea() {
         String area = Sky2MLocation.area();
         return Sky2MLocation.inDwarvenMines() || Sky2MLocation.inCrystalHollows() || area.contains("Mineshaft")
-            || area.equals("Gold Mine") || area.equals("Deep Caverns");
+            || area.equals("Gold Mine") || area.equals("Deep Caverns") || area.equals("Golemforge");
     }
 
     public static void init() {
-        com.epic60869.sky2m.features.core.Sky2MHuds.setting("pickaxe_ability", () -> config() != null && config().pickaxeAbilityHud);
+        com.epic60869.sky2m.features.core.Sky2MHuds.setting("pickaxe_ability", () -> cooldowns() != null && cooldowns().pickaxeHud);
         Sky2MHuds.register("pickaxe_ability", "Pickaxe Ability",
-            () -> config() != null && config().pickaxeAbilityHud && inMiningArea(),
+            () -> cooldowns() != null && cooldowns().pickaxeHud && inMiningArea(),
             PickaxeAbility::lines,
             List.of(Component.literal("Mining Speed Boost: ").withStyle(ChatFormatting.GOLD).append(Component.literal("Ready").withStyle(ChatFormatting.GREEN))),
             8, 300);
@@ -117,8 +119,9 @@ public final class PickaxeAbility {
     }
 
     private static void alert() {
-        FeatureConfigs.MiningFeatures c = config();
-        if (c != null && c.pickaxeAbilityAlert && inMiningArea()) {
+        FeatureConfigs.Cooldowns c = cooldowns();
+        if (c != null && c.readySound && inMiningArea()) Sky2MAlerts.ding();
+        if (c != null && c.pickaxeTitle && inMiningArea()) {
             Sky2MAlerts.title(Component.literal(ability + " Ready!").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD), Component.empty());
         }
     }

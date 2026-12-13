@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Dungeon Extras > Croesus > Hide Claimed Runs: a claimed run's item isn't drawn. Only the drawing is skipped, so its slot
+ * Chest Profit > Croesus Overlay > Hide Claimed Runs: a claimed run's item isn't drawn. Only the drawing is skipped, so its slot
  * still shows its highlight and tooltip when hovered and can be clicked, to use a Dungeon Chest Key on it.
  */
 @Mixin(AbstractContainerScreen.class)

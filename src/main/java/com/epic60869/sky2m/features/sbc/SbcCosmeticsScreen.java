@@ -1,6 +1,7 @@
 package com.epic60869.sky2m.features.sbc;
 
 import com.epic60869.sky2m.gui.Sky2MGuiStyle;
+import com.epic60869.sky2m.features.misc.playasmob.PlayAsMobVariants;
 import com.epic60869.sky2m.features.misc.playasmob.PlayAsMobs;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -25,7 +26,7 @@ import java.util.Locale;
  * Choices go to the Sky2M server, which checks you own them (cosmetics.js).
  */
 public final class SbcCosmeticsScreen extends Screen {
-    private enum Page { HOME, EMBLEM, CAPE, MODEL }
+    private enum Page { HOME, EMBLEM, CAPE, MODEL, VARIANT }
 
     /** {@code image}: an uploaded emblem's picture URL (drawn instead of {@code symbol}). */
     private record Option(String id, String name, String symbol, int colour, String url, String description, boolean owned,
@@ -53,6 +54,8 @@ public final class SbcCosmeticsScreen extends Screen {
     private String tier = "";
     private int tierColour = 0xFFFFFF;
     private Page page = Page.HOME;
+    /** The mob whose variants the Variant page lists ("axolotl"). */
+    private String variantMob = "";
     private int scroll;
     private EditBox search;
 
@@ -194,10 +197,11 @@ public final class SbcCosmeticsScreen extends Screen {
             case EMBLEM -> "Cosmetics  ·  Emblem";
             case CAPE -> "Cosmetics  ·  Cape";
             case MODEL -> "Cosmetics  ·  Model";
+            case VARIANT -> "Cosmetics  ·  Model  ·  " + PlayAsMobs.displayName(variantMob);
         };
         Sky2MGuiStyle.header(g, font, left() + 4, top() + 5, panelWidth() - 9, Sky2MGuiStyle.title(title));
 
-        if (SbcCosmetics.profile == null && page != Page.MODEL) {
+        if (SbcCosmetics.profile == null && page != Page.MODEL && page != Page.VARIANT) {
             // Emblems, capes and models need the server; mobs don't.
             String text = SbcNet.online() ? "Loading..." : "S2C offline: emblems, capes and models need the Sky2M server.";
             g.text(font, text, width / 2 - font.width(text) / 2, top() + panelHeight() / 2 - 14, Sky2MGuiStyle.DESCRIPTION, false);
@@ -206,12 +210,13 @@ public final class SbcCosmeticsScreen extends Screen {
             super.extractRenderState(g, mouseX, mouseY, delta);
             return;
         }
-        if (page != Page.HOME) button(g, "Back", left() + 12, top() + 30, mouseX, mouseY, () -> open(Page.HOME));
+        if (page != Page.HOME) button(g, "Back", left() + 12, top() + 30, mouseX, mouseY, () -> open(page == Page.VARIANT ? Page.MODEL : Page.HOME));
         switch (page) {
             case HOME -> drawHome(g, mouseX, mouseY);
             case EMBLEM -> drawList(g, mouseX, mouseY, badges, shownBadge, "None", "Emblems go before your name in chat, the tab list and name tags.");
             case CAPE -> drawCapes(g, mouseX, mouseY);
             case MODEL -> drawModels(g, mouseX, mouseY);
+            case VARIANT -> drawVariants(g, mouseX, mouseY);
         }
         if (page == Page.MODEL) Sky2MGuiStyle.search(g, search);
         super.extractRenderState(g, mouseX, mouseY, delta);
@@ -351,7 +356,8 @@ public final class SbcCosmeticsScreen extends Screen {
         List<Option> mobRows = new ArrayList<>();
         for (String id : PlayAsMobs.available()) {
             String name = PlayAsMobs.displayName(id);
-            if (matches(q, name, id)) mobRows.add(new Option(id, name, "", 0xFFFFFF, "", "", true, "", false));
+            String tip = PlayAsMobVariants.hasVariants(id) ? "Click to pick its colour or variant." : "";
+            if (matches(q, name, id)) mobRows.add(new Option(id, name, "", 0xFFFFFF, "", tip, true, "", false));
         }
         if (!mobRows.isEmpty()) {
             rows.add(Option.header("Mobs"));
@@ -362,16 +368,38 @@ public final class SbcCosmeticsScreen extends Screen {
             return;
         }
         drawRows(g, mouseX, mouseY, rows, look, id -> {
-            look = id;
-            // Mobs are kept in your settings so they show straight away, server or not; a model or Player clears it.
-            com.epic60869.sky2m.config.Sky2MConfig config = com.epic60869.sky2m.config.Sky2MConfig.current();
-            if (config != null) {
-                config.misc.playAsMob.mob = id.isEmpty() || id.startsWith("model:") ? "" : id;
-                com.epic60869.sky2m.config.Sky2MConfig.saveCurrent(config);
+            // A mob with variants (axolotl colours, cat coats...) opens its own list first.
+            if (PlayAsMobVariants.hasVariants(id) && !PlayAsMobVariants.choices(id).isEmpty()) {
+                variantMob = id;
+                open(Page.VARIANT);
+                return;
             }
-            // Sent too, so other Sky2M players see it (a built-in model only exists on your own client).
-            if (SbcNet.online()) SbcCosmetics.selectLook(id.startsWith(com.epic60869.sky2m.features.misc.playasmob.BuiltinModels.PREFIX) ? "" : id);
+            chooseLook(id);
         });
+    }
+
+    /** One mob's variants: "Default" (the mob as it spawns), then each colour or coat. */
+    private void drawVariants(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        String help = "Pick a variant. Other Sky2M players see it too.";
+        g.text(font, font.plainSubstrByWidth(help, panelWidth() - 80), left() + 70, top() + 34, Sky2MGuiStyle.TEXT_DIM, false);
+        List<Option> rows = new ArrayList<>();
+        rows.add(new Option(variantMob, "Default", "", 0xFFFFFF, "", "", true, "", false));
+        for (PlayAsMobVariants.Choice c : PlayAsMobVariants.choices(variantMob)) {
+            rows.add(new Option(variantMob + ":" + c.key(), c.name(), "", 0xFFFFFF, "", "", true, "", false));
+        }
+        drawRows(g, mouseX, mouseY, rows, look, this::chooseLook);
+    }
+
+    private void chooseLook(String id) {
+        look = id;
+        // Mobs are kept in your settings so they show straight away, server or not; a model or Player clears it.
+        com.epic60869.sky2m.config.Sky2MConfig config = com.epic60869.sky2m.config.Sky2MConfig.current();
+        if (config != null) {
+            config.misc.playAsMob.mob = id.isEmpty() || id.startsWith("model:") ? "" : id;
+            com.epic60869.sky2m.config.Sky2MConfig.saveCurrent(config);
+        }
+        // Sent too, so other Sky2M players see it, variant included (a built-in model only exists on your own client).
+        if (SbcNet.online()) SbcCosmetics.selectLook(id.startsWith(com.epic60869.sky2m.features.misc.playasmob.BuiltinModels.PREFIX) ? "" : id);
     }
 
     private static String localMob() {
@@ -398,13 +426,18 @@ public final class SbcCosmeticsScreen extends Screen {
                 continue;
             }
             boolean hover = mouseX >= x0 && mouseX < x1 - 6 && mouseY >= ry && mouseY < ry + ROW;
-            boolean picked = o.id().equals(current == null ? "" : current);
+            String now = current == null ? "" : current;
+            // On the Model page a mob worn in a variant ("axolotl:blue") marks its "Axolotl" row.
+            boolean picked = o.id().equals(now) || (page == Page.MODEL && !o.id().isEmpty() && PlayAsMobs.sanitize(now) != null
+                && PlayAsMobs.mob(now).equals(o.id()));
+            boolean opensVariants = page == Page.MODEL && PlayAsMobVariants.hasVariants(o.id());
             if (hover && o.owned()) g.fill(x0 + 1, ry, x1 - 6, ry + ROW, Sky2MGuiStyle.ROW_HOVER);
             if (picked) g.fill(x0 + 1, ry, x0 + 3, ry + ROW, 0xFF55FF55);
             MutableComponent label = page == Page.EMBLEM && !o.id().isEmpty() ? label(o)
                 : Component.literal(o.name()).withStyle(Style.EMPTY.withColor(o.owned() ? (picked ? 0x55FF55 : 0xE0E0E0) : 0x555555));
             g.text(font, label, x0 + 8, ry + 3, 0xFFFFFFFF, false);
             String right = !o.owned() ? "locked" : picked ? "wearing" : "";
+            if (opensVariants) right = right.isEmpty() ? ">" : right + "  >";
             if (!right.isEmpty()) {
                 g.text(font, right, x1 - 10 - font.width(right), ry + 3, picked ? 0xFF55FF55 : Sky2MGuiStyle.MUTED, false);
             }
@@ -416,7 +449,7 @@ public final class SbcCosmeticsScreen extends Screen {
             if (o.owned()) {
                 String id = o.id();
                 hits.add(new Hit(x0, ry, x1 - 6 - x0, ROW, () -> {
-                    if (!id.equals(current)) pick.accept(id);
+                    if (!id.equals(current) || opensVariants) pick.accept(id);
                 }));
             }
         }
@@ -456,7 +489,7 @@ public final class SbcCosmeticsScreen extends Screen {
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         if (event.key() == InputConstants.KEY_ESCAPE && page != Page.HOME) {
-            open(Page.HOME);
+            open(page == Page.VARIANT ? Page.MODEL : Page.HOME);
             return true;
         }
         return super.keyPressed(event);

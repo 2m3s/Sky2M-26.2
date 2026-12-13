@@ -176,9 +176,31 @@ public final class CustomFonts {
     }
 
     /** The new font sets are in use: the .ttf the old ones were built with can be closed. */
-    public static void afterApply() {
+    public static void afterApply(net.minecraft.client.gui.font.FontManager fonts) {
         if (inUse != null && inUse != loaded) inUse.close();
         inUse = loaded;
+        clearFontCaches(fonts);
+    }
+
+    /**
+     * Minecraft remembers the last font set it looked up (FontManager's two CachedFontProviders) and forgets it at the
+     * start of a reload, before the old font sets are cleared and the new ones made. Text measured in between (from
+     * another thread) caches the empty "missing" font set, and every letter is then drawn as a box until the next
+     * reload. Forgetting it again once the new font sets are in place fixes that. This runs whatever font is chosen.
+     */
+    private static void clearFontCaches(net.minecraft.client.gui.font.FontManager fonts) {
+        for (String name : new String[]{"anyGlyphs", "nonFishyGlyphs"}) {
+            try {
+                java.lang.reflect.Field field = net.minecraft.client.gui.font.FontManager.class.getDeclaredField(name);
+                field.setAccessible(true);
+                Object provider = field.get(fonts);
+                java.lang.reflect.Method invalidate = provider.getClass().getDeclaredMethod("invalidate");
+                invalidate.setAccessible(true);
+                invalidate.invoke(provider);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                System.err.println("[Sky2M] Could not clear the font cache " + name + ": " + e);
+            }
+        }
     }
 
     /**

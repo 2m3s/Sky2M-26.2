@@ -11,7 +11,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import com.epic60869.sky2m.chat.Sky2MGlobalChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat;
 
 /**
  * Proves to the SBC chat server which Minecraft account this connection is, like a Minecraft server login: the mod
@@ -114,9 +114,9 @@ public final class Sky2MLogin {
             if (response.statusCode() != 200) throw new IllegalStateException("challenge HTTP " + response.statusCode());
             String serverId = JsonParser.parseString(response.body()).getAsJsonObject().get("serverId").getAsString();
             try {
-                mc.services().sessionService().joinServer(mc.getUser().getProfileId(), mc.getUser().getAccessToken(), serverId);
+                com.epic60869.sky2m.social.MojangSession.join(serverId);
             } catch (Exception e) {
-                throw new IllegalStateException("Mojang login failed (this needs a real Minecraft account)");
+                throw new IllegalStateException(com.epic60869.sky2m.social.MojangSession.waiting() ? "Mojang's login server is busy (too many logins), trying again in a few minutes" : "Mojang login failed (this needs a real Minecraft account)");
             }
             return serverId;
         }).whenComplete((serverId, e) -> mc.execute(() -> {

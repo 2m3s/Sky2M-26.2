@@ -38,7 +38,8 @@ public final class ScathaTracker {
     private static final Gson GSON = new Gson();
 
     private static final class Data {
-        int worms, scathas, wormsSinceScatha, scathasSincePet, rarePets, epicPets, legendaryPets;
+        // commonPets: since 0.28 a Scatha drops as Common and is upgraded at Kat; rare/epic/legendary are older drops.
+        int worms, scathas, wormsSinceScatha, scathasSincePet, commonPets, rarePets, epicPets, legendaryPets;
     }
 
     private static Data data = new Data();
@@ -63,7 +64,7 @@ public final class ScathaTracker {
             List.of(Component.literal("Worms: ").withStyle(ChatFormatting.GRAY).append(Component.literal("142").withStyle(ChatFormatting.WHITE)),
                 Component.literal("Scathas: ").withStyle(ChatFormatting.RED).append(Component.literal("31 (17.9%)").withStyle(ChatFormatting.WHITE)),
                 Component.literal("Since Scatha: ").withStyle(ChatFormatting.GRAY).append(Component.literal("4 worms").withStyle(ChatFormatting.WHITE)),
-                Component.literal("Pets: ").withStyle(ChatFormatting.GOLD).append(Component.literal("1 / 0 / 0").withStyle(ChatFormatting.WHITE)),
+                Component.literal("Pets: ").withStyle(ChatFormatting.GOLD).append(Component.literal("1 (12 since)").withStyle(ChatFormatting.WHITE)),
                 Component.literal("Spawn: ").withStyle(ChatFormatting.GRAY).append(Component.literal("Ready").withStyle(ChatFormatting.GREEN))),
             10, 120);
         Sky2MHuds.setting("scatha_tracker", () -> config() != null && config().hud);
@@ -81,7 +82,8 @@ public final class ScathaTracker {
             switch (rarity) {
                 case "legendary" -> data.legendaryPets++;
                 case "epic" -> data.epicPets++;
-                default -> data.rarePets++;
+                case "rare" -> data.rarePets++;
+                default -> data.commonPets++;
             }
             data.scathasSincePet = 0;
             Sky2MAchievements.add(Sky2MAchievements.Stat.SCATHA_PETS, 1);
@@ -89,7 +91,7 @@ public final class ScathaTracker {
         }
     }
 
-    /** The colour Hypixel gives "Scatha" in the pet drop line: blue rare, purple epic, gold legendary. */
+    /** The colour Hypixel gives "Scatha" in the pet drop line: white common (all drops since 0.28), blue rare, purple epic, gold legendary. */
     private static String rarityOf(Component message) {
         List<String> found = new ArrayList<>();
         message.visit((Style style, String text) -> {
@@ -97,11 +99,12 @@ public final class ScathaTracker {
                 TextColor colour = style.getColor();
                 if (colour.equals(TextColor.fromLegacyFormat(ChatFormatting.GOLD))) found.add("legendary");
                 else if (colour.equals(TextColor.fromLegacyFormat(ChatFormatting.DARK_PURPLE))) found.add("epic");
-                else found.add("rare");
+                else if (colour.equals(TextColor.fromLegacyFormat(ChatFormatting.BLUE))) found.add("rare");
+                else found.add("common");
             }
             return Optional.empty();
         }, Style.EMPTY);
-        return found.isEmpty() ? "rare" : found.getFirst();
+        return found.isEmpty() ? "common" : found.getFirst();
     }
 
     private static void tick() {
@@ -168,13 +171,18 @@ public final class ScathaTracker {
         out.add(Component.literal("Worms: ").withStyle(ChatFormatting.GRAY).append(Component.literal(String.valueOf(data.worms)).withStyle(ChatFormatting.WHITE)));
         out.add(Component.literal("Scathas: ").withStyle(ChatFormatting.RED).append(Component.literal(data.scathas + rate).withStyle(ChatFormatting.WHITE)));
         out.add(Component.literal("Since Scatha: ").withStyle(ChatFormatting.GRAY).append(Component.literal(data.wormsSinceScatha + " worms").withStyle(ChatFormatting.WHITE)));
-        out.add(Component.literal("Pets: ").withStyle(ChatFormatting.GOLD)
-            .append(Component.literal(String.valueOf(data.rarePets)).withStyle(ChatFormatting.BLUE))
-            .append(Component.literal(" / ").withStyle(ChatFormatting.DARK_GRAY))
-            .append(Component.literal(String.valueOf(data.epicPets)).withStyle(ChatFormatting.DARK_PURPLE))
-            .append(Component.literal(" / ").withStyle(ChatFormatting.DARK_GRAY))
-            .append(Component.literal(String.valueOf(data.legendaryPets)).withStyle(ChatFormatting.GOLD))
-            .append(Component.literal(" (" + data.scathasSincePet + " since)").withStyle(ChatFormatting.DARK_GRAY)));
+        // Scathas drop as Common since 0.28; older Rare / Epic / Legendary drops stay listed while there are any.
+        var pets = Component.literal("Pets: ").withStyle(ChatFormatting.GOLD)
+            .append(Component.literal(String.valueOf(data.commonPets)).withStyle(ChatFormatting.WHITE));
+        if (data.rarePets + data.epicPets + data.legendaryPets > 0) {
+            pets.append(Component.literal(" / ").withStyle(ChatFormatting.DARK_GRAY))
+                .append(Component.literal(String.valueOf(data.rarePets)).withStyle(ChatFormatting.BLUE))
+                .append(Component.literal(" / ").withStyle(ChatFormatting.DARK_GRAY))
+                .append(Component.literal(String.valueOf(data.epicPets)).withStyle(ChatFormatting.DARK_PURPLE))
+                .append(Component.literal(" / ").withStyle(ChatFormatting.DARK_GRAY))
+                .append(Component.literal(String.valueOf(data.legendaryPets)).withStyle(ChatFormatting.GOLD));
+        }
+        out.add(pets.append(Component.literal(" (" + data.scathasSincePet + " since)").withStyle(ChatFormatting.DARK_GRAY)));
         long left = lastSpawn == 0 ? 0 : COOLDOWN_MS - (System.currentTimeMillis() - lastSpawn);
         out.add(Component.literal("Spawn: ").withStyle(ChatFormatting.GRAY).append(left <= 0
             ? Component.literal("Ready").withStyle(ChatFormatting.GREEN)

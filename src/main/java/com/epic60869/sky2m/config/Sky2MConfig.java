@@ -29,9 +29,9 @@ import com.epic60869.sky2m.gui.Sky2MDiscordScreen;
 import com.epic60869.sky2m.gui.Sky2MHudEditorScreen;
 import com.epic60869.sky2m.gui.Sky2MNotesScreen;
 import com.epic60869.sky2m.gui.Sky2MRngHudScreen;
-import com.epic60869.sky2m.items.Sky2MItemBackgrounds;
-import com.epic60869.sky2m.misc.Sky2MCustom;
-import com.epic60869.sky2m.update.Sky2MUpdateChecker;
+import com.epic60869.sky2m.features.misc.items.Sky2MItemBackgrounds;
+import com.epic60869.sky2m.features.misc.Sky2MCustom;
+import com.epic60869.sky2m.features.core.update.Sky2MUpdateChecker;
 
 /**
  * Sky2M's configuration model.
@@ -150,7 +150,7 @@ public final class Sky2MConfig extends Config {
 
         /** Which changed defaults this config has already been given (see migrateConfigShape). */
         @Expose
-        public int defaultsVersion = 9;
+        public int defaultsVersion = 10;
     }
 
     public static final class Gui {
@@ -197,13 +197,13 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Server Info Display", desc = "FPS, TPS, ping and time HUD.")
-        public com.epic60869.sky2m.features.FeatureConfigs.ServerInfoDisplay serverInfoDisplay = new com.epic60869.sky2m.features.FeatureConfigs.ServerInfoDisplay();
+        @ConfigOption(name = "Low Health & Mana", desc = "A warning when your health or mana drops below a percentage.")
+        public com.epic60869.sky2m.features.FeatureConfigs.LowStats lowStats = new com.epic60869.sky2m.features.FeatureConfigs.LowStats();
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Speed Display", desc = "Your speed as a percentage on a HUD.")
-        public SpeedDisplay speedDisplay = new SpeedDisplay();
+        @ConfigOption(name = "Server Info Display", desc = "FPS, TPS, ping and time HUD.")
+        public com.epic60869.sky2m.features.FeatureConfigs.ServerInfoDisplay serverInfoDisplay = new com.epic60869.sky2m.features.FeatureConfigs.ServerInfoDisplay();
 
         @Expose
         @Accordion
@@ -222,7 +222,7 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "More Slot Labels", desc = "Pet, attribute shard, minion, collection and bestiary levels on slots.")
+        @ConfigOption(name = "Slot Labels", desc = "Levels on item slots, like a stack size: pets, attribute shards, minions, collections, bestiary, skills, HOTM and HOTF perks, and Party Finder floors.")
         public com.epic60869.sky2m.features.qol.QolConfigs.SlotLabels slotLabels = new com.epic60869.sky2m.features.qol.QolConfigs.SlotLabels();
     }
 
@@ -250,7 +250,7 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Economy", desc = "Item value breakdown, Bazaar best sell method and daily sales, trade value, bits, reforge and anvil helpers.")
+        @ConfigOption(name = "Economy", desc = "Bazaar best sell method and daily sales, trade value, bits, reforge and anvil helpers.")
         @ConfigAccordionId(id = 2301)
         public com.epic60869.sky2m.features.economy.EconomyConfig economy = new com.epic60869.sky2m.features.economy.EconomyConfig();
 
@@ -285,18 +285,6 @@ public final class Sky2MConfig extends Config {
         public boolean enchantedBookLabels = true;
 
         @Expose
-        @ConfigOption(name = "Revert Master Stars", desc = "Show Master Stars in item names the old way: that many of the item's stars in red, instead of Hypixel's new numbered star after them.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2301)
-        public boolean revertMasterStars = false;
-
-        @Expose
-        @ConfigOption(name = "Pack Disabler", desc = "Draw SkyBlock items the way they looked before Hypixel's 2026 resource pack: their old vanilla item (shown by your own resource packs) or old head skin, and new textures for items that never had one. Hypixel's pack still loads, only item looks change. Off when another pack disabler mod is installed.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2301)
-        public boolean packDisabler = false;
-
-        @Expose
         @ConfigOption(name = "Shard Level Up Highlight", desc = "Highlight attribute shards you have enough of to level up or unlock, in the Hunting Box and the Attribute Menu. The Attribute Menu uses the amounts last seen in your Hunting Box (remembered between sessions), so open it once first.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2301)
@@ -304,9 +292,9 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Ability Timers", desc = "Countdowns you start with a key when you use an ability, in a HUD.")
+        @ConfigOption(name = "Cooldowns", desc = "Every cooldown and ability timer: item cooldowns, your ability timers, the pickaxe ability, dungeon class cooldowns and the Rag Axe, with one ready sound.")
         @ConfigAccordionId(id = 2301)
-        public com.epic60869.sky2m.features.FeatureConfigs.AbilityTimers abilityTimers = new com.epic60869.sky2m.features.FeatureConfigs.AbilityTimers();
+        public com.epic60869.sky2m.features.FeatureConfigs.Cooldowns cooldowns = new com.epic60869.sky2m.features.FeatureConfigs.Cooldowns();
 
         @Expose
         @Accordion
@@ -316,21 +304,9 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Item Cooldowns", desc = "Show item ability cooldowns on the item's slot (and optionally a HUD).")
-        @ConfigAccordionId(id = 2301)
-        public com.epic60869.sky2m.features.sbc.SbcConfig.ItemCooldowns itemCooldowns = new com.epic60869.sky2m.features.sbc.SbcConfig.ItemCooldowns();
-
-        @Expose
-        @Accordion
         @ConfigOption(name = "Tooltip Scroll", desc = "Move tooltips with the mouse wheel and keys so long tooltips can be read. Off automatically when another mod already scrolls tooltips.")
         @ConfigAccordionId(id = 2301)
         public TooltipScroll tooltipScroll = new TooltipScroll();
-
-        @Expose
-        @ConfigOption(name = "Calendar Time to Real Time", desc = "When enabled, hovering a SkyBlock calendar date adds the equivalent real-world date and time in your computer's local time zone.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2301)
-        public boolean calendarTimeToRealTime = true;
 
         @Expose
         @Accordion
@@ -378,11 +354,22 @@ public final class Sky2MConfig extends Config {
         @ConfigAccordionId(id = 2302)
         public com.epic60869.sky2m.features.FeatureConfigs.LoadoutHighlight loadoutHighlight = new com.epic60869.sky2m.features.FeatureConfigs.LoadoutHighlight();
 
+        @ConfigOption(name = "Mouse", desc = "Mouse Reset when menus open and Mouse Lock while farming.")
+        @ConfigEditorAccordion(id = 2311)
+        @ConfigAccordionId(id = 2302)
+        public boolean mouseGroup = false;
+
         @Expose
         @Accordion
         @ConfigOption(name = "Mouse Reset", desc = "Reset the mouse cursor when selected SkyBlock menus open.")
-        @ConfigAccordionId(id = 2302)
+        @ConfigAccordionId(id = 2311)
         public MouseReset mouseReset = new MouseReset();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Mouse Lock", desc = "Fully lock the camera while holding a farming tool.")
+        @ConfigAccordionId(id = 2311)
+        public MouseLock mouseLock = new MouseLock();
 
         @Expose
         @Accordion
@@ -473,51 +460,92 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Custom Chat", desc = "Control how Sky2M command output from other players appears in chat.")
         public CustomChat customChat = new CustomChat();
 
-        @ConfigOption(name = "Chat Tweaks", desc = "Compact chat, the current chat display, copying messages and stash messages.")
-        @ConfigEditorAccordion(id = 201)
-        public boolean chatTweaksGroup = false;
-
-        @Expose
-        @ConfigOption(name = "Compact Chat", desc = "Compact repeated chat messages into one message with an occurrence counter.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
-        public boolean compactChat = false;
+        @ConfigOption(name = "Chat Window", desc = "The chat box itself: which chat you're typing in, history and scrolling, tabs, search and timestamps, the Side Chat and copying messages.")
+        @ConfigEditorAccordion(id = 203)
+        public boolean chatWindowGroup = false;
 
         @Expose
         @ConfigOption(name = "Current Chat Display", desc = "Show which chat you are typing in (All, Party, Guild, Officer, Co-op, a private conversation or Sky2M chat) just above the chat box while it is open.")
         @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
+        @ConfigAccordionId(id = 203)
         public boolean currentChatDisplay = true;
 
         @Expose
-        @ConfigOption(name = "Longer Chat History", desc = "Keep more chat lines than Minecraft's 100, so you can scroll much further back.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
-        public boolean longerChatHistory = true;
-
-        @Expose
-        @ConfigOption(name = "Unlimited Chat History", desc = "With Longer Chat History on, never delete old chat lines: scroll all the way back to the start of the session. Turn off to keep Chat History Lines lines instead.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
-        public boolean unlimitedChatHistory = true;
-
-        @Expose
-        @ConfigOption(name = "Chat History Lines", desc = "How many chat lines Longer Chat History keeps when Unlimited Chat History is off.")
+        @ConfigOption(name = "Chat History", desc = "How many chat lines to keep so you can scroll back. 100 is Minecraft's own; all the way right (10000) never deletes old lines, back to the start of the session.")
         @ConfigEditorSlider(minValue = 100, maxValue = 10000, minStep = 100)
-        @ConfigAccordionId(id = 201)
-        public int chatHistoryLines = 1000;
+        @ConfigAccordionId(id = 203)
+        public int chatHistoryLines = UNLIMITED_CHAT_HISTORY;
 
         @Expose
-        @ConfigOption(name = "Chat Emotes", desc = "Hypixel's MVP++ chat emotes for everyone: o/, <3, :shrug:, :tableflip:, :yes:, :star: and the rest turn into the emote when you send them (in chat, /pc, /gc, /msg...), so everyone sees it.")
+        @ConfigOption(name = "Keep Chat Scroll Position", desc = "While you are scrolled up in chat, new messages, compacted repeats and chat tabs don't move what you are reading. Chat goes back to the bottom when you scroll down to it, close chat or send a message.")
         @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
-        public boolean chatEmotes = true;
+        @ConfigAccordionId(id = 203)
+        public boolean keepScrollPosition = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Chat Tabs, Search & Timestamps", desc = "All, Party, Guild and Private tabs, searching your chat, and the time on each message.")
+        @ConfigAccordionId(id = 203)
+        public com.epic60869.sky2m.features.FeatureConfigs.ChatTabs chatTabs = new com.epic60869.sky2m.features.FeatureConfigs.ChatTabs();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Side Chat", desc = "A second, movable chat window (/s2 gui) for messages moved out of the main chat: Pristine procs and the spam filters set to Move to Side Chat.")
+        @ConfigAccordionId(id = 203)
+        public com.epic60869.sky2m.features.misc.chat.SideChat.Config sideChat = new com.epic60869.sky2m.features.misc.chat.SideChat.Config();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Copy Chat", desc = "Right-click chat messages to copy them.")
+        @ConfigAccordionId(id = 203)
+        public CopyChat copyChat = new CopyChat();
+
+        @ConfigOption(name = "Filters & Compacting", desc = "Hide or move chat lines (Chat Filters), your own chat rules, and compacting repeated messages, Bestiary level-ups and stash warnings.")
+        @ConfigEditorAccordion(id = 204)
+        public boolean chatFiltersGroup = false;
+
+        @Expose
+        @ConfigOption(name = "Compact Chat", desc = "Compact repeated chat messages into one message with an occurrence counter.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 204)
+        public boolean compactChat = false;
 
         @Expose
         @ConfigOption(name = "Compact Bestiary", desc = "Compact Bestiary messages: Hypixel's BESTIARY level-up block becomes one line (\"BESTIARY Zombie II➡III\"); hover it for the rewards, click it to open the Bestiary. Milestones get their own line.")
         @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
+        @ConfigAccordionId(id = 204)
         public boolean compactBestiary = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Stash Messages", desc = "Compact stash warnings: Hypixel's stash block as one clickable line, without repeats.")
+        @ConfigAccordionId(id = 204)
+        public com.epic60869.sky2m.features.misc.chat.StashCompact.Config stashMessages = new com.epic60869.sky2m.features.misc.chat.StashCompact.Config();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Chat Filters", desc = "Hide chat lines or move them to the Side Chat: your own filters, lobby joins, ads, Watchdog, warping, Mystery Boxes, ability spam, profile, Guild EXP, Kill Combo, Bazaar/AH, slayer, fire sale, event and other spam.")
+        @ConfigAccordionId(id = 204)
+        public com.epic60869.sky2m.features.misc.chat.SpamFilters.Config spamFilters = new com.epic60869.sky2m.features.misc.chat.SpamFilters.Config();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Chat Rules & Player Format", desc = "Your own hide/replace/notify chat rules, leaving the level, rank or emblem out of player chat messages, and holding a key to peek at the whole chat.")
+        @ConfigAccordionId(id = 204)
+        public com.epic60869.sky2m.features.qol.ChatRules.Config chatRules = new com.epic60869.sky2m.features.qol.ChatRules.Config();
+
+        @ConfigOption(name = "Chat Tweaks", desc = "SkyBlock XP and pet rarity in chat, mentions, clickable names and social tools.")
+        @ConfigEditorAccordion(id = 201)
+        public boolean chatTweaksGroup = false;
+
+        /** {@link #chatHistoryLines} at this value keeps every line. */
+        public static final int UNLIMITED_CHAT_HISTORY = 10000;
+
+        @Expose
+        @ConfigOption(name = "Chat Emotes", desc = "Hypixel's MVP++ chat emotes for everyone: o/, <3, :shrug:, :tableflip:, :yes:, :star: and the rest turn into the emote when you send them (in chat, /pc, /gc, /msg...), so everyone sees it.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 202)
+        public boolean chatEmotes = true;
 
         @Expose
         @ConfigOption(name = "SkyBlock XP in Chat", desc = "Also send the \"+5 SkyBlock XP (Accessories) (35/100)\" shown in the action bar to chat.")
@@ -533,63 +561,9 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Copy Chat", desc = "Right-click chat messages to copy them.")
-        @ConfigAccordionId(id = 201)
-        public CopyChat copyChat = new CopyChat();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Stash Messages", desc = "Compact stash warnings: Hypixel's stash block as one clickable line, without repeats.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.misc.chat.StashCompact.Config stashMessages = new com.epic60869.sky2m.features.misc.chat.StashCompact.Config();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Translator", desc = "Click a player's message to translate it, and /s2 translate for your own.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.FeatureConfigs.Translator translator = new com.epic60869.sky2m.features.FeatureConfigs.Translator();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Chat Tabs, Search & Timestamps", desc = "All, Party, Guild and Private tabs, searching your chat, and the time on each message.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.FeatureConfigs.ChatTabs chatTabs = new com.epic60869.sky2m.features.FeatureConfigs.ChatTabs();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Chat Filters", desc = "Hide lobby joins, ads, Watchdog lines, warping lines, Mystery Boxes, ability spam and your own filters.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.FeatureConfigs.ChatFilters filters = new com.epic60869.sky2m.features.FeatureConfigs.ChatFilters();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Spam Filters", desc = "Hide lobby, warping, profile, Guild EXP, Kill Combo, Bazaar/AH, slayer, fire sale, event and other spam, or move it to the Side Chat.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.misc.chat.SpamFilters.Config spamFilters = new com.epic60869.sky2m.features.misc.chat.SpamFilters.Config();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Side Chat", desc = "A second, movable chat window (/s2 gui) for messages moved out of the main chat: Pristine procs and the spam filters set to Move to Side Chat.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.misc.chat.SideChat.Config sideChat = new com.epic60869.sky2m.features.misc.chat.SideChat.Config();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Chat Rules & Player Format", desc = "Your own hide/replace/notify chat rules, leaving the level, rank or emblem out of player chat messages, and holding a key to peek at the whole chat.")
-        @ConfigAccordionId(id = 201)
-        public com.epic60869.sky2m.features.qol.ChatRules.Config chatRules = new com.epic60869.sky2m.features.qol.ChatRules.Config();
-
-        @Expose
-        @Accordion
         @ConfigOption(name = "Mentions", desc = "Highlight and a sound when your name or keywords appear in chat.")
         @ConfigAccordionId(id = 201)
         public com.epic60869.sky2m.features.qol.MentionAlerts.Config mentions = new com.epic60869.sky2m.features.qol.MentionAlerts.Config();
-
-        @Expose
-        @ConfigOption(name = "Keep Chat Scroll Position", desc = "While you are scrolled up in chat, new messages, compacted repeats and chat tabs don't move what you are reading. Chat goes back to the bottom when you scroll down to it, close chat or send a message.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 201)
-        public boolean keepScrollPosition = true;
 
         @Expose
         @ConfigOption(name = "Clickable Names", desc = "Click a player's name on their chat message (all, party, guild, co-op and private chat) to open their profile in the Sky2M profile viewer. This replaces Hypixel's own click on the name.")
@@ -599,11 +573,11 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Social Tools", desc = "Party shortcut commands (/rp, /pa, /pback, /pkick), waypoints from coordinates in chat, and profile icons next to chat names.")
+        @ConfigOption(name = "Social Tools", desc = "Party shortcut commands (/rp, /pa, /pback, /pkick) and profile icons next to chat names. Chat waypoints are in Misc > Waypoints.")
         @ConfigAccordionId(id = 201)
         public com.epic60869.sky2m.features.social.SocialConfig social = new com.epic60869.sky2m.features.social.SocialConfig();
 
-        @ConfigOption(name = "Emojis", desc = "Emoji shortcodes, emoji autocomplete and SkyBlock item emojis in chat.")
+        @ConfigOption(name = "Emojis", desc = "Hypixel's chat emotes, emoji shortcodes, emoji autocomplete and SkyBlock item emojis in chat.")
         @ConfigEditorAccordion(id = 202)
         public boolean emojisGroup = false;
 
@@ -645,9 +619,9 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Pest Highlight", desc = "Outline pests in the Garden, with an optional line or beacon to the nearest one and a pests/plots HUD.")
+        @ConfigOption(name = "Pests", desc = "Every pest feature: the spawn timer and alerts, Pest Finder, Pest Highlight, traps, profit and spray.")
         @ConfigAccordionId(id = 801)
-        public com.epic60869.sky2m.features.sbc.SbcConfig.PestHighlight pestHighlight = new com.epic60869.sky2m.features.sbc.SbcConfig.PestHighlight();
+        public com.epic60869.sky2m.features.FeatureConfigs.Pests pests = new com.epic60869.sky2m.features.FeatureConfigs.Pests();
 
         @Expose
         @Accordion
@@ -676,12 +650,6 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Farming Tools", desc = "Mouse lock.")
         @ConfigEditorAccordion(id = 802)
         public boolean farmingToolsGroup = false;
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Mouse Lock", desc = "Fully lock the camera while holding a farming tool.")
-        @ConfigAccordionId(id = 802)
-        public MouseLock mouseLock = new MouseLock();
 
     }
 
@@ -758,13 +726,18 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Fossil Excavator", desc = "Excavator solver and excavation profit tracker in the Fossil Research Center.")
-        public com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.FossilExcavator fossilExcavator = new com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.FossilExcavator();
+        @ConfigOption(name = "Powder Chests", desc = "Treasure chest timers, a line to the oldest chest and where to look to lockpick it.")
+        public com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.PowderChests powderChests = new com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.PowderChests();
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Ordered Waypoints", desc = "Ordered waypoints (/sho): routes that show one waypoint after another.")
-        public com.epic60869.sky2m.features.FeatureConfigs.OrderedWaypoints orderedWaypoints = new com.epic60869.sky2m.features.FeatureConfigs.OrderedWaypoints();
+        @ConfigOption(name = "Prehistoric Egg", desc = "Blocks walked with a Prehistoric Egg and how far to its next Armadillo chance, in its tooltip.")
+        public com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.PrehistoricEgg prehistoricEgg = new com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.PrehistoricEgg();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Fossil Excavator", desc = "Excavator solver and excavation profit tracker in the Fossil Research Center.")
+        public com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.FossilExcavator fossilExcavator = new com.epic60869.sky2m.features.mining.extras.MiningExtrasConfig.FossilExcavator();
     }
 
     public static final class Slayers {
@@ -776,6 +749,10 @@ public final class Sky2MConfig extends Config {
         @Expose
         @Category(name = "Enderman", desc = "Voidgloom Seraph helpers.")
         public com.epic60869.sky2m.features.FeatureConfigs.EndermanSlayer enderman = new com.epic60869.sky2m.features.FeatureConfigs.EndermanSlayer();
+
+        @Expose
+        @Category(name = "Wolf", desc = "Sven Packmaster helpers: the possessed Alpha Chief (tier V), Bloodfrenzy and Wolf Repellent.")
+        public com.epic60869.sky2m.features.slayer.SvenPackmaster.Config wolf = new com.epic60869.sky2m.features.slayer.SvenPackmaster.Config();
 
         @Expose
         @Category(name = "Vampire", desc = "Riftstalker Bloodfiend helpers.")
@@ -989,16 +966,15 @@ public final class Sky2MConfig extends Config {
         public String activeColor = "0:170:85:255:85";
 
         @Expose
-        @ConfigOption(name = "Show Pet Level", desc = "Show each pet's level on its slot in the Pets menu, so you don't have to hover over it. Maxed pets show it in gold.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2101)
-        public boolean showLevel = true;
-
-        @Expose
-        @ConfigOption(name = "Show Overflow Pet Level", desc = "With Show Pet Level on, maxed pets show their overflow level past 100 (or 200) instead of just the max.")
+        @ConfigOption(name = "Overflow Pet Levels", desc = "Maxed pets show their overflow level past 100 (or 200) instead of just the max: on pet levels in menus (Gui > Slot Labels > Pet Level), the pet HUD and pet tooltips.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2101)
         public boolean showOverflowLevel = true;
+
+        @Expose
+        @ConfigOption(name = "Progress to Max Level", desc = "A pet's tooltip shows how far it is to level 100 (200 for a Golden Dragon) at its rarity, and once it's maxed below Legendary, how far its XP is to Legendary level 100.")
+        @ConfigEditorBoolean
+        public boolean maxProgress = true;
     }
 
     public static final class Misc {
@@ -1060,6 +1036,12 @@ public final class Sky2MConfig extends Config {
         @ConfigAccordionId(id = 2303)
         public com.epic60869.sky2m.features.sbc.SbcConfig.EventCalendar eventCalendar = new com.epic60869.sky2m.features.sbc.SbcConfig.EventCalendar();
 
+        @Expose
+        @ConfigOption(name = "Calendar Time to Real Time", desc = "When enabled, hovering a SkyBlock calendar date adds the equivalent real-world date and time in your computer's local time zone.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 2303)
+        public boolean calendarTimeToRealTime = true;
+
         @ConfigOption(name = "Recipe HUD", desc = "The /s2 recipe HUD.")
         @ConfigEditorAccordion(id = 2304)
         @ConfigAccordionId(id = 2303)
@@ -1082,6 +1064,12 @@ public final class Sky2MConfig extends Config {
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2304)
         public boolean recipeHudGfs = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Shopping List", desc = "What you still want to get, ticked off by what you pick up (/s2 shopping).")
+        @ConfigAccordionId(id = 2303)
+        public com.epic60869.sky2m.features.FeatureConfigs.ShoppingList shoppingList = new com.epic60869.sky2m.features.FeatureConfigs.ShoppingList();
 
         @Expose
         @Accordion
@@ -1111,27 +1099,9 @@ public final class Sky2MConfig extends Config {
         @ConfigAccordionId(id = 2305)
         public boolean rivalHud = false;
 
-        @Expose
-        @ConfigOption(name = "Rival Alerts", desc = "With the Rival HUD on: a title and a sound when a rival passes you, or you pass them, on the board the Rival HUD shows (at most once a minute per rival).")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2305)
-        public boolean rivalAlerts = true;
-
-        @Expose
-        @ConfigOption(name = "Weekly Rival Recap", desc = "The first time you're on SkyBlock each week (after the weekly boards reset on Monday 00:00 UTC), say in chat who gained more last week on each board you have a rival on: you or them, both gains and the difference. Sky2M keeps the latest weekly standings it sees for those boards during the week (and checks them every 30 minutes on SkyBlock) in config/sky2m/rival-weekly.json.")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2305)
-        public boolean rivalRecap = true;
-
         @ConfigOption(name = "Visual", desc = "Fire, explosions, player size, held item, etherwarp overlay and render tweaks.")
         @ConfigEditorAccordion(id = 2306)
         public boolean visualGroup = false;
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Random", desc = "Low fire overlay, hidden explosions and other small visual tweaks.")
-        @ConfigAccordionId(id = 2306)
-        public Random random = new Random();
 
         @Expose
         @Accordion
@@ -1181,18 +1151,6 @@ public final class Sky2MConfig extends Config {
         @ConfigAccordionId(id = 2306)
         public com.epic60869.sky2m.features.FeatureConfigs.KeepTerrainLoaded keepTerrainLoaded = new com.epic60869.sky2m.features.FeatureConfigs.KeepTerrainLoaded();
 
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Trail", desc = "A trail of squares behind you as you move.")
-        @ConfigAccordionId(id = 2306)
-        public com.epic60869.sky2m.features.FeatureConfigs.Trail trail = new com.epic60869.sky2m.features.FeatureConfigs.Trail();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "DVD Screensaver", desc = "Text or a GIF bouncing around your screen like an old DVD player.")
-        @ConfigAccordionId(id = 2306)
-        public com.epic60869.sky2m.features.FeatureConfigs.Dvd dvd = new com.epic60869.sky2m.features.FeatureConfigs.Dvd();
-
         @ConfigOption(name = "Hypixel & Commands", desc = "Auto join SkyBlock, the Hypixel button, party commands, warp shortcuts and join commands.")
         @ConfigEditorAccordion(id = 2307)
         public boolean hypixelCommandsGroup = false;
@@ -1220,6 +1178,12 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Party Commands", desc = "Let party members use !warp, !allinvite, !pt, !f7, !m7 and !t5 when you are leader, and ask your !fps, !ping and !tps.")
         @ConfigAccordionId(id = 2307)
         public com.epic60869.sky2m.features.FeatureConfigs.PartyCommands partyCommands = new com.epic60869.sky2m.features.FeatureConfigs.PartyCommands();
+
+        @Expose
+        @ConfigOption(name = "Party Shortcuts", desc = "Adds /rp (reparty: disband and re-invite everyone), /pa (accept the last party invite), /pback (give the party back to the previous leader) and /pkick <name> <reason> (says the reason in party chat, then kicks).")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 2307)
+        public boolean partyShortcuts = false;
 
         @Expose
         @ConfigOption(name = "Warp Shortcuts", desc = "Type /dhub, /crypts, /garden and other warp names without /warp. In the Garden, /home warps to the Garden, /barn goes to the barn and /tp <plot> to a plot.")
@@ -1261,21 +1225,15 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Area Waypoints", desc = "Waypoints for one dungeon boss phase, Kuudra tier or island, that can run commands (/s2w).")
+        @ConfigOption(name = "Waypoints", desc = "Chat waypoints, Area Waypoints (/s2w) and Ordered Waypoints (/sho). The waypoint groups manager is /s2 waypoints.")
         @ConfigAccordionId(id = 2309)
-        public com.epic60869.sky2m.features.FeatureConfigs.AreaWaypoints areaWaypoints = new com.epic60869.sky2m.features.FeatureConfigs.AreaWaypoints();
+        public com.epic60869.sky2m.features.FeatureConfigs.Waypoints waypoints = new com.epic60869.sky2m.features.FeatureConfigs.Waypoints();
 
         @Expose
         @Accordion
         @ConfigOption(name = "Fairy Souls", desc = "A Fairy Soul finder: outlines the ones you haven't collected, counts them on a HUD (/s2 souls).")
         @ConfigAccordionId(id = 2309)
         public com.epic60869.sky2m.features.FeatureConfigs.FairySouls fairySouls = new com.epic60869.sky2m.features.FeatureConfigs.FairySouls();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Shopping List", desc = "What you still want to get, ticked off by what you pick up (/s2 shopping).")
-        @ConfigAccordionId(id = 2309)
-        public com.epic60869.sky2m.features.FeatureConfigs.ShoppingList shoppingList = new com.epic60869.sky2m.features.FeatureConfigs.ShoppingList();
 
         @Expose
         @Accordion
@@ -1602,7 +1560,7 @@ public final class Sky2MConfig extends Config {
         public int moveDownKey = GLFW.GLFW_KEY_PAGE_DOWN;
 
         @Expose
-        @ConfigOption(name = "Horizontal Movement Key", desc = "Hold this key to make up and down movement horizontal.")
+        @ConfigOption(name = "Horizontal Movement Key", desc = "Hold this key to make up and down movement (and the mouse wheel) horizontal. Left Shift works well.")
         @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
         public int horizontalMovementKey = GLFW.GLFW_KEY_UNKNOWN;
 
@@ -1620,11 +1578,6 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Reset Position When Not Hovered", desc = "Reset tooltip movement after the tooltip disappears.")
         @ConfigEditorBoolean
         public boolean resetWhenNotHovered = false;
-
-        @Expose
-        @ConfigOption(name = "Use Left Shift", desc = "Hold left shift to move tooltips horizontally with the mouse wheel.")
-        @ConfigEditorBoolean
-        public boolean useLeftShift = false;
 
         @Expose
         @ConfigOption(name = "Invert Horizontal Movement", desc = "Invert horizontal tooltip movement.")
@@ -1829,6 +1782,16 @@ public final class Sky2MConfig extends Config {
         public boolean emissaryWaypoints = false;
 
         @Expose
+        @ConfigOption(name = "Highlight Completed", desc = "In the Commissions menu, highlight commissions that are done and ready to hand in.")
+        @ConfigEditorBoolean
+        public boolean highlightCompleted = true;
+
+        @Expose
+        @ConfigOption(name = "Completed Colour", desc = "Colour of the Highlight Completed commission highlight.")
+        @ConfigEditorColour
+        public String completedColour = "0:170:85:255:85";
+
+        @Expose
         @ConfigOption(name = "Goblin Raid Colour", desc = "Outline colour for Goblin Raid goblins and golems.")
         @ConfigEditorColour
         public String goblinRaidColour = "0:255:255:85:85";
@@ -1886,11 +1849,6 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Enabled", desc = "Show the active pet HUD.")
         @ConfigEditorBoolean
         public boolean enabled = false;
-
-        @Expose
-        @ConfigOption(name = "Overflow Pet Levels", desc = "Show pet XP beyond the normal maximum level.")
-        @ConfigEditorBoolean
-        public boolean overflowLevels = true;
 
         @Expose
         @ConfigOption(name = "Auto-Pet Display", desc = "Keep the pet display synced with the active pet.")
@@ -1987,6 +1945,21 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Estimated Item Value", desc = "Below the lowest BIN and 3 day average: the item's price plus what's applied to it (recombobulator, potato books, enchantments, master stars, gemstones, scrolls, dyes, skins and other upgrades).")
         @ConfigEditorBoolean
         public boolean estimatedValue = true;
+
+        @Expose
+        @ConfigOption(name = "Value Breakdown Panel", desc = "Hover a SkyBlock item in a menu or your inventory to see a panel beside the menu listing what its Estimated Item Value is made of: base item, stars, recombobulator, enchantments, gemstones, scrolls and other upgrades, with the total. While it is on, the Estimated Item Value line is left out of the Price Tooltip.")
+        @ConfigEditorBoolean
+        public boolean breakdownPanel = true;
+
+        @Expose
+        @ConfigOption(name = "Value Breakdown Tooltip", desc = "Hold Shift over a SkyBlock item to see what its Estimated Item Value is made of: base item, stars, recombobulator, enchantments, gemstones, scrolls and other upgrades.")
+        @ConfigEditorBoolean
+        public boolean breakdownTooltip = false;
+
+        @Expose
+        @ConfigOption(name = "Value Breakdown Screen", desc = "Press the Value Breakdown key (J by default, change it in Controls) over an item in any menu to open a window listing its value, row by row.")
+        @ConfigEditorBoolean
+        public boolean breakdownScreen = false;
 
         @Expose
         @ConfigOption(name = "Recipe Cost", desc = "Show what it costs to craft the item from its recipe (bazaar insta-buy, lowest BIN or NPC shop prices of the ingredients), and how much that saves against buying it. Hold Shift for the ingredients.")
@@ -2268,13 +2241,6 @@ public final class Sky2MConfig extends Config {
         public String collectionLeaderboard = "WHEAT";
     }
 
-    public static final class SpeedDisplay {
-        @Expose
-        @ConfigOption(name = "Enabled", desc = "Show your speed (100% is normal walking speed, 400% the cap) on a HUD. Move it in /s2 gui.")
-        @ConfigEditorBoolean
-        public boolean enabled = false;
-    }
-
     public static final class CoinsChartSettings {
         @Expose
         @ConfigOption(name = "Enabled", desc = "HUD with your purse change per minute as a session graph and coins per hour (net purse change, so spending lowers it). Move it in /s2 gui.")
@@ -2314,33 +2280,6 @@ public final class Sky2MConfig extends Config {
         @Expose public float rotationZ = 0f;
         @Expose public float swingSpeed = 1f;
         @Expose public boolean ignoreMiningEffects = false;
-    }
-
-    public static final class Random {
-        @Expose
-        @ConfigOption(name = "Low Fire", desc = "Lower the burning overlay on your screen so it covers less of the view.")
-        @ConfigEditorBoolean
-        public boolean lowFire = true;
-
-        @Expose
-        @ConfigOption(name = "Fire Height", desc = "How far to lower the fire overlay (0 = vanilla, 1 = off the screen).")
-        @ConfigEditorSlider(minValue = 0, maxValue = 1, minStep = 0.05f)
-        public float fireOffset = 0.3f;
-
-        @Expose
-        @ConfigOption(name = "Hide Explosions", desc = "Hide explosion particles (TNT, Bonzo staff, Wither impact and other server explosions).")
-        @ConfigEditorBoolean
-        public boolean hideExplosions = true;
-
-        @Expose
-        @ConfigOption(name = "Hide Block Break Particles", desc = "Hide the particles when a block breaks (yours or anyone's) and the bits that fly off a block while you mine it.")
-        @ConfigEditorBoolean
-        public boolean hideBlockBreakParticles = true;
-
-        @Expose
-        @ConfigOption(name = "Remove All Fog", desc = "Remove every kind of fog, everywhere: the distance fog, and the fog in water, lava, powder snow, darkness and blindness. Only affects your own screen.")
-        @ConfigEditorBoolean
-        public boolean removeAllFog = false;
     }
 
     /** Firmament's storage overlay options (Firmament's StorageOverlay.TConfig). */
@@ -2719,8 +2658,8 @@ public final class Sky2MConfig extends Config {
         if (old.has("farmingRngScale")) migrated.misc.rngHud.scale = old.get("farmingRngScale").getAsFloat();
         if (old.has("farmingRngX")) migrated.misc.rngHud.x = old.get("farmingRngX").getAsInt();
         if (old.has("farmingRngY")) migrated.misc.rngHud.y = old.get("farmingRngY").getAsInt();
-        if (old.has("mouseLockEnabled")) migrated.farming.mouseLock.enabled = old.get("mouseLockEnabled").getAsBoolean();
-        if (old.has("mouseLockGroundOnly")) migrated.farming.mouseLock.groundOnly = old.get("mouseLockGroundOnly").getAsBoolean();
+        if (old.has("mouseLockEnabled")) migrated.inventory.mouseLock.enabled = old.get("mouseLockEnabled").getAsBoolean();
+        if (old.has("mouseLockGroundOnly")) migrated.inventory.mouseLock.groundOnly = old.get("mouseLockGroundOnly").getAsBoolean();
 
 
         Path backup = path.resolveSibling(path.getFileName() + ".legacy-backup");
@@ -2885,6 +2824,166 @@ public final class Sky2MConfig extends Config {
             if (!mouseReset.has("backpack")) { mouseReset.addProperty("backpack", true); changed = true; }
         }
 
+        // Feature cleanup (1.0.5): merged and duplicate settings keep what was saved.
+        // Misc > Random moved into Visual Tweaks; its Remove All Fog joined Visual Tweaks' Remove Fog (everywhere).
+        if (misc.has("random") && misc.get("random").isJsonObject()) {
+            JsonObject random = misc.remove("random").getAsJsonObject();
+            JsonObject tweaks = childObject(misc, "visualTweaks");
+            for (String key : new String[]{"lowFire", "fireOffset", "hideExplosions", "hideBlockBreakParticles"}) {
+                if (random.has(key)) tweaks.add(key, random.get(key));
+            }
+            if (random.has("removeAllFog") && random.get("removeAllFog").getAsBoolean()) {
+                tweaks.addProperty("removeFog", true);
+                tweaks.addProperty("fogIslands", "");
+            }
+            changed = true;
+        }
+        // Chat > Longer + Unlimited Chat History became the Chat History slider (its top keeps every line).
+        JsonObject chatSection = childObject(root, "chat");
+        if (chatSection.has("longerChatHistory") || chatSection.has("unlimitedChatHistory")) {
+            boolean longer = !chatSection.has("longerChatHistory") || chatSection.remove("longerChatHistory").getAsBoolean();
+            boolean unlimited = !chatSection.has("unlimitedChatHistory") || chatSection.remove("unlimitedChatHistory").getAsBoolean();
+            if (!longer) chatSection.addProperty("chatHistoryLines", 100);
+            else if (unlimited) chatSection.addProperty("chatHistoryLines", Chat.UNLIMITED_CHAT_HISTORY);
+            changed = true;
+        }
+
+        // Pets menu > Show Pet Level joined Gui > Slot Labels > Pet Level (one label in every menu); the pet HUD's
+        // Overflow Pet Levels joined Pets > Overflow Pet Levels.
+        JsonObject petsSection = childObject(misc, "pets");
+        if (petsSection.has("showLevel")) {
+            boolean shown = petsSection.remove("showLevel").getAsBoolean();
+            JsonObject slotLabels = childObject(childObject(root, "gui"), "slotLabels");
+            boolean labels = slotLabels.has("petLevel") && slotLabels.get("petLevel").getAsBoolean();
+            slotLabels.addProperty("petLevel", shown || labels);
+            changed = true;
+        }
+        if (petsSection.has("display") && petsSection.get("display").isJsonObject()
+            && petsSection.getAsJsonObject("display").has("overflowLevels")) {
+            boolean hud = petsSection.getAsJsonObject("display").remove("overflowLevels").getAsBoolean();
+            if (!hud) petsSection.addProperty("showOverflowLevel", false);
+            changed = true;
+        }
+
+        // Sky2M Online > Chat's Mention Sound + Mention Volume joined Chat > Mentions' Play Sound and Volume.
+        JsonObject onlineChat = childObject(childObject(root, "online"), "chat");
+        if (onlineChat.has("mentionSound") || onlineChat.has("mentionVolume")) {
+            boolean ping = !onlineChat.has("mentionSound") || onlineChat.remove("mentionSound").getAsBoolean();
+            if (onlineChat.has("mentionVolume")) onlineChat.remove("mentionVolume");
+            JsonObject mentions = childObject(childObject(root, "chat"), "mentions");
+            boolean hypixel = mentions.has("enabled") && mentions.get("enabled").getAsBoolean();
+            if (!ping && !hypixel) mentions.addProperty("sound", false);
+            changed = true;
+        }
+
+        // Events > Diana > Achievements moved into Misc > Sky2M Achievements (as its Diana part).
+        JsonObject dianaSection = childObject(childObject(root, "events"), "diana");
+        if (dianaSection.has("achievements") && dianaSection.get("achievements").isJsonObject()) {
+            childObject(misc, "achievements").add("diana", dianaSection.remove("achievements"));
+            changed = true;
+        }
+
+        // Skills: the Overflow (7) and Custom Goal (6) per-place toggles became Overflow Levels and Custom Goals, and
+        // the Textured Bar and Regular Bar sizes one Width and Height (the ones of the bar that was in use).
+        JsonObject skillsSection = childObject(root, "skills");
+        for (String[] merge : new String[][]{{"overflowConfig", "overflowLevels"}, {"customGoalConfig", "customGoals"}}) {
+            if (skillsSection.has(merge[0]) && skillsSection.get(merge[0]).isJsonObject()) {
+                skillsSection.addProperty(merge[1], anyTrue(skillsSection.remove(merge[0]).getAsJsonObject()));
+                changed = true;
+            }
+        }
+        JsonObject skillBar = childObject(skillsSection, "skillProgressBarConfig");
+        if (skillBar.has("texturedBar") || skillBar.has("regularBar")) {
+            boolean textured = skillBar.has("useTexturedBar") && skillBar.get("useTexturedBar").getAsBoolean();
+            JsonObject texturedBar = childObject(skillBar, "texturedBar");
+            JsonObject regularBar = childObject(skillBar, "regularBar");
+            skillBar.remove("texturedBar");
+            skillBar.remove("regularBar");
+            JsonObject used = textured ? texturedBar : regularBar;
+            if (used.has("width")) skillBar.add("width", used.get("width"));
+            if (used.has("height")) skillBar.add("height", used.get("height"));
+            if (texturedBar.has("usedTexture")) skillBar.add("usedTexture", texturedBar.get("usedTexture"));
+            changed = true;
+        }
+
+        // Item Cooldowns' and Ability Timers' own Ready Sounds became Cooldowns > Ready Sound.
+        JsonObject cooldowns = childObject(childObject(root, "inventory"), "cooldowns");
+        boolean anyReadySound = false, hadReadySound = false;
+        for (String part : new String[]{"items", "timers"}) {
+            JsonObject section = childObject(cooldowns, part);
+            if (section.has("readySound")) {
+                hadReadySound = true;
+                anyReadySound |= section.remove("readySound").getAsBoolean();
+            }
+        }
+        if (hadReadySound) {
+            if (!cooldowns.has("readySound")) cooldowns.addProperty("readySound", anyReadySound);
+            changed = true;
+        }
+
+        // Chat > Chat Filters (on/off) joined Spam Filters (Show / Hide / Side Chat), now called Chat Filters.
+        JsonObject chatRoot = childObject(root, "chat");
+        if (chatRoot.has("filters") && chatRoot.get("filters").isJsonObject()) {
+            JsonObject oldFilters = chatRoot.remove("filters").getAsJsonObject();
+            JsonObject spam = childObject(chatRoot, "spamFilters");
+            for (String key : new String[]{"lobbyJoins", "ads", "watchdog", "warping", "mysteryBoxes", "abilitySpam"}) {
+                if (oldFilters.has(key) && oldFilters.get(key).getAsBoolean() && !spam.has(key)) spam.addProperty(key, "HIDE");
+            }
+            for (String key : new String[]{"adWords", "custom"}) {
+                if (oldFilters.has(key) && !spam.has(key)) spam.add(key, oldFilters.get(key));
+            }
+            changed = true;
+        }
+
+        // Foraging's Birries / Hideonleaf highlights were the same as Hunting > Mob Highlights.
+        JsonObject foragingExtras = childObject(childObject(root, "foraging"), "extras");
+        JsonObject mobHighlight = childObject(childObject(root, "hunting"), "mobHighlight");
+        for (String mob : new String[]{"birries", "hideonleaf"}) {
+            com.google.gson.JsonElement on = foragingExtras.remove(mob + "Highlight");
+            com.google.gson.JsonElement colour = foragingExtras.remove(mob + "Colour");
+            if (on == null && colour == null) continue;
+            changed = true;
+            if (on != null && on.getAsBoolean()) {
+                JsonObject target = childObject(mobHighlight, mob);
+                target.addProperty("enabled", true);
+                if (colour != null && !target.has("color")) target.add("color", colour);
+            }
+        }
+
+        // Enchant Parsing's five "Use Advanced <tier> Color?" switches became one. A tier whose switch was off gets
+        // its colour from above as its advanced colour, so turning the one switch on changes nothing it didn't before.
+        JsonObject enchants = childObject(childObject(root, "inventory"), "enchantParsing");
+        JsonObject advanced = childObject(enchants, "advancedEnchantColors");
+        String[] tiers = {"Ultimate", "Perfect", "Great", "Good", "Poor"};
+        boolean anyAdvanced = false, hadOld = false;
+        for (String tier : tiers) {
+            com.google.gson.JsonElement on = advanced.get("useAdvanced" + tier + "Color");
+            if (on == null) continue;
+            hadOld = true;
+            if (on.getAsBoolean()) anyAdvanced = true;
+        }
+        if (hadOld) {
+            changed = true;
+            for (String tier : tiers) {
+                com.google.gson.JsonElement on = advanced.remove("useAdvanced" + tier + "Color");
+                if (!anyAdvanced || (on != null && on.getAsBoolean())) continue;
+                com.google.gson.JsonElement chosen = enchants.get(tier.toLowerCase(java.util.Locale.ROOT) + "EnchantColor");
+                String name = chosen == null ? null : chosen.getAsString();
+                String colour = enchantColourString(name);
+                if (colour != null) advanced.addProperty("advanced" + tier + "Color", colour);
+            }
+            if (anyAdvanced) advanced.addProperty("useAdvancedColors", true);
+        }
+
+        // Tooltip Scroll's "Use Left Shift" is now just Left Shift as the Horizontal Movement Key.
+        JsonObject tooltipScroll = childObject(childObject(root, "inventory"), "tooltipScroll");
+        com.google.gson.JsonElement leftShift = tooltipScroll.remove("useLeftShift");
+        if (leftShift != null) {
+            changed = true;
+            boolean keyUnset = !tooltipScroll.has("horizontalMovementKey") || tooltipScroll.get("horizontalMovementKey").getAsInt() == org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN;
+            if (leftShift.getAsBoolean() && keyUnset) tooltipScroll.addProperty("horizontalMovementKey", org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT);
+        }
+
         // Changed defaults, applied once to configs saved before them.
         JsonObject general = childObject(root, "general");
         int defaults = general.has("defaultsVersion") ? general.get("defaultsVersion").getAsInt() : 0;
@@ -2950,11 +3049,40 @@ public final class Sky2MConfig extends Config {
             general.addProperty("defaultsVersion", 9);
             changed = true;
         }
+        if (defaults < 10) {
+            // Was: Chat > Translator's [T] button off by default. The Translator is gone; the step only bumps the version.
+            general.addProperty("defaultsVersion", 10);
+            changed = true;
+        }
 
         if (changed) Files.writeString(path, LEGACY_GSON.toJson(root), StandardCharsets.UTF_8);
     }
 
+    /** True if any of {@code object}'s values is the boolean true. */
+    private static boolean anyTrue(JsonObject object) {
+        for (var e : object.entrySet()) {
+            if (e.getValue().isJsonPrimitive() && e.getValue().getAsJsonPrimitive().isBoolean() && e.getValue().getAsBoolean()) return true;
+        }
+        return false;
+    }
+
     /** {@code parent.key} as an object, created if it's missing. */
+    /** An Enchant Parsing colour choice (GOLD, CHROMA, ...) as a colour-picker string; null when unknown. */
+    private static String enchantColourString(String name) {
+        if (name == null) return null;
+        if (name.equals("CHROMA")) return "10:255:255:85:85";
+        net.minecraft.ChatFormatting formatting;
+        try {
+            formatting = com.epic60869.sky2m.features.misc.items.EnchantParsingConfig.EnchantColour.valueOf(name).formatting;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        net.minecraft.network.chat.TextColor colour = formatting == null ? null : net.minecraft.network.chat.TextColor.fromLegacyFormat(formatting);
+        if (colour == null) return null;
+        int rgb = colour.getValue();
+        return "0:255:" + ((rgb >> 16) & 0xFF) + ":" + ((rgb >> 8) & 0xFF) + ":" + (rgb & 0xFF);
+    }
+
     private static JsonObject childObject(JsonObject parent, String key) {
         if (!parent.has(key) || !parent.get(key).isJsonObject()) parent.add(key, new JsonObject());
         return parent.getAsJsonObject(key);
@@ -2979,7 +3107,7 @@ public final class Sky2MConfig extends Config {
             }
             for (String key : new String[]{"kuudra", "ashfang"}) moves.add(new String[]{"combat." + key, "crimsonIsle." + key});
             for (String key : new String[]{"bazaar", "priceTooltip", "economy", "collectionTooltips", "enchantParsing",
-                "itemRarity", "enchantedBookLabels", "revertMasterStars", "packDisabler", "shardLevelUpHighlight",
+                "itemRarity", "enchantedBookLabels", "shardLevelUpHighlight",
                 "abilityTimers", "itemQuality", "itemCooldowns", "tooltipScroll", "calendarTimeToRealTime",
                 "storageOverlaySettings", "inventoryButtons", "slotLocking", "wardrobeHotkeys", "loadoutHighlight",
                 "mouseReset", "experimentalTable", "itemList", "signCalculator", "signEnterConfirms", "searchOverlay",
@@ -2999,6 +3127,49 @@ public final class Sky2MConfig extends Config {
             // Visitor Timer: the sixth visitor options became the full queue ones (Max Occupancy, October 2026 update).
             moves.add(new String[]{"farming.visitors.timer.sixthVisitorEnabled", "farming.visitors.timer.fullQueueEstimate"});
             moves.add(new String[]{"farming.visitors.timer.sixthVisitorWarning", "farming.visitors.timer.fullQueueWarning"});
+            // Gui > Speed Display became Status Bars > Speed Number (the bar and the number in one place).
+            moves.add(new String[]{"gui.speedDisplay.enabled", "gui.statusBars.speedNumber"});
+            // Every "level as stack size" setting joined Gui > Slot Labels.
+            moves.add(new String[]{"skills.skillLevelStackSize", "gui.slotLabels.skillLevel"});
+            moves.add(new String[]{"mining.hotx.hotmLevel", "gui.slotLabels.hotmLevel"});
+            moves.add(new String[]{"mining.hotx.hotfLevel", "gui.slotLabels.hotfLevel"});
+            moves.add(new String[]{"dungeons.partyFinderHelper.floorAsStackSize", "gui.slotLabels.partyFinderFloor"});
+            // The five pest sections (in Garden, Farming and SkyHanni Garden) became Farming > Pests.
+            moves.add(new String[]{"farming.garden.pestTimer", "farming.pests.timer"});
+            moves.add(new String[]{"farming.garden.pestSpawn", "farming.pests.spawn"});
+            moves.add(new String[]{"farming.garden.pestFinder", "farming.pests.finder"});
+            moves.add(new String[]{"farming.pestHighlight", "farming.pests.highlight"});
+            moves.add(new String[]{"farming.skyhanniGarden.pests", "farming.pests.extras"});
+            // Cooldowns and ability timers from Inventory, Mining and Dungeons became Inventory > Cooldowns.
+            moves.add(new String[]{"inventory.itemCooldowns", "inventory.cooldowns.items"});
+            moves.add(new String[]{"inventory.abilityTimers", "inventory.cooldowns.timers"});
+            moves.add(new String[]{"mining.features.pickaxeAbilityHud", "inventory.cooldowns.pickaxeHud"});
+            moves.add(new String[]{"mining.features.pickaxeAbilityAlert", "inventory.cooldowns.pickaxeTitle"});
+            moves.add(new String[]{"dungeons.recapExtras.classCooldowns", "inventory.cooldowns.classCooldowns"});
+            moves.add(new String[]{"dungeons.timers.ragAxe", "inventory.cooldowns.ragAxe"});
+            // The fishing and Diana drop alerts joined Combat > Rare Drops.
+            moves.add(new String[]{"fishing.rareDrops", "combat.rareDrops.fishing"});
+            moves.add(new String[]{"events.diana.drops", "combat.rareDrops.diana"});
+            // Chat, Area and Ordered Waypoints joined Misc > Waypoints.
+            moves.add(new String[]{"misc.areaWaypoints", "misc.waypoints.area"});
+            moves.add(new String[]{"mining.orderedWaypoints", "misc.waypoints.ordered"});
+            moves.add(new String[]{"chat.social.chatWaypoints", "misc.waypoints.chat"});
+            moves.add(new String[]{"chat.social.autoChatWaypoints", "misc.waypoints.autoChat"});
+            // Value Breakdown (Panel, Tooltip, Screen) joined Item Price Tooltip, next to Estimated Item Value.
+            // Settings that do one job gathered in one place (Feature Cleanup, 1.0.5).
+            moves.add(new String[]{"combat.lowStats", "gui.lowStats"});
+            moves.add(new String[]{"farming.mouseLock", "inventory.mouseLock"});
+            moves.add(new String[]{"chat.social.partyShortcuts", "misc.partyShortcuts"});
+            moves.add(new String[]{"inventory.calendarTimeToRealTime", "misc.calendarTimeToRealTime"});
+            moves.add(new String[]{"dungeons.recapExtras.deathRecap", "dungeons.deathTracker.deathRecap"});
+            moves.add(new String[]{"dungeons.recapExtras.runSummary", "dungeons.timers.runHistory.summaryCard"});
+            moves.add(new String[]{"dungeons.timers.terminalTimers", "dungeons.f7.terminalTimers"});
+            moves.add(new String[]{"dungeons.dungeonExtras.croesus", "dungeons.chestProfit.croesus"});
+            moves.add(new String[]{"dungeons.teamMelody", "dungeons.f7.teamMelody"});
+            moves.add(new String[]{"dungeons.recapExtras.bossNotes", "dungeons.bossPhases.bossNotes"});
+            moves.add(new String[]{"inventory.economy.breakdownPanel", "inventory.priceTooltip.breakdownPanel"});
+            moves.add(new String[]{"inventory.economy.breakdownTooltip", "inventory.priceTooltip.breakdownTooltip"});
+            moves.add(new String[]{"inventory.economy.breakdownScreen", "inventory.priceTooltip.breakdownScreen"});
             MOVES = moves.toArray(new String[0][]);
         }
 

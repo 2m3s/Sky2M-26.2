@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.features.misc.profit;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.price.Sky2MCraftHelper;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
@@ -155,10 +157,10 @@ public final class ProfitTracker {
     /** Crafting an item from one kind of item, e.g. 160 Wheat -> 1 Enchanted Wheat. */
     private record Conversion(String input, int inputCount, int outputCount) {}
 
-    private static final Pattern PEST_KILL = Pattern.compile("^You received (\\d+)x (.+) for killing an? (.+)!$");
+    private static final RepoPattern PEST_KILL = RepoPattern.of("misc.profit.ProfitTracker.PEST_KILL", "^You received (\\d+)x (.+) for killing an? (.+)!$");
     private static final String KERNEL_DONATION = "[NPC] Feast Chef Ted: Thanks for the donation! I've added a Kernel to your purse.";
-    private static final Pattern TREASURE_CATCH = Pattern.compile("^. (?:GOOD|GREAT|OUTSTANDING|MUSICAL) CATCH!|^. (?:GOOD|GREAT|OUTSTANDING) JUNK CATCH!|^. TROPHY (?:FISH|FROG)!");
-    private static final Pattern FISHED_COINS = Pattern.compile("CATCH! You caught ([\\d,]+) Coins!");
+    private static final RepoPattern TREASURE_CATCH = RepoPattern.of("misc.profit.ProfitTracker.TREASURE_CATCH", "^. (?:GOOD|GREAT|OUTSTANDING|MUSICAL) CATCH!|^. (?:GOOD|GREAT|OUTSTANDING) JUNK CATCH!|^. TROPHY (?:FISH|FROG)!");
+    private static final RepoPattern FISHED_COINS = RepoPattern.of("misc.profit.ProfitTracker.FISHED_COINS", "CATCH! You caught ([\\d,]+) Coins!");
     private static final long BOUNTIFUL_WINDOW_MS = 2_000L;
     private static final long COMPACTION_WINDOW_MS = 60_000L;
     private static final long SACK_WINDOW_MS = 60_000L;
@@ -192,6 +194,18 @@ public final class ProfitTracker {
     private static long lastCraftingAt;
     /** When a menu was last open, and a Sack menu: SkyHanni ignores purse gains for 2s after a menu, sack changes for 10s after a Sack. */
     private static long lastScreenAt, lastSackMenuAt;
+
+    /**
+     * Bought items (Auction House, Bazaar) aren't profit. The item can come in a moment before or after the chat
+     * message, so gains are kept for a few seconds ({@link #recentGains}) to take back, and gains just after a
+     * purchase aren't counted.
+     */
+    private static final Pattern BOUGHT = Pattern.compile(
+        "^(?:You purchased|You claimed|\\[Bazaar] Bought|\\[Bazaar] Claimed) (?:(\\d[\\d,]*)x )?(.+?) (?:for|from|worth) .*");
+    private static final long BOUGHT_WINDOW_MS = 3_000L;
+    private static long boughtAt;
+    private record Gain(Preset preset, String id, long amount, long at) {}
+    private static final List<Gain> recentGains = new ArrayList<>();
     private static double lastPurse = -1;
     private static long lastFarmed;
     private static Preset shownPreset;
@@ -250,6 +264,7 @@ public final class ProfitTracker {
             SESSION.put(preset, new Stats());
         }
         load(configDir);
+        renamePyroclasm();
         ClientTickEvents.END_CLIENT_TICK.register(ProfitTracker::tick);
         Sky2MChat.onChat(message -> onChat(message.component(), message.text().trim()));
         ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> onBreak(state.getBlock(), level.getGameTime()));
@@ -279,9 +294,11 @@ public final class ProfitTracker {
                 Set<String> items = new LinkedHashSet<>();
                 if (data.has("items")) for (String item : strings(data.getAsJsonArray("items"))) items.add(item.replace('-', ':'));
                 PRESET_ITEMS.addAll(items);
+                Set<String> matched = new HashSet<>();
+                for (String item : items) addKeys(matched, item);
                 PRESETS.put(preset, new PresetData(data.has("anyIsland") && data.get("anyIsland").getAsBoolean(),
                     data.has("islands") ? strings(data.getAsJsonArray("islands")) : Set.of(),
-                    data.has("areas") ? strings(data.getAsJsonArray("areas")) : Set.of(), islandAreas, items));
+                    data.has("areas") ? strings(data.getAsJsonArray("areas")) : Set.of(), islandAreas, matched));
             }
         } catch (Exception e) {
             System.err.println("[Sky2M] Couldn't read the profit tracker presets: " + e.getMessage());
@@ -297,18 +314,70 @@ public final class ProfitTracker {
             if (fishing != null) {
                 JsonObject root = JsonParser.parseReader(new InputStreamReader(fishing, StandardCharsets.UTF_8)).getAsJsonObject();
                 for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("categories").entrySet()) {
-                    for (String item : strings(e.getValue().getAsJsonArray())) SKYHANNI_FISHING.add(item.replace('-', ':'));
+                    for (String item : strings(e.getValue().getAsJsonArray())) addKeys(SKYHANNI_FISHING, item.replace('-', ':'));
                 }
             }
             if (foraging != null) {
                 JsonObject root = JsonParser.parseReader(new InputStreamReader(foraging, StandardCharsets.UTF_8)).getAsJsonObject();
                 for (String key : List.of("uncommon_drops", "enchanted_books", "boosters", "shards", "runes", "misc_drops")) {
-                    if (root.has(key)) SKYHANNI_FORAGING.addAll(strings(root.getAsJsonArray(key)));
+                    if (root.has(key)) for (String item : strings(root.getAsJsonArray(key))) addKeys(SKYHANNI_FORAGING, item);
                 }
             }
         } catch (Exception e) {
             System.err.println("[Sky2M] Couldn't read SkyHanni's profit tracker items: " + e.getMessage());
         }
+    }
+
+    /**
+     * The ids a listed item (NEU's ids, as the lists use) has in your inventory: "MAGMARIZER;6" is the book
+     * ENCHANTMENT_MAGMARIZER_6, "AXE_FADING_WHITE_RUNE;1" the rune AXE_FADING_WHITE_RUNE_1, "GUARDIAN;4" a Guardian
+     * pet (any level, "PET:GUARDIAN"), "ATTRIBUTE_SHARD_CHOP;1" also ATTRIBUTE_SHARD_CHOP.
+     */
+    static void addKeys(Set<String> out, String neuId) {
+        out.add(neuId);
+        int semi = neuId.indexOf(';');
+        if (semi <= 0 || semi == neuId.length() - 1) return;
+        String base = neuId.substring(0, semi), level = neuId.substring(semi + 1);
+        out.add("ENCHANTMENT_" + base + "_" + level);
+        out.add(base + "_" + level);
+        out.add("PET:" + base);
+        if (base.startsWith("ATTRIBUTE_SHARD_")) out.add(base);
+    }
+
+    private static final Pattern PET_KEY = Pattern.compile("^LVL_\\d+_[A-Z]+_(.+)$");
+
+    /** For game tests: whether {@code preset}'s tracker counts the inventory id {@code id}. */
+    public static boolean testTracks(String preset, String id) {
+        return tracked(Preset.valueOf(preset), id);
+    }
+
+    /**
+     * Pyroclasm is Hypixel's name for the Magmarizer enchantment (its id is still MAGMARIZER): books added by hand as
+     * ENCHANTMENT_PYROCLASM_n had no price, so they move to ENCHANTMENT_MAGMARIZER_n.
+     */
+    private static void renamePyroclasm() {
+        for (Preset preset : Preset.values()) {
+            List<Stats> all = new ArrayList<>();
+            for (Period period : Period.values()) all.add(stats(preset, period));
+            all.add(SessionTracker.stats(preset));
+            for (Stats stats : all) {
+                if (stats == null) continue;
+                for (String id : List.copyOf(stats.items.keySet())) {
+                    if (!id.startsWith("ENCHANTMENT_PYROCLASM_")) continue;
+                    long amount = stats.items.remove(id);
+                    stats.items.merge(id.replace("PYROCLASM", "MAGMARIZER"), amount, Long::sum);
+                    dirty = true;
+                    SessionTracker.markDirty();
+                }
+            }
+        }
+    }
+
+    /** Whether a list (of {@link #addKeys} ids) has this inventory id; pets match whatever their level. */
+    private static boolean listed(Set<String> list, String id) {
+        if (list.contains(id)) return true;
+        Matcher pet = PET_KEY.matcher(id);
+        return pet.matches() && list.contains("PET:" + pet.group(1));
     }
 
     private static Set<String> strings(JsonArray array) {
@@ -360,7 +429,7 @@ public final class ProfitTracker {
                 + (quest.slayerName().equals(SlayerArea.slayerHere()) ? (counting(quest) ? "counting" : "tracker off") : "not this slayer's area");
         if (state.equals(slayerState)) return;
         slayerState = state;
-        if (com.epic60869.sky2m.debug.Sky2MDebug.roomDebug()) System.out.println("[Sky2M] Slayer profit tracker: " + state);
+        if (com.epic60869.sky2m.features.core.debug.Sky2MDebug.roomDebug()) System.out.println("[Sky2M] Slayer profit tracker: " + state);
     }
 
     /**
@@ -449,11 +518,11 @@ public final class ProfitTracker {
         switch (preset) {
             case FISHING -> {
                 // FishingProfitTracker.isAllowedItem: only items in one of SkyHanni-REPO's FishingProfitItems categories.
-                return SKYHANNI_FISHING.contains(id);
+                return listed(SKYHANNI_FISHING, id);
             }
             case FORAGING -> {
                 // ForagingTracker: logs (its "(ENCHANTED_)<TREE>_LOG" pattern) and the tree gift bonus drops.
-                return id.endsWith("_LOG") || SKYHANNI_FORAGING.contains(id);
+                return id.endsWith("_LOG") || listed(SKYHANNI_FORAGING, id);
             }
             case MYTHOLOGICAL_RITUAL -> {
                 // DianaProfitTracker: SkyHanni-REPO's Diana drops.
@@ -461,7 +530,7 @@ public final class ProfitTracker {
             }
             default -> { }
         }
-        return trackedItems(preset).contains(id) || compactedFrom(preset, id);
+        return listed(trackedItems(preset), id) || compactedFrom(preset, id);
     }
 
     /**
@@ -525,6 +594,17 @@ public final class ProfitTracker {
         if (SAVED.get(preset) == null) return new DayNumbers(Map.of(), 0, 0);
         Stats stats = today(preset);
         return new DayNumbers(new LinkedHashMap<>(stats.items), stats.coins, stats.costs);
+    }
+
+    /** Every period of one preset back to 0 (/s2 trackers). */
+    public static void resetAll(Preset preset) {
+        SESSION.put(preset, new Stats());
+        Saved saved = SAVED.get(preset);
+        if (saved != null) {
+            saved.today = new Stats();
+            saved.total = new Stats();
+        }
+        dirty = true;
     }
 
     static void reset(Preset preset, Period period) {
@@ -640,6 +720,7 @@ public final class ProfitTracker {
     }
 
     private static void onChat(Component component, String text) {
+        if (onBought(text, System.currentTimeMillis())) return;
         if (!anyEnabled() || !Sky2MLocation.onSkyblock()) return;
         Preset current = currentPreset();
         if (current == Preset.FARMING) {
@@ -713,6 +794,33 @@ public final class ProfitTracker {
             }
             countSacks(target, changes, System.currentTimeMillis());
         }
+    }
+
+    /**
+     * "You purchased Burnt Texts for 75,000,000 coins!", "You claimed X from Y's auction!", "[Bazaar] Bought 64x X
+     * for ...", "[Bazaar] Claimed 64x X worth ...": the next few seconds' gains aren't counted, and that item counted
+     * in the last few seconds is taken back.
+     */
+    /** Whether you bought something on the Auction House or Bazaar in the last few seconds. */
+    public static boolean boughtLately(long now) {
+        return now - boughtAt < BOUGHT_WINDOW_MS;
+    }
+
+    public static boolean onBought(String text, long now) {
+        Matcher m = BOUGHT.matcher(text);
+        if (!m.matches()) return false;
+        boughtAt = now;
+        String id = normalise(RepoItems.idByLooseName(m.group(2)));
+        long left = m.group(1) == null ? Long.MAX_VALUE : Long.parseLong(m.group(1).replace(",", ""));
+        for (var it = recentGains.iterator(); it.hasNext() && left > 0; ) {
+            Gain g = it.next();
+            if (now - g.at() > BOUGHT_WINDOW_MS || id == null || !id.equals(g.id())) continue;
+            long back = Math.min(left, g.amount());
+            addItem(g.preset(), g.id(), -back);
+            if (left != Long.MAX_VALUE) left -= back;
+            it.remove();
+        }
+        return true;
     }
 
     /** A "[Sacks]" message's changes, by item id (+ added, - taken out). */
@@ -816,13 +924,16 @@ public final class ProfitTracker {
         countPending(now);
         removals.values().removeIf(r -> r[1] < now);
         trackPurse(mc, current, now);
-        if (mc.gui.screen() != null) {
+        recentGains.removeIf(g -> now - g.at() > BOUGHT_WINDOW_MS);
+        // Chat open isn't a menu: items that come in then (clicking "pick them up" for your stash) still count.
+        boolean menuOpen = mc.gui.screen() != null && !(mc.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen);
+        if (menuOpen) {
             String title = mc.gui.screen().getTitle().getString();
             if (title.equals("Craft Item") || title.endsWith(" Recipe")) lastCraftingAt = now;
             if (title.contains("Sack")) lastSackMenuAt = now;
             lastScreenAt = now;
         }
-        if (mc.gui.screen() != null || current == null) {
+        if (menuOpen || current == null) {
             if (current == null) beforeScreen = null;
             else if (lastInventory != null) beforeScreen = lastInventory;
             lastInventory = null;
@@ -839,6 +950,7 @@ public final class ProfitTracker {
             if (lastInventory != null) countInventory(current, inventory, now);
             lastInventory = inventory;
         }
+        if (ticks == 200) renamePyroclasm(); // again once the Session Tracker has loaded today's session
         if (ticks % 200 == 0 && current != null) dirty = true;
         if (dirty && ticks % 100 == 0) save();
     }
@@ -876,7 +988,12 @@ public final class ProfitTracker {
                 replenishCosts.remove(cost.getKey());
             }
         }
-        for (Map.Entry<String, Long> e : counted.entrySet()) addItem(preset, e.getKey(), e.getValue());
+        boolean bought = boughtLately(now);
+        for (Map.Entry<String, Long> e : counted.entrySet()) {
+            if (e.getValue() > 0 && bought) continue;
+            addItem(preset, e.getKey(), e.getValue());
+            if (e.getValue() > 0 && recentGains.size() < 100) recentGains.add(new Gain(preset, e.getKey(), e.getValue(), now));
+        }
     }
 
     /**

@@ -39,8 +39,8 @@ public final class PartyTools {
     private PartyTools() {}
 
     private static boolean enabled() {
-        SocialConfig c = SocialConfig.current();
-        return c != null && c.partyShortcuts;
+        com.epic60869.sky2m.config.Sky2MConfig c = com.epic60869.sky2m.config.Sky2MConfig.current();
+        return c != null && c.misc.partyShortcuts;
     }
 
     private static String me() {

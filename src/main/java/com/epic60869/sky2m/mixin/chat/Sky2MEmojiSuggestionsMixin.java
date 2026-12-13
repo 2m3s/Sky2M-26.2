@@ -82,7 +82,7 @@ public abstract class Sky2MEmojiSuggestionsMixin {
         if (!com.epic60869.sky2m.features.sbc.Sbc.config().chat.mentionCompletion) return false;
         String text = input.getValue();
         boolean sbc = text.startsWith("/s2c ") || text.startsWith("/s2 chat ") || text.startsWith("/sky2m chat ")
-            || (com.epic60869.sky2m.chat.Sky2MGlobalChat.isInSky2MChannel() && !text.startsWith("/"));
+            || (com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat.isInSky2MChannel() && !text.startsWith("/"));
         if (!sbc) return false;
         int cursor = input.getCursorPosition();
         if (cursor <= 0 || cursor > text.length()) return false;

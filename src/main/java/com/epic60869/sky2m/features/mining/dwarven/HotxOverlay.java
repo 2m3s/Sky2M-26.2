@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.features.mining.dwarven;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.features.core.Sky2MLocation;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
@@ -27,8 +29,8 @@ import java.util.regex.Pattern;
  * next level's cost is taken from the lore when it is listed there.
  */
 public final class HotxOverlay {
-    private static final Pattern LEVEL = Pattern.compile("^Level (\\d+)/(\\d+)$");
-    private static final Pattern COST = Pattern.compile("([\\d,]+) (Mithril|Gemstone|Glacite) Powder");
+    private static final RepoPattern LEVEL = RepoPattern.of("mining.dwarven.HotxOverlay.LEVEL", "^Level (\\d+)/(\\d+)$");
+    private static final RepoPattern COST = RepoPattern.of("mining.dwarven.HotxOverlay.COST", "([\\d,]+) (Mithril|Gemstone|Glacite) Powder");
 
     /** HOTM perk -> {max level, cost exponent, cost offset (n + offset)^exponent}. */
     private record Perk(int max, double exponent, double offset, String powder) {}
@@ -146,7 +148,8 @@ public final class HotxOverlay {
         DwarvenConfig.Hotx c = DwarvenMining.hotx();
         if (c == null || !slot.hasItem() || slot.container instanceof Inventory) return;
         Tree tree = screen();
-        if (tree == Tree.NONE || (tree == Tree.HOTM ? !c.hotmLevel : !c.hotfLevel)) return;
+        var labels = com.epic60869.sky2m.config.Sky2MConfig.current().gui.slotLabels;
+        if (tree == Tree.NONE || (tree == Tree.HOTM ? !labels.hotmLevel : !labels.hotfLevel)) return;
         int[] level = level(slot.getItem());
         if (level == null || level[0] == 0 || level[0] == level[1] || level[1] <= 1) return;
         String text = String.valueOf(level[0]);
@@ -160,6 +163,20 @@ public final class HotxOverlay {
 
     private static double cost(Perk perk, int level) {
         return Math.pow(level + perk.offset(), perk.exponent());
+    }
+
+    /** Powder for the {@code levels} levels after {@code current}; {@code next} is the first one's cost (from the lore). */
+    private static long costOf(Perk perk, int current, int levels, long next) {
+        long total = next;
+        for (int l = current + 2; l <= current + levels && l <= perk.max(); l++) total += (long) cost(perk, l);
+        return total;
+    }
+
+    /** costOf for a HOTM perk by name, the next level's cost worked out too; -1 for an unknown perk. Public for the game test. */
+    public static long costOf(String perkName, int current, int levels) {
+        Perk perk = HOTM.get(perkName);
+        if (perk == null) return -1;
+        return costOf(perk, current, levels, (long) cost(perk, current + 1));
     }
 
     private static void tooltip(ItemStack stack, java.util.List<Component> lines) {
@@ -193,6 +210,13 @@ public final class HotxOverlay {
         lines.add(Component.empty());
         lines.add(Component.literal("Powder spent: ").withStyle(ChatFormatting.GRAY)
             .append(Component.literal(String.format(Locale.US, "%,d", spent) + " " + powder).withStyle(ChatFormatting.GREEN)));
+        if (current + 1 < perk.max()) {
+            // Shift-click upgrades 10 levels at once (or fewer when the perk maxes first).
+            int levels = Math.min(10, perk.max() - current);
+            lines.add(Component.literal("Next " + levels + " levels: ").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(String.format(Locale.US, "%,d", costOf(perk, current, levels, next)) + " " + powder)
+                    .withStyle(ChatFormatting.LIGHT_PURPLE)));
+        }
         if (current < perk.max()) {
             lines.add(Component.literal("Left to max: ").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(String.format(Locale.US, "%,d", remaining) + " " + powder).withStyle(ChatFormatting.GOLD)));

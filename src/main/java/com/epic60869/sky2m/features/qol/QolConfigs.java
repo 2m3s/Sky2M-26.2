@@ -47,6 +47,11 @@ public final class QolConfigs {
         public boolean speed = false;
 
         @Expose
+        @ConfigOption(name = "Speed Number", desc = "Your speed as a number on its own HUD (100% is normal walking speed, 400% the cap). Works without Enabled. Move it in /s2 gui.")
+        @ConfigEditorBoolean
+        public boolean speedNumber = false;
+
+        @Expose
         @ConfigOption(name = "Bar Width", desc = "How wide each bar is, in pixels.")
         @ConfigEditorSlider(minValue = 40, maxValue = 200, minStep = 5)
         public int width = 90;
@@ -101,9 +106,9 @@ public final class QolConfigs {
 
     public static final class SlotLabels {
         @Expose
-        @ConfigOption(name = "Pet Level", desc = "Show the pet's level on pets in menus.")
+        @ConfigOption(name = "Pet Level", desc = "Show the pet's level on pets in menus. In the Pets menu maxed pets show it in gold, with their overflow level if Pets > Overflow Pet Levels is on.")
         @ConfigEditorBoolean
-        public boolean petLevel = false;
+        public boolean petLevel = true;
 
         @Expose
         @ConfigOption(name = "Attribute Shard Level", desc = "Show the level on attribute shards.")
@@ -124,6 +129,26 @@ public final class QolConfigs {
         @ConfigOption(name = "Bestiary Level", desc = "Show the bestiary level on mobs in the bestiary menus.")
         @ConfigEditorBoolean
         public boolean bestiaryLevel = false;
+
+        @Expose
+        @ConfigOption(name = "Skill Level", desc = "In the Your Skills menu, each skill's level on its icon (Combat 58 shows 58). Past the max it shows the overflow level when Skills > Overflow Levels is on.")
+        @ConfigEditorBoolean
+        public boolean skillLevel = true;
+
+        @Expose
+        @ConfigOption(name = "HOTM Perk Level", desc = "In the Heart of the Mountain menu, each perk's level on its icon (not for unlocked-at-zero or maxed perks).")
+        @ConfigEditorBoolean
+        public boolean hotmLevel = false;
+
+        @Expose
+        @ConfigOption(name = "HOTF Perk Level", desc = "In the Heart of the Forest menu, each perk's level on its icon.")
+        @ConfigEditorBoolean
+        public boolean hotfLevel = false;
+
+        @Expose
+        @ConfigOption(name = "Party Finder Floor", desc = "The floor (F7, M5, E for Entrance) on each group in the Party Finder and on the floors in the Catacombs Gate and Select Floor menus.")
+        @ConfigEditorBoolean
+        public boolean partyFinderFloor = true;
     }
 
     public static final class RadialMenu {

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class Sky2MHideBlockBreakParticlesMixin {
     private static boolean sky2m$hide() {
         Sky2MConfig config = Sky2MConfig.current();
-        return config != null && config.misc.random.hideBlockBreakParticles;
+        return config != null && config.misc.visualTweaks.hideBlockBreakParticles;
     }
 
     @Inject(method = "addDestroyBlockEffect", at = @At("HEAD"), cancellable = true)

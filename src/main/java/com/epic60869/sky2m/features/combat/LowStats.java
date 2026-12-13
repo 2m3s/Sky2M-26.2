@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.features.combat;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.features.FeatureConfigs;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
@@ -14,12 +16,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Combat > Low Health & Mana: reads "1234/5000❤" and "300/1000✎ Mana" from the action bar and warns once when either
+ * GUI > Low Health & Mana: reads "1234/5000❤" and "300/1000✎ Mana" from the action bar and warns once when either
  * drops below its percentage, then again only after it has gone back above it.
  */
 public final class LowStats {
-    private static final Pattern HEALTH = Pattern.compile("([\\d,]+)/([\\d,]+)❤");
-    private static final Pattern MANA = Pattern.compile("([\\d,]+)/([\\d,]+)✎");
+    private static final RepoPattern HEALTH = RepoPattern.of("combat.LowStats.HEALTH", "([\\d,]+)/([\\d,]+)❤");
+    private static final RepoPattern MANA = RepoPattern.of("combat.LowStats.MANA", "([\\d,]+)/([\\d,]+)✎");
     private static final long COOLDOWN_MS = 3_000;
 
     private static boolean healthLow, manaLow;
@@ -31,7 +33,7 @@ public final class LowStats {
 
     private static FeatureConfigs.LowStats config() {
         Sky2MConfig c = Sky2MConfig.current();
-        return c == null ? null : c.combat.lowStats;
+        return c == null ? null : c.gui.lowStats;
     }
 
     public static void init() {

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Lets the Pest Spawn Sound setting keep, mute or replace Hypixel's pest spawn sound (SkyHanni's PestSpawnSound), and
- * mutes the nether portal sound of OVERFLOW! drops.
+ * mutes the nether portal sound of OVERFLOW! drops. Slayers > Wolf reads the Alpha Chiefs' sounds and can mute the Wolf Repellent.
  */
 @Mixin(ClientPacketListener.class)
 public abstract class Sky2MPestSoundMixin {
@@ -23,7 +23,8 @@ public abstract class Sky2MPestSoundMixin {
         com.epic60869.sky2m.features.foraging.ForagingBeaconSolver.onSound(name, packet.getPitch());
         com.epic60869.sky2m.features.garden.helpers.GreenhouseHelpers.onSound(name, packet.getVolume(), packet.getPitch());
         double distance = Math.sqrt(mc.player.distanceToSqr(packet.getX(), packet.getY(), packet.getZ()));
-        if (PestTimer.onPlaySound(name, packet.getVolume(), packet.getPitch(), distance)) ci.cancel();
+        if (com.epic60869.sky2m.features.slayer.SvenPackmaster.onSound(name, packet.getPitch(), packet.getX(), packet.getY(), packet.getZ())) ci.cancel();
+        else if (PestTimer.onPlaySound(name, packet.getVolume(), packet.getPitch(), distance)) ci.cancel();
         else if (com.epic60869.sky2m.features.garden.OverflowDropSound.onPlaySound(name)) ci.cancel();
         else if (com.epic60869.sky2m.features.foraging.ForagingExtras.muteSound(name)) ci.cancel();
     }
@@ -33,6 +34,8 @@ public abstract class Sky2MPestSoundMixin {
     private void sky2m$onEntitySound(net.minecraft.network.protocol.game.ClientboundSoundEntityPacket packet, CallbackInfo ci) {
         String name = packet.getSound().value().location().getPath();
         com.epic60869.sky2m.features.foraging.ForagingBeaconSolver.onSound(name, packet.getPitch());
-        if (com.epic60869.sky2m.features.garden.OverflowDropSound.onPlaySound(name)) ci.cancel();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && com.epic60869.sky2m.features.slayer.SvenPackmaster.onSound(name, packet.getPitch(), mc.player.getX(), mc.player.getY(), mc.player.getZ())) ci.cancel();
+        else if (com.epic60869.sky2m.features.garden.OverflowDropSound.onPlaySound(name)) ci.cancel();
     }
 }

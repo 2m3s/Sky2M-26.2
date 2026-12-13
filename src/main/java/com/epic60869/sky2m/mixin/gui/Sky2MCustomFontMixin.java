@@ -23,6 +23,6 @@ public abstract class Sky2MCustomFontMixin {
 
     @Inject(method = "apply", at = @At("TAIL"))
     private void sky2m$afterApply(CallbackInfo ci) {
-        CustomFonts.afterApply();
+        CustomFonts.afterApply((FontManager) (Object) this);
     }
 }

@@ -20,7 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import com.epic60869.sky2m.chat.Sky2MGlobalChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat;
 import com.epic60869.sky2m.config.Sky2MConfig;
 
 /**
@@ -146,7 +146,7 @@ public final class Sky2MToggleCommands {
     private static int disableOthers(Sky2MConfig config) {
         int count = 0;
         if (config != null) {
-            var pestSpawn = config.farming.garden.pestSpawn;
+            var pestSpawn = config.farming.pests.spawn;
             if (pestSpawn.chatMessageFormat != com.epic60869.sky2m.features.FeatureConfigs.PestSpawn.ChatMessageFormat.HYPIXEL) {
                 pestSpawn.chatMessageFormat = com.epic60869.sky2m.features.FeatureConfigs.PestSpawn.ChatMessageFormat.HYPIXEL;
                 count++;

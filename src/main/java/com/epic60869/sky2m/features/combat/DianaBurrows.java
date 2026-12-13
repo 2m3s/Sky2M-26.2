@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.features.combat;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.input.Sky2MKeyMappings;
 import com.epic60869.sky2m.custom.util.Compat;
@@ -147,9 +149,9 @@ public final class DianaBurrows {
     private static final double EPSILON = 1e-6;
 
     /** "You dug out a Griffin Burrow! (1/4)" */
-    private static final Pattern BURROW_DUG = Pattern.compile("^You (.*?) Griffin [Bb]urrow(.*?) \\((\\d+)/(\\d+)\\)$");
-    private static final Pattern DUG_OUT = Pattern.compile("You (?:just )?dug out");
-    private static final Pattern ENDS_WITH_COUNT = Pattern.compile("\\(\\d+/\\d+\\)$");
+    private static final RepoPattern BURROW_DUG = RepoPattern.of("combat.DianaBurrows.BURROW_DUG", "^You (.*?) Griffin [Bb]urrow(.*?) \\((\\d+)/(\\d+)\\)$");
+    private static final RepoPattern DUG_OUT = RepoPattern.of("combat.DianaBurrows.DUG_OUT", "You (?:just )?dug out");
+    private static final RepoPattern ENDS_WITH_COUNT = RepoPattern.of("combat.DianaBurrows.ENDS_WITH_COUNT", "\\(\\d+/\\d+\\)$");
 
     /** SBO's hub warps: where /warp puts you. */
     private record Warp(String name, Vec3 pos, int extraBlocks) {}
@@ -907,6 +909,9 @@ public final class DianaBurrows {
         FeatureConfigs.DianaBurrows config = config();
         Minecraft mc = Minecraft.getInstance();
         if (config == null || mc.player == null || !inHub()) return;
+        FeatureConfigs.DianaBurrows.WaypointLine line = config.waypointLine == null
+            ? FeatureConfigs.DianaBurrows.WaypointLine.OFF : config.waypointLine;
+        Waypoint nearest = line == FeatureConfigs.DianaBurrows.WaypointLine.NEAREST ? nearestShown(mc.player.position()) : null;
         for (Waypoint wp : allWaypoints()) {
             if (wp.hidden) continue;
             String colourSetting = switch (wp.kind) {
@@ -917,6 +922,9 @@ public final class DianaBurrows {
             };
             float[] rgb = colour(colourSetting);
             collector.submitOutlinedBox(wp.pos, rgb, 3f, true);
+            if (line == FeatureConfigs.DianaBurrows.WaypointLine.ALL || wp == nearest) {
+                collector.submitLineFromCursor(Vec3.atCenterOf(wp.pos), rgb, 1f, 3f);
+            }
             if (config.beaconBeam) collector.submitFilledBoxWithBeaconBeam(wp.pos, rgb, 0.3f, true);
             Vec3 label = Vec3.atCenterOf(wp.pos).add(0, 1.5, 0);
             double distance = mc.player.position().distanceTo(label);
@@ -935,6 +943,21 @@ public final class DianaBurrows {
                 collector.submitText(Component.literal(progress).withStyle(ChatFormatting.WHITE), label.add(0, offset, 0), scale, true);
             }
         }
+    }
+
+    /** The closest waypoint that's drawn, for Line to Waypoint's Nearest. */
+    static Waypoint nearestShown(Vec3 from) {
+        Waypoint best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (Waypoint wp : allWaypoints()) {
+            if (wp.hidden) continue;
+            double d = from.distanceToSqr(Vec3.atCenterOf(wp.pos));
+            if (d < bestDistance) {
+                bestDistance = d;
+                best = wp;
+            }
+        }
+        return best;
     }
 
     private static float[] colour(String value) {

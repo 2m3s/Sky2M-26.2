@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.chat;
 
-import com.epic60869.sky2m.chat.Sky2MGlobalChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -54,7 +54,7 @@ public abstract class Sky2MChatScreenMixin {
     /** Image preview when hovering an image link in chat. */
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void sky2m$currentChatDisplay(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        com.epic60869.sky2m.chat.Sky2MCurrentChat.render(graphics, ((ChatScreen) (Object) this).height);
+        com.epic60869.sky2m.features.misc.chat.Sky2MCurrentChat.render(graphics, ((ChatScreen) (Object) this).height);
         // Draw tabs at the same stage as Current Chat Display, before Minecraft renders command suggestions.
         com.epic60869.sky2m.features.misc.chat.ChatTabs.render(graphics, ((ChatScreen) (Object) this).height, input, mouseX, mouseY);
     }

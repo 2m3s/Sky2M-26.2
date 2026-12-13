@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.features.itemlist;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -44,7 +46,9 @@ public final class ItemListData {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10))
         .followRedirects(HttpClient.Redirect.NORMAL).build();
     private static final Pattern TEXTURE = Pattern.compile("Value:\\\\?\"([A-Za-z0-9+/=]+)\\\\?\"");
-    private static final Pattern ITEM_MODEL = Pattern.compile("ItemModel:\\\\?\"([a-z0-9_.:/-]+)\\\\?\"");
+    /** Leather armour's dye in the NEU nbt: "display:{...,color:16711680}". */
+    private static final Pattern COLOUR = Pattern.compile("\\bcolor:(\\d{1,8})\\b");
+    private static final Pattern ITEM_MODEL =Pattern.compile("ItemModel:\\\\?\"([a-z0-9_.:/-]+)\\\\?\"");
 
     public enum Category {
         ALL("All"), ITEM("Items"), ATTRIBUTE("Attributes"), ENCHANTMENT("Enchants"), MOB("Mobs"), NPC("NPCs"),
@@ -61,7 +65,7 @@ public final class ItemListData {
     public static final List<String> RARITIES = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC",
         "DIVINE", "SPECIAL", "VERY SPECIAL", "ULTIMATE", "ADMIN");
     /** The rarity line at the end of the lore: "LEGENDARY DUNGEON HELMET", "a MYTHIC SWORD a" (obfuscated edges). */
-    private static final Pattern RARITY_LINE = Pattern.compile("\\b(VERY SPECIAL|UNCOMMON|COMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)\\b(.*)");
+    private static final RepoPattern RARITY_LINE = RepoPattern.of("itemlist.ItemListData.RARITY_LINE", "\\b(VERY SPECIAL|UNCOMMON|COMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)\\b(.*)");
 
     /**
      * One entry of the list. Names and lore keep their § colour codes; {@code search} is the lower-case plain text.
@@ -70,7 +74,7 @@ public final class ItemListData {
      */
     public record Entry(String id, String name, List<String> lore, Category category, String itemId, int damage,
                         String texture, String itemModel, boolean glint, String parent, String wiki, String searchName,
-                        String searchLore, boolean vanilla, int rarity, String type) {
+                        String searchLore, boolean vanilla, int rarity, String type, int colour) {
         public boolean isArmor() {
             return type.endsWith("HELMET") || type.endsWith("CHESTPLATE") || type.endsWith("LEGGINGS") || type.endsWith("BOOTS");
         }
@@ -79,7 +83,7 @@ public final class ItemListData {
     public record Ingredient(String id, double amount) {}
 
     /** A recipe. {@code kind} is its tab; {@code owner} is the item, NPC or mob it came from. */
-    public sealed interface Recipe permits Crafting, Forge, Kat, Shop, Drops, Trade {
+    public sealed interface Recipe permits Crafting, Forge, Kat, Shop, Drops, Trade, Fusion {
         String owner();
 
         List<Ingredient> inputs();
@@ -94,6 +98,7 @@ public final class ItemListData {
                 case Shop _ -> "NPC Shop";
                 case Drops _ -> "Mob Drops";
                 case Trade _ -> "Trade";
+                case Fusion _ -> "Fusion";
             };
         }
     }
@@ -151,6 +156,17 @@ public final class ItemListData {
         }
     }
 
+    /** A shard fusion at the Fusion Machine: {@code left} and {@code right} make {@code result} ("Chameleon", "ID", "Special"). */
+    public record Fusion(String owner, String type, Ingredient left, Ingredient right, Ingredient result) implements Recipe {
+        public List<Ingredient> inputs() {
+            return List.of(left, right);
+        }
+
+        public List<Ingredient> outputs() {
+            return List.of(result);
+        }
+    }
+
     public record Trade(String owner, Ingredient cost, Ingredient result) implements Recipe {
         public List<Ingredient> inputs() {
             return List.of(cost);
@@ -162,7 +178,8 @@ public final class ItemListData {
     }
 
     private record Data(List<Entry> entries, Map<String, Entry> byId, Map<String, List<Recipe>> recipes,
-                        Map<String, List<Recipe>> usages, Map<String, String> craftText) {}
+                        Map<String, List<Recipe>> usages, Map<String, String> craftText,
+                        Map<String, List<String>> obtain) {}
 
     private static volatile Data data;
     private static volatile boolean loading;
@@ -184,6 +201,15 @@ public final class ItemListData {
     public static String craftText(String id) {
         Data d = data;
         return d == null || id == null ? null : d.craftText().get(id);
+    }
+
+    /**
+     * How to get {@code id} when it has no recipe, from Sky2M-REPO's ItemSources.json: short lines taken from the
+     * SkyBlock wiki ("Hunt: Bluebird with a Critter Capsule in the Critter Safari"). Empty when there are none.
+     */
+    public static List<String> obtain(String id) {
+        Data d = data;
+        return d == null || id == null ? List.of() : d.obtain().getOrDefault(id, List.of());
     }
 
     public static List<Entry> entries() {
@@ -313,17 +339,29 @@ public final class ItemListData {
                 } catch (Exception bad) {
                     continue;
                 }
-                Entry entry = entry(item);
-                if (entry == null) continue;
-                byId.put(entry.id(), entry);
-                // "Requires Wheat VIII": the collection (or other) unlock the repo notes for crafting it.
-                String requires = str(item, "crafttext");
-                if (requires != null && !requires.isBlank()) craftText.put(entry.id(), requires.trim());
-                for (Recipe recipe : recipesOf(entry.id(), item)) {
-                    for (Ingredient out : recipe.outputs()) add(recipes, out.id(), recipe);
-                    for (Ingredient in : recipe.inputs()) add(usages, in.id(), recipe);
-                    // An NPC's shop and a mob's drops are listed under the NPC or mob too.
-                    if (recipe instanceof Shop || recipe instanceof Drops) add(usages, entry.id(), recipe);
+                addItem(item, byId, recipes, usages, craftText);
+            }
+        }
+        // Items and recipes NEU doesn't have yet, from Sky2M-REPO's ExtraItems.json in NEU's item format: a new item
+        // is added whole; for an item NEU has without a recipe (0.27.3's Catacombs Gobbler), only its recipes and
+        // "Requires" text. NEU's own data wins once it has them.
+        JsonObject extra = com.epic60869.sky2m.features.core.Sky2MRepo.fetch("ExtraItems");
+        if (extra != null && extra.has("items") && extra.get("items").isJsonObject()) {
+            for (var e : extra.getAsJsonObject("items").entrySet()) {
+                if (!e.getValue().isJsonObject()) continue;
+                try {
+                    JsonObject item = e.getValue().getAsJsonObject();
+                    // "replaceRecipes": NEU's recipes for this id are out of date (0.28's pets that now drop as
+                    // Common): drop every recipe it owns, then add these instead.
+                    if (item.has("replaceRecipes") && item.get("replaceRecipes").getAsBoolean() && byId.containsKey(e.getKey())) {
+                        String owner = e.getKey();
+                        recipes.values().forEach(list -> list.removeIf(r -> owner.equals(r.owner())));
+                        usages.values().forEach(list -> list.removeIf(r -> owner.equals(r.owner())));
+                        addRecipes(owner, item, recipes, usages, craftText);
+                    } else if (!byId.containsKey(e.getKey())) addItem(item, byId, recipes, usages, craftText);
+                    else if (recipes.getOrDefault(e.getKey(), List.of()).isEmpty()) addRecipes(e.getKey(), item, recipes, usages, craftText);
+                } catch (Exception bad) {
+                    System.err.println("[Sky2M] Item List: skipping extra item " + e.getKey() + ": " + bad);
                 }
             }
         }
@@ -335,13 +373,80 @@ public final class ItemListData {
             int c = a.category().compareTo(b.category());
             return c != 0 ? c : a.searchName().compareTo(b.searchName());
         });
+        // Sky2M-REPO's ItemSources.json: wiki steps for items with no recipe, and shard fusions.
+        JsonObject sources = null;
+        try {
+            sources = com.epic60869.sky2m.features.core.Sky2MRepo.fetch("ItemSources");
+        } catch (Exception e) {
+            System.err.println("[Sky2M] Item List: couldn't read ItemSources.json: " + e);
+        }
+        addFusions(sources, recipes, usages);
         recipes.values().forEach(list -> deduplicate(list));
         usages.values().forEach(list -> deduplicate(list));
-        return new Data(Collections.unmodifiableList(entries), byId, recipes, usages, craftText);
+        return new Data(Collections.unmodifiableList(entries), byId, recipes, usages, craftText, obtainLines(sources));
     }
 
-    private static final Pattern PET_ID = Pattern.compile("(.+);(\\d)");
-    private static final Pattern PET_PLACEHOLDER = Pattern.compile("\\{([A-Z_]+|\\d+)}");
+    /** Sky2M-REPO's ItemSources.json: {"items": {"ID": ["line", ...]}}, how to get items NEU has no recipe for. */
+    private static Map<String, List<String>> obtainLines(JsonObject json) {
+        Map<String, List<String>> out = new HashMap<>();
+        try {
+            if (json == null || !json.has("items") || !json.get("items").isJsonObject()) return out;
+            for (var e : json.getAsJsonObject("items").entrySet()) {
+                if (!e.getValue().isJsonArray()) continue;
+                List<String> lines = new ArrayList<>();
+                for (var line : e.getValue().getAsJsonArray()) if (line.isJsonPrimitive()) lines.add(line.getAsString());
+                if (!lines.isEmpty()) out.put(e.getKey(), List.copyOf(lines));
+            }
+        } catch (Exception e) {
+            System.err.println("[Sky2M] Item List: couldn't read ItemSources.json: " + e);
+        }
+        return out;
+    }
+
+    /**
+     * ItemSources.json's "fusions": [type, left, right, result] with NEU ids and counts ("ID:5"). Every Chameleon
+     * fusion, and a few cheap examples of each shard's ID and Special fusions (the wiki lists thousands).
+     */
+    private static void addFusions(JsonObject json, Map<String, List<Recipe>> recipes, Map<String, List<Recipe>> usages) {
+        if (json == null || !json.has("fusions") || !json.get("fusions").isJsonArray()) return;
+        for (var e : json.getAsJsonArray("fusions")) {
+            try {
+                var a = e.getAsJsonArray();
+                Ingredient left = ingredient(a.get(1).getAsString()), right = ingredient(a.get(2).getAsString()), result = ingredient(a.get(3).getAsString());
+                if (left == null || right == null || result == null) continue;
+                Fusion fusion = new Fusion(result.id(), a.get(0).getAsString(), left, right, result);
+                add(recipes, result.id(), fusion);
+                add(usages, left.id(), fusion);
+                if (!right.id().equals(left.id())) add(usages, right.id(), fusion);
+            } catch (Exception ignored) {}
+        }
+    }
+
+    /** Adds one NEU-format item: its entry, "Requires ..." text, recipes and usages. */
+    private static void addItem(JsonObject item, Map<String, Entry> byId, Map<String, List<Recipe>> recipes,
+                                Map<String, List<Recipe>> usages, Map<String, String> craftText) {
+        Entry entry = entry(item);
+        if (entry == null) return;
+        byId.put(entry.id(), entry);
+        addRecipes(entry.id(), item, recipes, usages, craftText);
+    }
+
+    /** Adds a NEU-format item's "Requires ..." text, recipes and usages under {@code id}. */
+    private static void addRecipes(String id, JsonObject item, Map<String, List<Recipe>> recipes,
+                                   Map<String, List<Recipe>> usages, Map<String, String> craftText) {
+        // "Requires Wheat VIII": the collection (or other) unlock the repo notes for crafting it.
+        String requires = str(item, "crafttext");
+        if (requires != null && !requires.isBlank()) craftText.put(id, requires.trim());
+        for (Recipe recipe : recipesOf(id, item)) {
+            for (Ingredient out : recipe.outputs()) add(recipes, out.id(), recipe);
+            for (Ingredient in : recipe.inputs()) add(usages, in.id(), recipe);
+            // An NPC's shop and a mob's drops are listed under the NPC or mob too.
+            if (recipe instanceof Shop || recipe instanceof Drops) add(usages, id, recipe);
+        }
+    }
+
+    private static final RepoPattern PET_ID =RepoPattern.of("itemlist.ItemListData.PET_ID", "(.+);(\\d)");
+    private static final RepoPattern PET_PLACEHOLDER = RepoPattern.of("itemlist.ItemListData.PET_PLACEHOLDER", "\\{([A-Z_]+|\\d+)}");
 
     /**
      * A pet as Hypixel shows it at max level: the repo writes its stats as "{HEALTH}" and ability numbers as "{0}",
@@ -376,7 +481,7 @@ public final class ItemListData {
         for (String line : entry.lore()) lore.add(fillPlaceholders(line, values));
         return new Entry(entry.id(), fillPlaceholders(entry.name(), values), lore, entry.category(), entry.itemId(), entry.damage(),
             entry.texture(), entry.itemModel(), entry.glint(), entry.parent(), entry.wiki(), entry.searchName(), entry.searchLore(),
-            entry.vanilla(), entry.rarity(), entry.type());
+            entry.vanilla(), entry.rarity(), entry.type(), entry.colour());
     }
 
     private static String fillPlaceholders(String text, Map<String, String> values) {
@@ -423,9 +528,12 @@ public final class ItemListData {
         String nbt = str(item, "nbttag");
         String texture = null, model = null;
         boolean glint = false;
+        int colour = -1;
         if (nbt != null) {
             Matcher t = TEXTURE.matcher(nbt);
             if (t.find()) texture = t.group(1);
+            Matcher c = COLOUR.matcher(nbt);
+            if (c.find()) colour = Integer.parseInt(c.group(1)) & 0xFFFFFF;
             Matcher m = ITEM_MODEL.matcher(nbt);
             if (m.find()) model = m.group(1);
             glint = nbt.contains("ench:[");
@@ -466,7 +574,7 @@ public final class ItemListData {
             type = "PET";
         }
         return new Entry(id, name, List.copyOf(lore), category, itemId == null ? "minecraft:barrier" : itemId, damage,
-            texture, model, glint, str(item, "parent"), wiki, plainName, plainLore.toString(), vanilla, rarity, type);
+            texture, model, glint, str(item, "parent"), wiki, plainName, plainLore.toString(), vanilla, rarity, type, colour);
     }
 
     private static Category category(String id, String itemId, String name, JsonObject item) {

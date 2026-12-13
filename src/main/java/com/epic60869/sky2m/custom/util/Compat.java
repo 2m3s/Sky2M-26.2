@@ -48,7 +48,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ResolvableProfile;
 
-import com.epic60869.sky2m.misc.Sky2MCustom;
+import com.epic60869.sky2m.features.misc.Sky2MCustom;
 
 /**
  * Stand-ins for the Skyblocker utilities used by the ported /skyblocker custom code

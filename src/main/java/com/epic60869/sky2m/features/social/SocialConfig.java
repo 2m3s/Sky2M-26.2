@@ -10,20 +10,6 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
  * and profile mode icons on chat names.
  */
 public final class SocialConfig {
-    @Expose
-    @ConfigOption(name = "Party Shortcuts", desc = "Adds /rp (reparty: disband and re-invite everyone), /pa (accept the last party invite), /pback (give the party back to the previous leader) and /pkick <name> <reason> (says the reason in party chat, then kicks).")
-    @ConfigEditorBoolean
-    public boolean partyShortcuts = false;
-
-    @Expose
-    @ConfigOption(name = "Chat Waypoints", desc = "Coordinates in any chat message (x: 1, y: 2, z: 3, as sent by /sendcoords or other mods) get a clickable [Waypoint] button that makes a waypoint with the sender's name.")
-    @ConfigEditorBoolean
-    public boolean chatWaypoints = false;
-
-    @Expose
-    @ConfigOption(name = "Auto Chat Waypoints", desc = "Make the waypoint straight away when someone shares coordinates in chat, without clicking [Waypoint]. Party chat is left to Diana > Party Coord Waypoints while that is on.")
-    @ConfigEditorBoolean
-    public boolean autoChatWaypoints = false;
 
     @Expose
     @ConfigOption(name = "Profile Icons In Chat", desc = "Show a player's profile icon (Ironman, Stranded or Bingo) next to their name in chat messages that don't already show it, when the tab list showed it for them.")

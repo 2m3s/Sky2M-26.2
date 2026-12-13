@@ -1,10 +1,14 @@
 package com.epic60869.sky2m.features.garden.visitor;
 
+import com.epic60869.sky2m.features.core.RepoTable;
+
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.price.Sky2MCraftHelper;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
-import com.epic60869.sky2m.items.Sky2MStorageSearch;
-import com.epic60869.sky2m.misc.Sky2MTabWidgetManager;
+import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
+import com.epic60869.sky2m.features.misc.Sky2MTabWidgetManager;
 import com.epic60869.sky2m.custom.RepoItems;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.EntityGlow;
@@ -92,25 +96,24 @@ public final class GardenVisitors {
     private static final int REFUSE_SLOT = 33;
     private static final int VINYL_SLOT = 48;
 
-    private static final Pattern VISITORS_HEADER = Pattern.compile("^\\s*Visitors: \\((\\d+)\\)\\s*$");
-    private static final Pattern NEXT_VISITOR = Pattern.compile("^\\s*Next Visitor: (.*)$");
-    private static final Pattern OFFERS_ACCEPTED = Pattern.compile("^Offers Accepted: (\\d+)");
-    private static final Pattern COPPER = Pattern.compile("^\\s*\\+([\\d,]+) Copper(?: .*)?$");
-    private static final Pattern GARDEN_EXP = Pattern.compile("^\\s*\\+([\\d,]+) Garden Experience$");
-    private static final Pattern ITEM_LINE = Pattern.compile("^(?:([\\d,]+)x )?(.+?)(?: x([\\d,]+))?$");
-    private static final Pattern ARRIVED = Pattern.compile("^.* has arrived on your Garden!$");
-    private static final Pattern NPC_CHAT = Pattern.compile("^§e\\[NPC] (?:§r)?(?<color>§[0-9a-f])?(?<name>[^§]*)(?:§r)?§f: .*");
-    private static final Pattern BARN_SKIN = Pattern.compile("^Changing Barn skin to .*");
-    private static final Pattern CHARMED = Pattern.compile("^This Visitor has been Charmed!.*");
-    private static final Pattern DURATION_PART = Pattern.compile("(\\d+)([dhms])");
+    private static final RepoPattern VISITORS_HEADER = RepoPattern.of("garden.visitor.GardenVisitors.VISITORS_HEADER", "^\\s*Visitors: \\((\\d+)\\)\\s*$");
+    private static final RepoPattern NEXT_VISITOR = RepoPattern.of("garden.visitor.GardenVisitors.NEXT_VISITOR", "^\\s*Next Visitor: (.*)$");
+    private static final RepoPattern OFFERS_ACCEPTED = RepoPattern.of("garden.visitor.GardenVisitors.OFFERS_ACCEPTED", "^Offers Accepted: (\\d+)");
+    private static final RepoPattern COPPER = RepoPattern.of("garden.visitor.GardenVisitors.COPPER", "^\\s*\\+([\\d,]+) Copper(?: .*)?$");
+    private static final RepoPattern GARDEN_EXP = RepoPattern.of("garden.visitor.GardenVisitors.GARDEN_EXP", "^\\s*\\+([\\d,]+) Garden Experience$");
+    private static final RepoPattern ITEM_LINE = RepoPattern.of("garden.visitor.GardenVisitors.ITEM_LINE", "^(?:([\\d,]+)x )?(.+?)(?: x([\\d,]+))?$");
+    private static final RepoPattern ARRIVED = RepoPattern.of("garden.visitor.GardenVisitors.ARRIVED", "^.* has arrived on your Garden!$");
+    private static final RepoPattern NPC_CHAT = RepoPattern.of("garden.visitor.GardenVisitors.NPC_CHAT", "^§e\\[NPC] (?:§r)?(?<color>§[0-9a-f])?(?<name>[^§]*)(?:§r)?§f: .*");
+    private static final RepoPattern BARN_SKIN = RepoPattern.of("garden.visitor.GardenVisitors.BARN_SKIN", "^Changing Barn skin to .*");
+    private static final RepoPattern CHARMED = RepoPattern.of("garden.visitor.GardenVisitors.CHARMED", "^This Visitor has been Charmed!.*");
+    private static final RepoPattern DURATION_PART = RepoPattern.of("garden.visitor.GardenVisitors.DURATION_PART", "(\\d+)([dhms])");
     // Compact chat (on the § text with the resets removed).
-    private static final Pattern FULLY_ACCEPTED = Pattern.compile("§6§lOFFER ACCEPTED §8with (?<color>§.)?(?<name>.*) §8\\((?<rarity>.*)\\)");
-    private static final Pattern VISITOR_REWARD = Pattern.compile(
-        "^ {4}(?:(?:§.)+\\+)?(?:(?<amountcolor>§.)(?<amount>[\\d,]+(?:\\.?(?:\\d)?k)?)x? )?(?:(?<rewardcolor>(?:§.)+)?(?<reward>.*?))(?: (?:(?:§.)?)?x(?<altamount>\\d+))?$");
-    private static final Pattern DISCARD_REWARD_NAME = Pattern.compile("^(?:Copper|Farming XP|Farming Experience|Garden Experience|Bits)$");
-    private static final Pattern REWARDS_TEXT = Pattern.compile("^ {2}§a§lREWARDS");
+    private static final RepoPattern FULLY_ACCEPTED = RepoPattern.of("garden.visitor.GardenVisitors.FULLY_ACCEPTED", "§6§lOFFER ACCEPTED §8with (?<color>§.)?(?<name>.*) §8\\((?<rarity>.*)\\)");
+    private static final RepoPattern VISITOR_REWARD = RepoPattern.of("garden.visitor.GardenVisitors.VISITOR_REWARD", "^ {4}(?:(?:§.)+\\+)?(?:(?<amountcolor>§.)(?<amount>[\\d,]+(?:\\.?(?:\\d)?k)?)x? )?(?:(?<rewardcolor>(?:§.)+)?(?<reward>.*?))(?: (?:(?:§.)?)?x(?<altamount>\\d+))?$");
+    private static final RepoPattern DISCARD_REWARD_NAME = RepoPattern.of("garden.visitor.GardenVisitors.DISCARD_REWARD_NAME", "^(?:Copper|Farming XP|Farming Experience|Garden Experience|Bits)$");
+    private static final RepoPattern REWARDS_TEXT = RepoPattern.of("garden.visitor.GardenVisitors.REWARDS_TEXT", "^ {2}§a§lREWARDS");
     // Drop statistics (on the plain text).
-    private static final Pattern STAT_ACCEPT = Pattern.compile("^OFFER ACCEPTED with (?<visitor>.*) \\((?<rarity>.*)\\)$");
+    private static final RepoPattern STAT_ACCEPT = RepoPattern.of("garden.visitor.GardenVisitors.STAT_ACCEPT", "^OFFER ACCEPTED with (?<visitor>.*) \\((?<rarity>.*)\\)$");
     private static final Map<Pattern, String> STAT_PATTERNS = new LinkedHashMap<>();
 
     static {
@@ -126,15 +129,15 @@ public final class GardenVisitors {
         STAT_PATTERNS.put(Pattern.compile("^[+]?Ectoplasm x([\\d,]+)$"), "ectoplasm");
     }
 
-    private static final Set<String> NOT_ITEMS = Set.of("Copper", "Garden Experience", "Farming XP", "Farming Experience", "Bits",
-        "Mithril Powder", "Gemstone Powder", "Glacite Powder");
-    private static final List<String> STATIC_VISITORS = List.of("Jacob", "Anita");
+    private static final Set<String> NOT_ITEMS = RepoTable.set("garden.visitor.GardenVisitors.NOT_ITEMS", Set.of("Copper", "Garden Experience", "Farming XP", "Farming Experience", "Bits",
+        "Mithril Powder", "Gemstone Powder", "Glacite Powder"));
+    private static final List<String> STATIC_VISITORS = RepoTable.list("garden.visitor.GardenVisitors.STATIC_VISITORS", List.of("Jacob", "Anita"));
     /** The visitor queue without upgrades, and how many Max Occupancy tiers SkyMart sells (one visitor each). */
     private static final int BASE_QUEUE_SIZE = 5, MAX_OCCUPANCY_TIERS = 5;
     private static final String[] RARITIES = {"UNCOMMON", "RARE", "LEGENDARY", "MYTHIC", "SPECIAL"};
     private static final ChatFormatting[] RARITY_COLOURS = {ChatFormatting.GREEN, ChatFormatting.BLUE, ChatFormatting.GOLD, ChatFormatting.LIGHT_PURPLE, ChatFormatting.RED};
-    private static final Set<String> CROPS = Set.of("Wheat", "Carrot", "Potato", "Pumpkin", "Melon Slice", "Melon", "Sugar Cane", "Cactus",
-        "Cocoa Beans", "Nether Wart", "Red Mushroom", "Brown Mushroom", "Seeds", "Sunflower", "Moonflower", "Wild Rose");
+    private static final Set<String> CROPS = RepoTable.set("garden.visitor.GardenVisitors.CROPS", Set.of("Wheat", "Carrot", "Potato", "Pumpkin", "Melon Slice", "Melon", "Sugar Cane", "Cactus",
+        "Cocoa Beans", "Nether Wart", "Red Mushroom", "Brown Mushroom", "Seeds", "Sunflower", "Moonflower", "Wild Rose"));
     /** SkyHanni's GardenApi.barnArea. */
     private static final AABB BARN_AREA = new AABB(-32.5, 70.0, -46.5, 35.5, 100.0, -4.5);
     private static final Gson GSON = new Gson();
@@ -173,6 +176,8 @@ public final class GardenVisitors {
         int entityId = -1;
         int nameTagEntityId = -1;
         Status status = Status.NEW;
+        /** The tab list marks a visitor you've never had before with "NEW!" after its name. */
+        boolean neverSeen;
         final Map<String, Integer> shoppingList = new LinkedHashMap<>();
         Integer offersAccepted;
         Integer pricePerCopper;
@@ -551,13 +556,26 @@ public final class GardenVisitors {
                 if (!inTab.containsKey(name)) visitors.remove(name);
             }
         }
-        for (Map.Entry<String, String> e : inTab.entrySet()) addVisitor(e.getKey(), e.getValue());
+        for (Map.Entry<String, String> e : inTab.entrySet()) addVisitor(e.getKey(), e.getValue()).neverSeen = TAB_NEW.contains(e.getKey());
         if (config.timer.enabled) updateTimer(lines, inTab.size(), config.timer);
+    }
+
+    /** Visitors the tab list last marked "NEW!" (never had before), by plain name. */
+    private static final Set<String> TAB_NEW = new HashSet<>();
+
+    /**
+     * A tab list visitor line's plain name: "Jotraeline Greatforge NEW!" (a visitor you've never had) is
+     * "Jotraeline Greatforge", the name its menu uses. Public for the game test.
+     */
+    public static String tabVisitorName(String line) {
+        String name = line.trim();
+        return name.endsWith(" NEW!") ? name.substring(0, name.length() - " NEW!".length()).trim() : name;
     }
 
     /** Visitor name -> its colour code, from the Visitors widget. */
     private static Map<String, String> visitorsInTab(List<Component> tab) {
         Map<String, String> out = new LinkedHashMap<>();
+        TAB_NEW.clear();
         int remaining = 0;
         boolean found = false;
         for (Component line : tab) {
@@ -573,14 +591,15 @@ public final class GardenVisitors {
                 found = false;
                 continue;
             }
-            String name = text.trim();
+            String name = tabVisitorName(text);
+            if (!name.equals(text.trim())) TAB_NEW.add(name);
             if (!name.isEmpty()) out.put(name, firstColour(SbcItems.legacy(line)));
             remaining--;
         }
         return out;
     }
 
-    private static final Pattern FIRST_COLOUR = Pattern.compile("§([0-9a-f])");
+    private static final RepoPattern FIRST_COLOUR = RepoPattern.of("garden.visitor.GardenVisitors.FIRST_COLOUR", "§([0-9a-f])");
 
     private static String firstColour(String legacy) {
         Matcher m = FIRST_COLOUR.matcher(legacy);
@@ -596,10 +615,17 @@ public final class GardenVisitors {
         return visitor;
     }
 
+    /** When each visitor was last announced, so one visitor is announced once however it gets re-added. */
+    private static final Map<String, Long> ANNOUNCED = new HashMap<>();
+    private static final long ANNOUNCE_AGAIN_MS = 60_000;
+
     private static void onVisitorArrival(Visitor visitor) {
         visitorJustArrived = true;
         update();
-        if (System.currentTimeMillis() - lastWorldSwitch < 3000) return;
+        long now = System.currentTimeMillis();
+        if (now - lastWorldSwitch < 3000) return;
+        Long last = ANNOUNCED.put(visitor.name, now);
+        if (last != null && now - last < ANNOUNCE_AGAIN_MS) return;
         VisitorConfig config = config();
         if (config == null) return;
         if (config.notificationTitle) Sky2MAlerts.title(SbcItems.parseLegacy("§eNew Visitor"), Component.empty(), false);
@@ -1586,6 +1612,7 @@ public final class GardenVisitors {
                 continue;
             }
             StringBuilder line = new StringBuilder(" §7- ").append(visitor.displayName());
+            if (visitor.neverSeen) line.append(" §e§lNEW!");
             if (config.itemPreview) {
                 GardenVisitorData data = repoVisitors.get(visitor.name);
                 if (data == null) line.append(" §7(§c?§7)");
@@ -1884,35 +1911,36 @@ public final class GardenVisitors {
                     Optional.empty(), mouseX, mouseY);
             }
         }
-        if (!inInventory || openVisitor == null || !(screen instanceof AbstractContainerScreen<?> container)) return;
-        AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) container;
+    }
+
+    /**
+     * VisitorRewardWarning (the blocked button greyed out, the other outlined) and the Super Craft marker, drawn with
+     * the slot (Sky2MSlotBackgroundMixin) so the item tooltip covers them; drawn after the whole screen they showed
+     * through it as a grey box.
+     */
+    public static void renderSlotOverlay(GuiGraphicsExtractor graphics, Slot slot) {
+        if (!inInventory || openVisitor == null || !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> container)) return;
+        VisitorConfig config = config();
+        if (config == null) return;
         List<Slot> slots = container.getMenu().slots;
-        if (slots.size() <= REFUSE_SLOT) return;
-        // VisitorRewardWarning: the blocked button greyed out, the other outlined.
+        if (slots.size() <= REFUSE_SLOT || slots.size() <= SUPERCRAFT_SLOT) return;
         BlockReason reason = openVisitor.blockReason;
         if (reason != null) {
             Slot accept = slots.get(ACCEPT_SLOT), refuse = slots.get(REFUSE_SLOT);
             Slot background = reason.blockRefusing ? refuse : accept, outline = reason.blockRefusing ? accept : refuse;
-            int outlineColour = reason.blockRefusing ? 0xC855FF55 : 0xC8FF5555;
-            if (!keyHeld(config.rewardWarning.bypassKey)) {
+            if (slot == background && !keyHeld(config.rewardWarning.bypassKey)) {
                 int alpha = Math.max(0, Math.min(255, config.rewardWarning.transparency));
-                fillSlot(graphics, accessor, background, (alpha << 24) | 0x555555);
+                graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, (alpha << 24) | 0x555555);
             }
-            if (config.rewardWarning.optionOutline) {
-                graphics.outline(accessor.getX() + outline.x - 1, accessor.getY() + outline.y - 1, 18, 18, outlineColour);
+            if (slot == outline && config.rewardWarning.optionOutline) {
+                graphics.outline(slot.x - 1, slot.y - 1, 18, 18, reason.blockRefusing ? 0xC855FF55 : 0xC8FF5555);
             }
         }
-        if (superCraftItem != null && config.shoppingList.showSuperCraft) {
-            Slot slot = slots.get(SUPERCRAFT_SLOT);
-            fillSlot(graphics, accessor, slot, 0xFF262626);
-            graphics.item(new ItemStack(Items.GOLDEN_PICKAXE), accessor.getX() + slot.x, accessor.getY() + slot.y);
-            graphics.outline(accessor.getX() + slot.x - 1, accessor.getY() + slot.y - 1, 18, 18, 0xFF55FFFF);
+        if (superCraftItem != null && config.shoppingList.showSuperCraft && slot == slots.get(SUPERCRAFT_SLOT)) {
+            graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xFF262626);
+            graphics.item(new ItemStack(Items.GOLDEN_PICKAXE), slot.x, slot.y);
+            graphics.outline(slot.x - 1, slot.y - 1, 18, 18, 0xFF55FFFF);
         }
-    }
-
-    private static void fillSlot(GuiGraphicsExtractor graphics, AbstractContainerScreenAccessor accessor, Slot slot, int colour) {
-        int x = accessor.getX() + slot.x, y = accessor.getY() + slot.y;
-        graphics.fill(x, y, x + 16, y + 16, colour);
     }
 
     // ------------------------------------------------------------------------------------------------ charmed + statistics

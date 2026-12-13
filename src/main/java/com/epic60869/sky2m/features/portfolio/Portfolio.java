@@ -1,8 +1,10 @@
 package com.epic60869.sky2m.features.portfolio;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.price.PriceService;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
-import com.epic60869.sky2m.items.Sky2MStorageSearch;
+import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
 import com.epic60869.sky2m.features.core.Sky2MChat;
@@ -61,10 +63,10 @@ public final class Portfolio {
     private static final long SNAPSHOT_MS = 30 * 60_000;
     private static final long COUNT_REFRESH_MS = 3_000;
 
-    private static final Pattern AUCTION_BOUGHT = Pattern.compile("^\\[Auction] (?<buyer>\\w+) bought (?<item>.+) for (?<price>[\\d,]+) coins.*$");
-    private static final Pattern AUCTION_COLLECTED = Pattern.compile("^You collected (?<price>[\\d,]+) coins from selling (?<item>.+) to (?<buyer>.+) in an auction!$");
-    private static final Pattern BAZAAR_SOLD = Pattern.compile("^\\[Bazaar] Sold (?<amount>[\\d,]+)x (?<item>.+) for (?<price>[\\d,.]+) coins!$");
-    private static final Pattern BAZAAR_OFFER = Pattern.compile("^\\[Bazaar] Your Sell Offer for (?<amount>[\\d,]+)x (?<item>.+) was filled!$");
+    private static final RepoPattern AUCTION_BOUGHT = RepoPattern.of("portfolio.Portfolio.AUCTION_BOUGHT", "^\\[Auction] (?<buyer>\\w+) bought (?<item>.+) for (?<price>[\\d,]+) coins.*$");
+    private static final RepoPattern AUCTION_COLLECTED = RepoPattern.of("portfolio.Portfolio.AUCTION_COLLECTED", "^You collected (?<price>[\\d,]+) coins from selling (?<item>.+) to (?<buyer>.+) in an auction!$");
+    private static final RepoPattern BAZAAR_SOLD = RepoPattern.of("portfolio.Portfolio.BAZAAR_SOLD", "^\\[Bazaar] Sold (?<amount>[\\d,]+)x (?<item>.+) for (?<price>[\\d,.]+) coins!$");
+    private static final RepoPattern BAZAAR_OFFER = RepoPattern.of("portfolio.Portfolio.BAZAAR_OFFER", "^\\[Bazaar] Your Sell Offer for (?<amount>[\\d,]+)x (?<item>.+) was filled!$");
 
     /** Old single price setting, only read to carry it over to the two new ones. */
     public enum PriceMode { LOWEST_BIN, AVERAGE, INSTABUY }
@@ -326,7 +328,7 @@ public final class Portfolio {
         PriceService.refreshMarket(force);
     }
 
-    private static final Pattern RUNE_KEY = Pattern.compile("^(.+)_RUNE_(\\d)$");
+    private static final RepoPattern RUNE_KEY = RepoPattern.of("portfolio.Portfolio.RUNE_KEY", "^(.+)_RUNE_(\\d)$");
     private static final Pattern SKULL_TEXTURE = Pattern.compile("Value:\\\\?\"([A-Za-z0-9+/=]+)\\\\?\"");
 
     /**
@@ -447,10 +449,45 @@ public final class Portfolio {
             SAMPLES.put(entry.id, head);
             return head;
         }
-        if (com.epic60869.sky2m.custom.RepoItems.displayName(entry.id) == null) return null;
-        ItemStack stack = com.epic60869.sky2m.custom.RepoItems.itemStack(entry.id);
-        SAMPLES.put(entry.id, stack);
+        ItemStack stack = iconFor(entry.id);
+        // Not cached while the item list is still loading, so the real icon replaces the fallback once it has.
+        if (com.epic60869.sky2m.custom.RepoItems.itemsLoaded() && com.epic60869.sky2m.features.itemlist.ItemListData.loaded()) SAMPLES.put(entry.id, stack);
         return stack;
+    }
+
+    /**
+     * An icon for any price id, never null: the repo item, else the repo item it's another name for (a book
+     * ENCHANTMENT_SHARPNESS_5 is SHARPNESS;5, a rune X_RUNE_1 is X_RUNE;1, a pet LVL_1_EPIC_X is X;3, a shard SHARD_X its
+     * ATTRIBUTE_SHARD_X;1), else an enchanted book for books and paper for anything else.
+     */
+    static ItemStack iconFor(String id) {
+        var repo = new java.util.ArrayList<String>();
+        repo.add(id);
+        java.util.regex.Matcher m;
+        if ((m = java.util.regex.Pattern.compile("^ENCHANTMENT_(.+)_(\\d+)$").matcher(id)).matches()) repo.add(m.group(1) + ";" + m.group(2));
+        if ((m = java.util.regex.Pattern.compile("^(.+_RUNE)_(\\d+)$").matcher(id)).matches()) repo.add(m.group(1) + ";" + m.group(2));
+        if ((m = java.util.regex.Pattern.compile("^LVL_\\d+_([A-Z]+)_(.+)$").matcher(id)).matches()) {
+            int tier = java.util.List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC").indexOf(m.group(1));
+            if (tier >= 0) repo.add(m.group(2) + ";" + tier);
+        }
+        if (id.startsWith("SHARD_")) {
+            var shard = com.epic60869.sky2m.features.hunting.AttributeShards.byBazaarName(id);
+            if (shard != null) repo.add(shard.internalName());
+        }
+        // The NEU item list first: it has items Hypixel's item list doesn't (pet skins, runes by level).
+        com.epic60869.sky2m.features.itemlist.ItemListData.ensureLoaded();
+        for (String candidate : repo) {
+            var entry = com.epic60869.sky2m.features.itemlist.ItemListData.entry(candidate);
+            if (entry == null) continue;
+            ItemStack stack = com.epic60869.sky2m.features.itemlist.ItemListStacks.stack(entry);
+            if (stack != null && !stack.isEmpty()) return stack;
+        }
+        for (String candidate : repo) {
+            if (com.epic60869.sky2m.custom.RepoItems.displayName(candidate) == null) continue;
+            ItemStack stack = com.epic60869.sky2m.custom.RepoItems.itemStack(candidate);
+            if (stack != null && !stack.isEmpty()) return stack;
+        }
+        return new ItemStack(id.startsWith("ENCHANTMENT_") ? net.minecraft.world.item.Items.ENCHANTED_BOOK : net.minecraft.world.item.Items.PAPER);
     }
 
     /** Profit per hour: each row's profit divided by the hours since it was added (at least one hour), summed. */
@@ -539,7 +576,7 @@ public final class Portfolio {
         return entry;
     }
 
-    private static final Pattern LOT = Pattern.compile("^(\\d[\\d,]*)\\s*[x*@]\\s*(.+)$", Pattern.CASE_INSENSITIVE);
+    private static final RepoPattern LOT = RepoPattern.of("portfolio.Portfolio.LOT", "^(\\d[\\d,]*)\\s*[x*@]\\s*(.+)$", Pattern.CASE_INSENSITIVE);
 
     /**
      * Sets the buy price from "1.5m", or from lots bought at different prices like "2x1.5m + 1x1.2m" (also split by ;),

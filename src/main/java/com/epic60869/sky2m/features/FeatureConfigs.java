@@ -103,6 +103,11 @@ public final class FeatureConfigs {
 
         @Expose
         @Accordion
+        @ConfigOption(name = "Damage Numbers", desc = "Short damage numbers (1.2M), and a HUD adding up the damage around you.")
+        public DamageNumbers damageNumbers = new DamageNumbers();
+
+        @Expose
+        @Accordion
         @ConfigOption(name = "Ghost Counter", desc = "Ghost kills and drop profit in the Mist of the Dwarven Mines.")
         public CombatExtraConfig.GhostCounter ghostCounter = new CombatExtraConfig.GhostCounter();
 
@@ -128,23 +133,13 @@ public final class FeatureConfigs {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Rare Drops", desc = "Copy rare drops and animate big ones.")
+        @ConfigOption(name = "Rare Drops", desc = "Every rare drop alert: copying drops, the RNG totem animation, drop chat messages, and the fishing and Diana drop alerts.")
         public RareDrops rareDrops = new RareDrops();
 
         @Expose
         @Accordion
         @ConfigOption(name = "Bestiary Overlay", desc = "A Bestiary Data overlay in the Bestiary menu.")
         public Bestiary bestiary = new Bestiary();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Damage Numbers", desc = "Short damage numbers (1.2M), and a HUD adding up the damage around you.")
-        public DamageNumbers damageNumbers = new DamageNumbers();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Low Health & Mana", desc = "A warning when your health or mana drops below a percentage.")
-        public LowStats lowStats = new LowStats();
     }
 
     /** Crimson Isle: Kuudra and Ashfang. */
@@ -242,6 +237,19 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Show Beacon Beam", desc = "Shows a beacon beam for waypoints going to the sky if enabled.")
         @ConfigEditorBoolean
         public boolean beaconBeam = true;
+
+        @Expose
+        @ConfigOption(name = "Line to Waypoint", desc = "Draw a line from your crosshair to burrow and guess waypoints, in the waypoint's colour. Nearest: only the closest one. All: every waypoint.")
+        @ConfigEditorDropdown
+        public WaypointLine waypointLine = WaypointLine.OFF;
+
+        public enum WaypointLine {
+            OFF("Off"), NEAREST("Nearest"), ALL("All");
+
+            private final String label;
+            WaypointLine(String label) { this.label = label; }
+            @Override public String toString() { return label; }
+        }
 
         @Expose
         @ConfigOption(name = "Show Progress", desc = "Show burrow click progress.")
@@ -431,9 +439,10 @@ public final class FeatureConfigs {
     }
 
     /** SBO's Diana achievements. */
+    /** Diana's achievements, part of Misc > Sky2M Achievements (the Diana tab of /s2 achievements). */
     public static final class DianaAchievements {
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Unlock Diana achievements (b2b Chimera, 5k burrows in one event, 100 Inquisitors since Chimera, ...) with a title and a chat message.")
+        @ConfigOption(name = "Diana Achievements", desc = "Unlock Diana achievements (b2b Chimera, 5k burrows in one event, 100 Inquisitors since Chimera, ...) with a title and a chat message. They're the Diana tab of /s2 achievements.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
@@ -442,7 +451,7 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         public boolean repeatEachEvent = false;
 
-        @ConfigOption(name = "Achievements", desc = "See your achievements. Also /s2 achievements (/s2 achievements backtrack checks your saved seasons, /s2 achievements lock CONFIRM resets them).")
+        @ConfigOption(name = "Diana Tools", desc = "Open the Diana achievements. /s2 achievements backtrack checks your saved Diana seasons, /s2 achievements lock CONFIRM resets them.")
         @ConfigEditorButton(buttonText = "OPEN")
         public Runnable open = com.epic60869.sky2m.features.combat.DianaAchievements::open;
     }
@@ -532,12 +541,6 @@ public final class FeatureConfigs {
         @ConfigAccordionId(id = 402)
         public DianaMobHealth mobHealth = new DianaMobHealth();
 
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Rare Drop Announcer", desc = "Your Diana RNG drops in chat, as a title and in party chat, with how many mobs they took.")
-        @ConfigAccordionId(id = 402)
-        public DianaDrops drops = new DianaDrops();
-
         @ConfigOption(name = "Party & Lootshare", desc = "Party messages, checkmarks, coordinate waypoints and the lootshare helper.")
         @ConfigEditorAccordion(id = 403)
         public boolean partyLootshareGroup = false;
@@ -611,12 +614,6 @@ public final class FeatureConfigs {
         @ConfigAccordionId(id = 405)
         public DianaMobTracker mobTracker = new DianaMobTracker();
 
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Achievements", desc = "Diana achievements.")
-        @ConfigAccordionId(id = 405)
-        public DianaAchievements achievements = new DianaAchievements();
-
         @ConfigOption(name = "Other", desc = "The Sphinx solver and the compromised lobby warning.")
         @ConfigEditorAccordion(id = 406)
         public boolean otherGroup = false;
@@ -644,11 +641,6 @@ public final class FeatureConfigs {
         @Accordion
         @ConfigOption(name = "Dungeon Sim", desc = "Practise dungeon rooms and whole floors in a singleplayer world (Dungeon Sim and Map Designer).")
         public DungeonSim dungeonSim = new DungeonSim();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Team Melody", desc = "Teammates' Melody progress in P3, and sending yours.")
-        public TeamMelody teamMelody = new TeamMelody();
 
         @Expose
         @Accordion
@@ -818,16 +810,12 @@ public final class FeatureConfigs {
         public CaseOpening caseOpeningMenu = new CaseOpening();
 
         @Expose
-        @Category(name = "Chest Profit", desc = "What dungeon reward chests are worth.")
+        @Category(name = "Chest Profit", desc = "What dungeon reward chests are worth, and Croesus.")
         public ChestProfit chestProfit = new ChestProfit();
 
         @Expose
-        @Category(name = "Dungeon Extras", desc = "Waypoints, clutter, Croesus and more.")
+        @Category(name = "Dungeon Extras", desc = "Waypoints, clutter and more.")
         public DungeonExtras.Config dungeonExtras = new DungeonExtras.Config();
-
-        @Expose
-        @Category(name = "Run Recap", desc = "Death recap, cooldowns and run summary.")
-        public DungeonRecapExtras.Config recapExtras = new DungeonRecapExtras.Config();
     }
 
     /** Odin's Blessing Display: which blessings to list, and their colours. */
@@ -896,6 +884,11 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2001)
         public boolean croesusSolver = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Croesus Overlay", desc = "Croesus's runs coloured by opened or unopened, a check on runs you used a Kismet Feather on, your unopened chests out of Croesus's limit of 60 on screen, and your Kismet Feathers on the Reroll Chest.")
+        public com.epic60869.sky2m.features.dungeons.extras.DungeonExtras.Croesus croesus = new com.epic60869.sky2m.features.dungeons.extras.DungeonExtras.Croesus();
 
         @ConfigOption(name = "Colours", desc = "The colours chests are drawn in.")
         @ConfigEditorAccordion(id = 2002)
@@ -992,6 +985,16 @@ public final class FeatureConfigs {
         @Accordion
         @ConfigOption(name = "Terminal Progress", desc = "Who did each terminal, lever and device in P3, like \"Name 3/7\", in a HUD and as a title.")
         public TerminalProgress terminalProgress = new TerminalProgress();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Terminal Timers", desc = "F7/M7 P3 terminal, device, section and phase times in chat and a HUD.")
+        public TerminalTimers terminalTimers = new TerminalTimers();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Team Melody", desc = "Teammates' Melody progress in P3, and sending yours.")
+        public TeamMelody teamMelody = new TeamMelody();
 
         @Expose
         @Accordion
@@ -1145,7 +1148,7 @@ public final class FeatureConfigs {
 
     public static final class RareDrops {
         @Expose
-        @ConfigOption(name = "Copy Rare Drops", desc = "Copy rare drop messages to your clipboard (RARE, VERY RARE, CRAZY RARE, INSANE, PRAY TO RNGESUS, PET and RNG METER drops, rare rewards and outstanding catches). Garden drops (rare crops, pest drops) are copied only with Copy Garden Drops. Only your own drops are copied, not other players' drops announced in the lobby. What was copied shows in chat, using Copy Chat's preview settings.")
+        @ConfigOption(name = "Copy Rare Drops", desc = "Copy rare drop messages to your clipboard (RARE, VERY RARE, CRAZY RARE, INSANE, PRAY TO RNGESUS, PET and RNG METER drops, rare rewards and outstanding catches). Garden drops (rare crops, pest drops) are copied only with Copy Garden Drops. Only your own drops are copied, not other players' drops announced in the lobby. Drops within 2 seconds of each other (a mob that drops several) are copied together, one per line. What was copied shows in chat, using Copy Chat's preview settings.")
         @ConfigEditorBoolean
         public boolean copy = true;
 
@@ -1187,13 +1190,19 @@ public final class FeatureConfigs {
         @Expose
         public String rngOverbloom = "";
         @Expose
-        public String rngLooting = "";
-        @Expose
-        public String rngLuck = "";
-        @Expose
         public String rngSearch = "";
         @Expose
         public String rngCategory = "ALL";
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Fishing Drops", desc = "Rare fishing drop alerts, party shares and prices.")
+        public FishingRareDrops fishing = new FishingRareDrops();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Diana Drops", desc = "Your Diana RNG drops in chat, as a title and in party chat, with how many mobs they took.")
+        public DianaDrops diana = new DianaDrops();
     }
 
     public static final class Slayer {
@@ -1453,9 +1462,14 @@ public final class FeatureConfigs {
 
     public static final class Garden {
         @Expose
-        @ConfigOption(name = "Greenhouse Preview", desc = "Enables /s2 greenhouse paste: copy a layout link from SkyMutations and preview the greenhouse layout (crops and mutation spots) in a screen. /s2 greenhouse reopens it.")
+        @ConfigOption(name = "Greenhouse Preview", desc = "Enables /s2 greenhouse paste: copy a layout link from SkyMutations and see the greenhouse layout (crops and mutation spots). /s2 greenhouse opens it as a grid.")
         @ConfigEditorBoolean
         public boolean greenhousePreview = true;
+
+        @Expose
+        @ConfigOption(name = "Greenhouse Paste In World", desc = "/s2 greenhouse paste shows the layout on your greenhouse plot, like Skyblocker: each spot still to plant gets a box in the crop's colour with its name, a wrong crop a red box and a mutation spot a green outline. Spots planted right show nothing. /s2 greenhouse rotate left|right, mirror and clear. Off: paste opens the grid screen.")
+        @ConfigEditorBoolean
+        public boolean greenhouseInWorld = true;
 
         @Expose
         @ConfigOption(name = "Yaw and Pitch", desc = "HUD showing your yaw, pitch and facing direction.")
@@ -1471,21 +1485,6 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Pest Cooldown Time (seconds)", desc = "Your pest spawn cooldown. The Pest Spawn Timer counts down this long from each pest spawn (the tab list isn't used).")
         @ConfigEditorSlider(minValue = 60, maxValue = 900, minStep = 5)
         public float pestCooldownSeconds = 300;
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Pest Spawn Timer", desc = "Time since the last pest, the pest cooldown and cooldown warnings.")
-        public PestTimer pestTimer = new PestTimer();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Pest Spawn", desc = "A pest spawn title, chat format and spawn sound.")
-        public PestSpawn pestSpawn = new PestSpawn();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Pest Finder", desc = "A Teleport Hotkey and /shtpinfested: warp to the nearest plot with pests on it.")
-        public PestFinder pestFinder = new PestFinder();
 
         @Expose
         @ConfigOption(name = "Blocks Per Second", desc = "HUD showing how many blocks per second you are breaking.")
@@ -1521,6 +1520,34 @@ public final class FeatureConfigs {
     }
 
     /** SkyHanni's PestTimerConfig (LGPL-2.1). */
+    /** Farming > Pests: every pest setting in one section. */
+    public static final class Pests {
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Spawn Timer", desc = "Time since the last pest, the pest cooldown and cooldown warnings.")
+        public PestTimer timer = new PestTimer();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Spawn Alerts", desc = "A pest spawn title, chat format and spawn sound.")
+        public PestSpawn spawn = new PestSpawn();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Pest Finder", desc = "A Teleport Hotkey and /shtpinfested: warp to the nearest plot with pests on it.")
+        public PestFinder finder = new PestFinder();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Pest Highlight", desc = "Outline pests in the Garden, with an optional line or beacon to the nearest one and a pests/plots HUD.")
+        public com.epic60869.sky2m.features.sbc.SbcConfig.PestHighlight highlight = new com.epic60869.sky2m.features.sbc.SbcConfig.PestHighlight();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Traps, Profit and Spray", desc = "Pest trap reminders, the pest profit tracker and sprayed plots.")
+        public com.epic60869.sky2m.features.garden.skyhanni.SkyHanniGardenConfig.PestExtras extras = new com.epic60869.sky2m.features.garden.skyhanni.SkyHanniGardenConfig.PestExtras();
+    }
+
     public static final class PestTimer {
         @Expose
         @ConfigOption(name = "Enabled", desc = "Show the time since the last pest spawned in your garden.")
@@ -1755,10 +1782,6 @@ public final class FeatureConfigs {
         public FishingSeaCreatures seaCreatures = new FishingSeaCreatures();
 
         @Expose
-        @Category(name = "Rare Drops", desc = "Rare fishing drop alerts and prices.")
-        public FishingRareDrops rareDrops = new FishingRareDrops();
-
-        @Expose
         @Category(name = "Rare Sea Creatures", desc = "Rare sea creature alerts and health.")
         public RareSc.Config rareSc = new RareSc.Config();
 
@@ -1835,7 +1858,7 @@ public final class FeatureConfigs {
         public boolean partySharingGroup = false;
 
         @Expose
-        @ConfigOption(name = "Share Sea Creatures to Party", desc = "Says in party chat when you catch a sea creature from the list below (\"--> A YETI has spawned <--\"). Only while you're in a party.")
+        @ConfigOption(name = "Share Sea Creatures to Party", desc = "Says in party chat when you catch a sea creature from the list below (\"--> A YETI has spawned <--\"). Out of a party it goes where If Not in a Party says.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 902)
         public boolean share = true;
@@ -1851,6 +1874,12 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 902)
         public boolean shareCocooned = false;
+
+        @Expose
+        @ConfigOption(name = "If Not in a Party", desc = "Where a shared sea creature (or cocoon) goes when you're not in a party. Don't Send: nowhere. All Chat: Hypixel's all chat (/ac), for your lobby. Sky2M Global Chat: Sky2M's own chat, for Sky2M users on every server.")
+        @ConfigEditorDropdown
+        @ConfigAccordionId(id = 902)
+        public NoPartyShare noPartyShare = NoPartyShare.OFF;
 
         @Expose
         @ConfigOption(name = "Tell Party When Killed", desc = "Says so in party chat when a fishing boss kills you, so your party's Sky2M alerts them to wait for you.")
@@ -1925,6 +1954,12 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 1002)
         public boolean shareMagicFind = false;
+
+        @Expose
+        @ConfigOption(name = "Catches Since Last Drop", desc = "When a fishing rare drop drops, say how many sea creatures you caught since your last one of it and how long ago that was: \"(Took 7 catches, 45d 23h since last)\". Shown in your chat, and added to the party message when sharing is on.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 1002)
+        public boolean catchesSinceLast = true;
     }
 
     public static final class FishingCatchMessages {
@@ -2097,14 +2132,19 @@ public final class FeatureConfigs {
         public boolean crystalWaypointsPartyShare = false;
 
         @Expose
-        @ConfigOption(name = "Pickaxe Ability HUD", desc = "Cooldown of your pickaxe ability (Mining Speed Boost, Pickobulus, ...) on the mining islands (Gold Mine, Deep Caverns, Dwarven Mines, Crystal Hollows, Mineshafts). Move it in /s2 gui.")
+        @ConfigOption(name = "Wishing Compass Solver", desc = "Use a Wishing Compass in the Crystal Hollows, walk 8+ blocks and use it again in the same zone: where the two trails cross becomes a waypoint (Odawa or the Jungle Temple, King Yolkar or the Goblin Queen's Den, Mines of Divan, Lost Precursor City or Khazad-dûm). Needs Crystal Hollows Waypoints. Uses that would waste a compass are cancelled.")
         @ConfigEditorBoolean
-        public boolean pickaxeAbilityHud = true;
+        public boolean wishingCompassSolver = true;
 
         @Expose
-        @ConfigOption(name = "Pickaxe Ability Ready Alert", desc = "Show a title when your pickaxe ability is ready again.")
+        @ConfigOption(name = "Area Walls", desc = "In the Crystal Hollows, show see-through coloured walls between its zones as you get near them (within 24 blocks): Jungle (pink), Mithril Deposits (green), Goblin Holdout (gold), Precursor Remnants (blue), the Nucleus (white) and the Magma Fields' heat line (red). After SkyHanni's Area Walls.")
         @ConfigEditorBoolean
-        public boolean pickaxeAbilityAlert = true;
+        public boolean areaWalls = true;
+
+        @Expose
+        @ConfigOption(name = "Area Walls In Nucleus", desc = "Also show the Area Walls while you're inside the Nucleus.")
+        @ConfigEditorBoolean
+        public boolean areaWallsInNucleus = false;
 
         @Expose
         @ConfigOption(name = "Mines of Divan Tools Alert", desc = "Alert when you are holding all four scavenged tools for the Jade Crystal.")
@@ -2171,11 +2211,6 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         public boolean enabled = false;
 
-        @Expose
-        @ConfigOption(name = "Skill Level As Stack Size", desc = "In the Your Skills menu, show each skill's level on its icon like a stack size (Combat 58 shows 58). Past the max it shows the overflow level when Overflow > Skill Menu Stack Size is on.")
-        @ConfigEditorBoolean
-        public boolean skillLevelStackSize = true;
-
         @ConfigOption(name = "Display", desc = "What the skill progress display shows and when.")
         @ConfigEditorAccordion(id = 1201)
         public boolean displayGroup = false;
@@ -2240,14 +2275,14 @@ public final class FeatureConfigs {
         public SkillProgressBar skillProgressBarConfig = new SkillProgressBar();
 
         @Expose
-        @Accordion
-        @ConfigOption(name = "Overflow", desc = "Overflow Config.")
-        public SkillOverflow overflowConfig = new SkillOverflow();
+        @ConfigOption(name = "Overflow Levels", desc = "Past a skill's max level (50 or 60), keep counting overflow levels: in the displays, the progress bar, the Your Skills menu (level on the icon and tooltips) and an overflow level up message in chat.")
+        @ConfigEditorBoolean
+        public boolean overflowLevels = true;
 
         @Expose
-        @Accordion
-        @ConfigOption(name = "Custom Goal", desc = "Define a custom goal for each skill.")
-        public SkillCustomGoal customGoalConfig = new SkillCustomGoal();
+        @ConfigOption(name = "Custom Goals", desc = "Use the goal level you set for a skill (/shskills goal <skill> <level>) everywhere: the displays, the progress bar, the Your Skills tooltips and a chat message when you reach it.")
+        @ConfigEditorBoolean
+        public boolean customGoals = true;
 
         @Expose
         @Accordion
@@ -2282,14 +2317,19 @@ public final class FeatureConfigs {
 
     public static final class SkillProgressBar {
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Enable or disable the progress bar.")
+        @ConfigOption(name = "Enabled", desc = "Show the progress bar under the display.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Textured Bar", desc = "Use a textured progress bar.\n§eCan be changed with a resource pack.")
+        @ConfigOption(name = "Textured Bar", desc = "Draw the bar with a texture (like the XP bar) instead of a plain colour.\n§eCan be changed with a resource pack.")
         @ConfigEditorBoolean
         public boolean useTexturedBar = false;
+
+        @Expose
+        @ConfigOption(name = "Texture", desc = "Which texture the Textured Bar uses.")
+        @ConfigEditorDropdown
+        public UsedTexture usedTexture = UsedTexture.MATCH_PACK;
 
         @Expose
         @ConfigOption(name = "Chroma", desc = "Use a chroma effect on the bar.\n§eIf enabled, ignore the Bar Color setting.")
@@ -2297,139 +2337,41 @@ public final class FeatureConfigs {
         public boolean useChroma = false;
 
         @Expose
-        @ConfigOption(name = "Bar Color", desc = "Color of the progress bar.\n§eIgnored if Chroma is enabled.")
+        @ConfigOption(name = "Bar Color", desc = "Color of the plain bar.\n§eIgnored if Chroma is enabled.")
         @ConfigEditorColour
         public String barStartColor = "0:255:255:0:0";
 
         @Expose
-        @Accordion
-        @ConfigOption(name = "Textured Bar", desc = "")
-        public TexturedBar texturedBar = new TexturedBar();
+        @ConfigOption(name = "Width", desc = "The bar's width.\n§eDefault: 182")
+        @ConfigEditorSlider(minStep = 1, minValue = 16, maxValue = 1024)
+        public int width = 182;
 
-        public static final class TexturedBar {
-            @Expose
-            @ConfigOption(name = "Used Texture", desc = "Choose what texture to use.")
-            @ConfigEditorDropdown
-            public UsedTexture usedTexture = UsedTexture.MATCH_PACK;
+        @Expose
+        @ConfigOption(name = "Height", desc = "The bar's height.\n§eDefault: 6 (the textured bar is 5 high at 100%)")
+        @ConfigEditorSlider(minStep = 1, minValue = 3, maxValue = 16)
+        public int height = 6;
 
-            public enum UsedTexture {
-                MATCH_PACK("Resource Pack", "minecraft:hud/experience_bar"),
-                CUSTOM_1("Texture 1", "sky2m:textures/bars/1.png"),
-                CUSTOM_2("Texture 2", "sky2m:textures/bars/2.png"),
-                CUSTOM_3("Texture 3", "sky2m:textures/bars/3.png"),
-                CUSTOM_4("Texture 4", "sky2m:textures/bars/4.png"),
-                CUSTOM_5("Texture 5", "sky2m:textures/bars/5.png");
+        public enum UsedTexture {
+            MATCH_PACK("Resource Pack", "minecraft:hud/experience_bar"),
+            CUSTOM_1("Texture 1", "sky2m:textures/bars/1.png"),
+            CUSTOM_2("Texture 2", "sky2m:textures/bars/2.png"),
+            CUSTOM_3("Texture 3", "sky2m:textures/bars/3.png"),
+            CUSTOM_4("Texture 4", "sky2m:textures/bars/4.png"),
+            CUSTOM_5("Texture 5", "sky2m:textures/bars/5.png");
 
-                private final String displayName;
-                public final String path;
+            private final String displayName;
+            public final String path;
 
-                UsedTexture(String displayName, String path) {
-                    this.displayName = displayName;
-                    this.path = path;
-                }
-
-                @Override
-                public String toString() {
-                    return displayName;
-                }
+            UsedTexture(String displayName, String path) {
+                this.displayName = displayName;
+                this.path = path;
             }
 
-            @Expose
-            @ConfigOption(name = "Width", desc = "The width of the textured bar.\n§eDefault: 182")
-            @ConfigEditorSlider(minStep = 1, minValue = 16, maxValue = 1024)
-            public int width = 182;
-
-            @Expose
-            @ConfigOption(name = "Height", desc = "The height of the textured bar.\n§eDefault: 5")
-            @ConfigEditorSlider(minStep = 1, minValue = 3, maxValue = 16)
-            public int height = 5;
+            @Override
+            public String toString() {
+                return displayName;
+            }
         }
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Regular Bar", desc = "")
-        public RegularBar regularBar = new RegularBar();
-
-        public static final class RegularBar {
-            @Expose
-            @ConfigOption(name = "Width", desc = "Modify the width of the bar.")
-            @ConfigEditorSlider(minStep = 1, minValue = 100, maxValue = 1000)
-            public int width = 182;
-
-            @Expose
-            @ConfigOption(name = "Height", desc = "Modify the height of the bar.")
-            @ConfigEditorSlider(minStep = 1, minValue = 3, maxValue = 15)
-            public int height = 6;
-        }
-    }
-
-    public static final class SkillOverflow {
-        @Expose
-        @ConfigOption(name = "Display", desc = "Enable the overflow calculation in the progress display.")
-        @ConfigEditorBoolean
-        public boolean enableInDisplay = false;
-
-        @Expose
-        @ConfigOption(name = "All Skill Display", desc = "Enable the overflow calculation in the all skill progress display.")
-        @ConfigEditorBoolean
-        public boolean enableInAllDisplay = false;
-
-        @Expose
-        @ConfigOption(name = "ETA Display", desc = "Enable the overflow calculation in the ETA skill display.")
-        @ConfigEditorBoolean
-        public boolean enableInEtaDisplay = false;
-
-        @Expose
-        @ConfigOption(name = "Progress Bar", desc = "Enable the overflow calculation in the progress bar of the display.")
-        @ConfigEditorBoolean
-        public boolean enableInProgressBar = false;
-
-        @Expose
-        @ConfigOption(name = "Skill Menu Stack Size", desc = "Show the overflow level (past 60) when Skill Level As Stack Size is on.")
-        @ConfigEditorBoolean
-        public boolean enableInSkillMenuAsStackSize = true;
-
-        @Expose
-        @ConfigOption(name = "Skill Menu Tooltips", desc = "Enable the overflow calculation in the tooltip of items in skills menu.")
-        @ConfigEditorBoolean
-        public boolean enableInSkillMenuTooltip = false;
-
-        @Expose
-        @ConfigOption(name = "Chat", desc = "Enable the overflow level up message when you gain an overflow level.")
-        @ConfigEditorBoolean
-        public boolean enableInChat = false;
-    }
-
-    public static final class SkillCustomGoal {
-        @Expose
-        @ConfigOption(name = "Display", desc = "Enable the custom goal in the progress display.")
-        @ConfigEditorBoolean
-        public boolean enableInDisplay = true;
-
-        @Expose
-        @ConfigOption(name = "All Skill Display", desc = "Enable the custom goal in the all skill display.")
-        @ConfigEditorBoolean
-        public boolean enableInAllDisplay = false;
-
-        @Expose
-        @ConfigOption(name = "ETA Display", desc = "Enable the custom goal in the ETA skill display.")
-        @ConfigEditorBoolean
-        public boolean enableInETADisplay = false;
-
-        @Expose
-        @ConfigOption(name = "Progress Bar", desc = "Enable the custom goal in the progress bar.")
-        @ConfigEditorBoolean
-        public boolean enableInProgressBar = true;
-
-        @Expose
-        @ConfigOption(name = "Skill Menu Tooltips", desc = "Enable the custom goal in the tooltip of items in skills menu.")
-        @ConfigEditorBoolean
-        public boolean enableInSkillMenuTooltip = false;
-
-        @Expose
-        @ConfigOption(name = "Chat", desc = "Send a message when you reach your goal.")
-        @ConfigEditorBoolean
-        public boolean enableInChat = false;
     }
 
     public static final class AllSkillDisplay {
@@ -3233,6 +3175,11 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         public boolean partyMessage = false;
 
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Boss Phase Notes", desc = "A short note for each boss phase, shown when the phase changes. Edit the notes for each floor below. Needs Boss Phases to be on for the floor.")
+        public com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.NotesConfig bossNotes = new com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.NotesConfig();
+
         @Expose @ConfigOption(name = "Bonzo (F1/M1)", desc = "Track Bonzo's fight.") @ConfigEditorBoolean public boolean bonzo = true;
         @Expose @ConfigOption(name = "Scarf (F2/M2)", desc = "Track Scarf's fight.") @ConfigEditorBoolean public boolean scarf = true;
         @Expose @ConfigOption(name = "The Professor (F3/M3)", desc = "Track The Professor's fight.") @ConfigEditorBoolean public boolean professor = true;
@@ -3248,16 +3195,6 @@ public final class FeatureConfigs {
         @Accordion
         @ConfigOption(name = "Run History", desc = "Save every dungeon run and see them with /s2 runs, with personal bests per floor.")
         public RunHistory runHistory = new RunHistory();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Terminal Timers", desc = "F7/M7 P3 terminal, device, section and phase times in chat and a HUD.")
-        public TerminalTimers terminalTimers = new TerminalTimers();
-
-        @Expose
-        @Accordion
-        @ConfigOption(name = "Rag Axe", desc = "Ragnarock Axe cast, buff and cooldown timers, and \"rag now\" prompts in boss fights.")
-        public RagAxe ragAxe = new RagAxe();
 
         @ConfigOption(name = "Splits", desc = "Run splits and their messages.")
         @ConfigEditorAccordion(id = 1701)
@@ -3860,44 +3797,6 @@ public final class FeatureConfigs {
         @Expose @ConfigOption(name = "Through Walls", desc = "Draw the box through walls.") @ConfigEditorBoolean public boolean throughWalls = false;
     }
 
-    /** Killer560's Trail. */
-    public static final class Trail {
-        @Expose
-        @ConfigOption(name = "Enabled", desc = "Leave a trail of squares behind you as you move: one per tick, in one colour on the ground and another in the air. Nothing while you stand still. Only you see it.")
-        @ConfigEditorBoolean
-        public boolean enabled = false;
-
-        @Expose
-        @ConfigOption(name = "Length", desc = "How many squares the trail has at most.")
-        @ConfigEditorSlider(minValue = 1, maxValue = 100, minStep = 1)
-        public int length = 40;
-
-        @Expose
-        @ConfigOption(name = "Square Size", desc = "How wide each square is, in blocks.")
-        @ConfigEditorSlider(minValue = 0.1f, maxValue = 1f, minStep = 0.05f)
-        public float size = 0.3f;
-
-        @Expose
-        @ConfigOption(name = "Lifetime (seconds)", desc = "How long each square stays before it fades away. 0 keeps them until the trail is longer than its length.")
-        @ConfigEditorSlider(minValue = 0, maxValue = 30, minStep = 1)
-        public int lifetimeSeconds = 0;
-
-        @Expose
-        @ConfigOption(name = "Ground Colour", desc = "Colour of the squares you leave while on the ground. Its opacity is the trail's opacity.")
-        @ConfigEditorColour
-        public String groundColour = "0:153:85:255:85";
-
-        @Expose
-        @ConfigOption(name = "Air Colour", desc = "Colour of the squares you leave while in the air.")
-        @ConfigEditorColour
-        public String airColour = "0:153:34:153:255";
-
-        @Expose
-        @ConfigOption(name = "Fade Out", desc = "Make the trail fainter towards its tail.")
-        @ConfigEditorBoolean
-        public boolean fadeOut = false;
-    }
-
     /** Killer560's GIF Player. */
     public static final class GifPlayer {
         @Expose
@@ -3927,82 +3826,6 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Hidden GIFs", desc = "File names of GIFs in the folder not to show, separated by commas (e.g. cat.gif, dog.gif).")
         @ConfigEditorText
         public String disabledGifs = "";
-    }
-
-    /** Killer560's DVD screensaver. */
-    public static final class Dvd {
-        public enum Content {
-            TEXT("Text"), GIF("GIF");
-
-            private final String label;
-            Content(String label) { this.label = label; }
-            @Override public String toString() { return label; }
-        }
-
-        @Expose
-        @ConfigOption(name = "Enabled", desc = "Text or a GIF bouncing around your screen, turning off the edges like an old DVD player. Hitting a corner exactly can change its colour, play a sound and show a message.")
-        @ConfigEditorBoolean
-        public boolean enabled = false;
-
-        @Expose
-        @ConfigOption(name = "How Many", desc = "How many bounce around at once.")
-        @ConfigEditorSlider(minValue = 1, maxValue = 10, minStep = 1)
-        public int count = 1;
-
-        @Expose
-        @ConfigOption(name = "Show", desc = "Text, or a GIF from the GIF Player's folder.")
-        @ConfigEditorDropdown
-        public Content content = Content.TEXT;
-
-        @Expose
-        @ConfigOption(name = "Text", desc = "The text that bounces.")
-        @ConfigEditorText
-        public String text = "DVD";
-
-        @Expose
-        @ConfigOption(name = "GIF File", desc = "The GIF that bounces: a file name from the GIF Player's folder (Misc > HUDs > GIF Player > Open GIFs Folder).")
-        @ConfigEditorText
-        public String gifFile = "";
-
-        @Expose
-        @ConfigOption(name = "Text Colour", desc = "Colour of the text.")
-        @ConfigEditorColour
-        public String colour = "0:255:255:255:255";
-
-        @Expose
-        @ConfigOption(name = "Background", desc = "A dark box behind the text.")
-        @ConfigEditorBoolean
-        public boolean background = false;
-
-        @Expose
-        @ConfigOption(name = "Speed", desc = "How fast it moves.")
-        @ConfigEditorSlider(minValue = 0.1f, maxValue = 5f, minStep = 0.1f)
-        public float speed = 1f;
-
-        @Expose
-        @ConfigOption(name = "Size", desc = "How big it is.")
-        @ConfigEditorSlider(minValue = 0.25f, maxValue = 4f, minStep = 0.25f)
-        public float scale = 1f;
-
-        @Expose
-        @ConfigOption(name = "New Colour on Any Wall", desc = "Change the text colour every time it bounces.")
-        @ConfigEditorBoolean
-        public boolean colourOnWall = false;
-
-        @Expose
-        @ConfigOption(name = "New Colour on Corner", desc = "Change the text colour when it hits a corner exactly.")
-        @ConfigEditorBoolean
-        public boolean colourOnCorner = false;
-
-        @Expose
-        @ConfigOption(name = "Corner Sound", desc = "Play a sound when it hits a corner exactly.")
-        @ConfigEditorBoolean
-        public boolean cornerSound = false;
-
-        @Expose
-        @ConfigOption(name = "Corner Message", desc = "Shown above your hotbar when it hits a corner exactly (only you see it). {name} is the GIF's name, or the text. Empty for none.")
-        @ConfigEditorText
-        public String cornerMessage = "{name} hit the corner!";
     }
 
     /** Killer560's Custom Crosshair, with Sky2M' import and export. */
@@ -4536,36 +4359,6 @@ public final class FeatureConfigs {
         public int threshold = 50000;
     }
 
-    /** SkyHanni's chat Translator. */
-    public static final class Translator {
-        public enum Language {
-            ENGLISH("English", "en"), SPANISH("Spanish", "es"), FRENCH("French", "fr"), GERMAN("German", "de"), PORTUGUESE("Portuguese", "pt"), RUSSIAN("Russian", "ru"), POLISH("Polish", "pl"), DUTCH("Dutch", "nl"), ITALIAN("Italian", "it"), TURKISH("Turkish", "tr"), SWEDISH("Swedish", "sv"), NORWEGIAN("Norwegian", "no"), DANISH("Danish", "da"), FINNISH("Finnish", "fi"), CZECH("Czech", "cs"), HUNGARIAN("Hungarian", "hu"), ROMANIAN("Romanian", "ro"), GREEK("Greek", "el"), UKRAINIAN("Ukrainian", "uk"), ARABIC("Arabic", "ar"), HEBREW("Hebrew", "iw"), HINDI("Hindi", "hi"), CHINESE("Chinese", "zh-CN"), JAPANESE("Japanese", "ja"), KOREAN("Korean", "ko"), INDONESIAN("Indonesian", "id"), VIETNAMESE("Vietnamese", "vi"), THAI("Thai", "th"), FILIPINO("Filipino", "tl");
-
-            public final String label;
-            public final String code;
-
-            Language(String label, String code) {
-                this.label = label;
-                this.code = code;
-            }
-
-            @Override
-            public String toString() {
-                return label;
-            }
-        }
-
-        @Expose
-        @ConfigOption(name = "Click to Translate", desc = "Click a player's chat message to translate it into your language below. /s2 translate <language> <message> translates your own message and copies it, ready to paste. Uses Google Translate: only what you click or type is sent.")
-        @ConfigEditorBoolean
-        public boolean enabled = false;
-
-        @Expose
-        @ConfigOption(name = "Your Language", desc = "What clicked messages are translated into.")
-        @ConfigEditorDropdown
-        public Language language = Language.ENGLISH;
-    }
-
     /** Odin's Better Party Finder. */
     public static final class PartyFinderStats {
         @Expose
@@ -5044,6 +4837,33 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Compact Numbers", desc = "Write amounts and coins short (1.2k, 3.45M) instead of in full.")
         @ConfigEditorBoolean
         public boolean compactNumbers = true;
+
+        @Expose
+        @ConfigOption(name = "Panel Side", desc = "Which side of the sack menu the panel goes on. It moves to the other side when there's no room. The hovered item's Estimated Item Value moves out of its way.")
+        @ConfigEditorDropdown
+        public PanelSide side = PanelSide.LEFT;
+
+        @Expose
+        @ConfigOption(name = "Panel Background", desc = "Draw the panel's dark background and border. Off: only the text, with a shadow.")
+        @ConfigEditorBoolean
+        public boolean background = true;
+    }
+
+    /** Where a shared sea creature goes when you're not in a party. */
+    public enum NoPartyShare {
+        OFF("Don't Send"), ALL_CHAT("All Chat"), SKY2M_GLOBAL("Sky2M Global Chat");
+
+        private final String label;
+        NoPartyShare(String label) { this.label = label; }
+        @Override public String toString() { return label; }
+    }
+
+    public enum PanelSide {
+        LEFT("Left"), RIGHT("Right");
+
+        private final String label;
+        PanelSide(String label) { this.label = label; }
+        @Override public String toString() { return label; }
     }
 
     public static final class MissingAccessories {
@@ -5317,16 +5137,49 @@ public final class FeatureConfigs {
     }
 
     /** Ability Timers (Killer560's): countdowns you start with a key when you use an ability. */
+    /** Inventory > Cooldowns: every cooldown and ability timer in one section, with one ready sound. */
+    public static final class Cooldowns {
+        @Expose
+        @ConfigOption(name = "Ready Sound", desc = "A ding when a cooldown is over: item abilities (Item Cooldowns), your Ability Timers and the pickaxe ability.")
+        @ConfigEditorBoolean
+        public boolean readySound = false;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Item Cooldowns", desc = "Item ability cooldowns on the item's slot, a cooldown HUD and deployable timers.")
+        public com.epic60869.sky2m.features.sbc.SbcConfig.ItemCooldowns items = new com.epic60869.sky2m.features.sbc.SbcConfig.ItemCooldowns();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Ability Timers", desc = "Countdowns you start with a key when you use an ability, in a HUD.")
+        public AbilityTimers timers = new AbilityTimers();
+
+        @Expose
+        @ConfigOption(name = "Pickaxe Ability HUD", desc = "Cooldown of your pickaxe ability (Mining Speed Boost, Pickobulus, ...) on the mining islands (Gold Mine, Deep Caverns, Dwarven Mines, Crystal Hollows, Mineshafts). Move it in /s2 gui.")
+        @ConfigEditorBoolean
+        public boolean pickaxeHud = true;
+
+        @Expose
+        @ConfigOption(name = "Pickaxe Ability Ready Title", desc = "Show a title when your pickaxe ability is ready again.")
+        @ConfigEditorBoolean
+        public boolean pickaxeTitle = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Dungeon Class Cooldowns", desc = "A HUD in dungeons with Bonzo's Mask, Spirit Mask, Phoenix Pet and your class ultimate.")
+        public com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.ClassCooldownConfig classCooldowns = new com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.ClassCooldownConfig();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Rag Axe", desc = "Ragnarock Axe cast, buff and cooldown timers, and \"rag now\" prompts in boss fights.")
+        public RagAxe ragAxe = new RagAxe();
+    }
+
     public static final class AbilityTimers {
         @Expose
         @ConfigOption(name = "Enabled", desc = "Countdowns you start with a key the moment you use an ability (a mask, a Ragnarock Axe, Wither Cloak...), shown in a HUD you can move in /s2 gui. Set each timer's name, length, key and colour below. Keys only count while no menu or chat is open.")
         @ConfigEditorBoolean
         public boolean enabled = false;
-
-        @Expose
-        @ConfigOption(name = "Ready Sound", desc = "Play a sound when a timer runs out.")
-        @ConfigEditorBoolean
-        public boolean readySound = false;
 
         @Expose
         @ConfigOption(name = "Show Ready Timers", desc = "Keep showing a timer as READY after it runs out, until you start it again.")
@@ -5601,6 +5454,11 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Run Review", desc = "After each run, a chat summary of which splits lost or gained time against your best finished run on that floor, and which rooms were slower than your room best. Hover for the times.")
         @ConfigEditorBoolean
         public boolean runReview = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Run Summary Card", desc = "A card for the run that just ended (floor, time, score, secrets, deaths, splits, party, chest profit): open it with /s2 runsummary. It can be posted to /s2c with a [View] button anyone there can click. Nothing is sent to party or guild chat. Needs Run History (Timers and Alerts) to be on.")
+        public com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.SummaryConfig summaryCard = new com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.SummaryConfig();
 
         @Expose
         @ConfigOption(name = "Runs Kept", desc = "How many runs to keep; the oldest go first.")
@@ -6236,6 +6094,11 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Death Map", desc = "Keep how many times you've died in each room and each boss. /s2 deathmap lists the worst.")
         @ConfigEditorBoolean
         public boolean deathMap = true;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Death Recap", desc = "Who died in the run, to what, in which room and when, listed at the end of the run and with /s2 deathrecap. Also saved with the run in Run History.")
+        public com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.DeathRecapConfig deathRecap = new com.epic60869.sky2m.features.dungeons.DungeonRecapExtras.DeathRecapConfig();
     }
 
     public static final class ClassCounters {
@@ -6335,11 +6198,6 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Coloured Class Levels", desc = "Member lines in the tooltip in colour: the name in aqua, the class in yellow and the level coloured by how high it is.")
         @ConfigEditorBoolean
         public boolean colouredClassLevel = true;
-
-        @Expose
-        @ConfigOption(name = "Floor As Stack Size", desc = "The floor (F7, M5, E for Entrance) on each group in the Party Finder and on the floors in the Catacombs Gate and Select Floor menus.")
-        @ConfigEditorBoolean
-        public boolean floorAsStackSize = true;
     }
 
     public static final class CataCalculator {
@@ -6424,6 +6282,11 @@ public final class FeatureConfigs {
         @ConfigOption(name = "HUD Range", desc = "Only count damage numbers this close to you (blocks).")
         @ConfigEditorSlider(minValue = 3, maxValue = 30, minStep = 1)
         public int range = 12;
+
+        @Expose
+        @ConfigOption(name = "Rend Damage in Chat", desc = "When you left-click with a Rend bow, add up the damage numbers around your target for the next second and say the total in chat.")
+        @ConfigEditorBoolean
+        public boolean rendChat = true;
     }
 
     public static final class LowStats {
@@ -6632,48 +6495,6 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Auto-Load Shaft Routes", desc = "When you enter a Mineshaft, load the saved route named after its type (from the scoreboard, like JASP_1 or TOPA_C) if there is one.")
         @ConfigEditorBoolean
         public boolean autoLoadShaft = false;
-    }
-
-    public static final class ChatFilters {
-        @Expose
-        @ConfigOption(name = "Lobby Joins", desc = "Hide \"[MVP+] Name joined the lobby!\" and the other ranks' join lines.")
-        @ConfigEditorBoolean
-        public boolean lobbyJoins = false;
-
-        @Expose
-        @ConfigOption(name = "Ads", desc = "Hide all-chat messages from players that look like ads: the words below (lowballing, /visit, selling, guild recruiting, Discord invites...). Party, guild and private messages are never hidden.")
-        @ConfigEditorBoolean
-        public boolean ads = false;
-
-        @Expose
-        @ConfigOption(name = "Ad Words", desc = "What counts as an ad, separated by commas (not case sensitive).")
-        @ConfigEditorText
-        public String adWords = "lowball,/visit,visit me,visit my,selling,buying,cheap,discord.gg,dsc.gg,guild recruit,join my guild,lf guild members,carry service,carries,free coins,giveaway";
-
-        @Expose
-        @ConfigOption(name = "Watchdog & Announcements", desc = "Hide the Watchdog ban counts and Hypixel's announcement lines.")
-        @ConfigEditorBoolean
-        public boolean watchdog = false;
-
-        @Expose
-        @ConfigOption(name = "Warping", desc = "Hide \"Sending to server ...\", \"Warping...\", \"Request join for Hub #...\" and similar lines.")
-        @ConfigEditorBoolean
-        public boolean warping = false;
-
-        @Expose
-        @ConfigOption(name = "Mystery Boxes", desc = "Hide other players' Mystery Box finds.")
-        @ConfigEditorBoolean
-        public boolean mysteryBoxes = false;
-
-        @Expose
-        @ConfigOption(name = "Ability Spam", desc = "Hide \"This ability is on cooldown\", \"There are blocks in the way!\" and \"You do not have enough mana\".")
-        @ConfigEditorBoolean
-        public boolean abilitySpam = false;
-
-        @Expose
-        @ConfigOption(name = "Your Own Filters", desc = "Hide lines containing any of these, separated by semicolons (not case sensitive). Put one between slashes for a regular expression: /^Some \\w+ line$/")
-        @ConfigEditorText
-        public String custom = "";
     }
 
     public enum TimestampFormat {
@@ -6908,7 +6729,35 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Open", desc = "Your achievements and stats, with a tab for each activity. Also /s2 achievements.")
         @ConfigEditorButton(buttonText = "Open")
         public Runnable open = Sky2MAchievements::open;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Diana", desc = "Diana's own achievements (burrows, Inquisitors, Chimeras...).")
+        public DianaAchievements diana = new DianaAchievements();
     }
+    /** Misc > Waypoints: the waypoint settings that aren't tied to one island or activity. */
+    public static final class Waypoints {
+        @Expose
+        @ConfigOption(name = "Chat Waypoints", desc = "Coordinates in any chat message (x: 1, y: 2, z: 3, as sent by /sendcoords or other mods) get a clickable [Waypoint] button that makes a waypoint with the sender's name.")
+        @ConfigEditorBoolean
+        public boolean chat = false;
+
+        @Expose
+        @ConfigOption(name = "Auto Chat Waypoints", desc = "Make the waypoint straight away when someone shares coordinates in chat, without clicking [Waypoint]. Party chat is left to Diana > Party Coord Waypoints while that is on.")
+        @ConfigEditorBoolean
+        public boolean autoChat = false;
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Area Waypoints", desc = "Waypoints for one dungeon boss phase, Kuudra tier or island, that can run commands (/s2w).")
+        public AreaWaypoints area = new AreaWaypoints();
+
+        @Expose
+        @Accordion
+        @ConfigOption(name = "Ordered Waypoints", desc = "Ordered waypoints (/sho): routes that show one waypoint after another.")
+        public OrderedWaypoints ordered = new OrderedWaypoints();
+    }
+
     /** Odin's Waypoints settings (BSD-3-Clause). */
     public static final class AreaWaypoints {
         @Expose

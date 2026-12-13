@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.features.misc.items;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.FeatureConfigs;
@@ -41,15 +43,16 @@ import java.util.regex.Pattern;
  * button and saved in config/sky2m/sack-display.json; sacks without one use the Default Price Source setting.
  * <p>
  * Amounts come from the menu's item lore: "Stored: 1,234/80k" on most sacks, and one line per quality on the
- * Gemstones Sack ("Rough: 1,234", "Flawed: 56/..."), which become a row each.
+ * Gemstones Sack ("Rough: 1,234", "Flawed: 56/..."), which become one row per gemstone: its qualities as
+ * Flawless-Fine-Flawed-Rough ("0-20-11-0", like the Powder Tracker) and what they're all worth.
  */
 public final class SackDisplay {
     /** "Stored: 1,234/80k": the amount and, after the slash, how many the sack holds. */
-    private static final Pattern STORED = Pattern.compile("^Stored: ([\\d,]+)(?:/(\\S+))?.*$");
+    private static final RepoPattern STORED = RepoPattern.of("misc.items.SackDisplay.STORED", "^Stored: ([\\d,]+)(?:/(\\S+))?.*$");
     /** One quality of a gemstone in the Gemstones Sack: "Rough: 1,234" (maybe "/2,240" or "(...)" after it). */
-    private static final Pattern GEM_QUALITY = Pattern.compile("^(Rough|Flawed|Fine|Flawless|Perfect)(?: Gemstones?)?: ([\\d,]+)(?:/(\\S+))?.*$");
+    private static final RepoPattern GEM_QUALITY = RepoPattern.of("misc.items.SackDisplay.GEM_QUALITY", "^(Rough|Flawed|Fine|Flawless|Perfect)(?: Gemstones?)?: ([\\d,]+)(?:/(\\S+))?.*$");
     /** A page number after a menu's name: "Gemstones Sack (1/2)". */
-    private static final Pattern PAGE = Pattern.compile("\\s*\\(\\d+/\\d+\\)$");
+    private static final RepoPattern PAGE = RepoPattern.of("misc.items.SackDisplay.PAGE", "\\s*\\(\\d+/\\d+\\)$");
     private static final Gson GSON = new Gson();
 
     private static final int ROW_HEIGHT = 12;
@@ -57,9 +60,15 @@ public final class SackDisplay {
     private static final int NAME_MAX = 120;
     private static final long REFRESH_MS = 250;
 
-    /** One line of the panel: an item (or one gemstone quality) in the sack. */
+    /**
+     * One line of the panel: an item in the sack, or one gemstone with all its qualities ({@code amountText} is then
+     * "Flawless-Fine-Flawed-Rough" and {@code unitPrice} 0).
+     */
     public record Row(ItemStack icon, String name, String id, long amount, long capacity, String capacityText,
-                      double unitPrice, double value, boolean fallback) {}
+                      double unitPrice, double value, boolean fallback, String amountText) {}
+
+    /** Gemstone qualities in the order a gemstone row shows them. */
+    private static final List<String> QUALITIES = List.of("Flawless", "Fine", "Flawed", "Rough");
 
     /** What the panel shows for one sack menu. */
     public record View(String sack, SackPriceSource source, boolean ownSource, List<Row> rows, double total, long items) {}
@@ -72,6 +81,8 @@ public final class SackDisplay {
     private static View view;
     private static long lastRefresh;
     private static int scroll;
+    // The row last highlighted for the hovered menu item (-1 for none), so the panel scrolls to it only once.
+    private static int lastHovered = -1;
     private static int[] priceButton = new int[4];
     private static int[] resetButton = new int[4];
     private static int[] sortButton = new int[4];
@@ -83,14 +94,15 @@ public final class SackDisplay {
         file = configDir.resolve("sky2m").resolve("sack-display.json");
         load();
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
-            if (!(screen instanceof AbstractContainerScreen<?> container)) return;
+            panelBox = new int[4];
+            if (!(screen instanceof AbstractContainerScreen<?>)) return;
             if (sackName(screen.getTitle().getString()) == null) return;
             view = null;
             scroll = 0;
+            lastHovered = -1;
             lastRefresh = 0;
             panelBox = new int[4];
             Sky2MPriceTooltip.warmup();
-            ScreenEvents.afterExtract(screen).register((s, g, mouseX, mouseY, delta) -> render(g, container));
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> !click(event.x(), event.y(), event.button()));
             ScreenMouseEvents.allowMouseScroll(screen).register((s, x, y, horizontal, vertical) -> !scroll(x, y, vertical));
         });
@@ -134,20 +146,18 @@ public final class SackDisplay {
             ItemLore lore = stack.get(DataComponents.LORE);
             if (lore == null) continue;
             String name = plain(stack.getHoverName().getString());
+            // A Gemstones Sack item: one row for the gemstone, from its quality lines (its "Stored" total is skipped).
+            Row gemRow = gemRow(stack, name, lore, source);
+            if (gemRow != null) {
+                rows.add(gemRow);
+                continue;
+            }
             for (Component line : lore.lines()) {
                 String text = plain(line.getString());
                 Matcher stored = STORED.matcher(text);
                 if (stored.matches()) {
                     rows.add(row(stack, name, itemId(stack, name), parse(stored.group(1)), stored.group(2), source));
                     break;
-                }
-                Matcher gem = GEM_QUALITY.matcher(text);
-                if (gem.matches()) {
-                    String quality = gem.group(1);
-                    String type = gemType(name);
-                    String id = type.isEmpty() ? null : (quality + "_" + type + "_GEM").toUpperCase(Locale.ROOT);
-                    rows.add(row(stack, quality + " " + (type.isEmpty() ? name : capitalise(type) + " Gemstone"), id,
-                        parse(gem.group(2)), gem.group(3), source));
                 }
             }
         }
@@ -167,6 +177,42 @@ public final class SackDisplay {
         return new View(sack, source, SOURCES.containsKey(key(sack)), List.copyOf(rows), total, items);
     }
 
+    /** The row for a Gemstones Sack item, or null when its lore has no quality lines. */
+    private static Row gemRow(ItemStack stack, String name, ItemLore lore, SackPriceSource source) {
+        String type = gemType(name);
+        long[] counts = new long[QUALITIES.size()];
+        boolean any = false, fallback = false;
+        double value = 0;
+        long amount = 0;
+        for (Component line : lore.lines()) {
+            Matcher gem = GEM_QUALITY.matcher(plain(line.getString()));
+            if (!gem.matches()) continue;
+            any = true;
+            String quality = gem.group(1);
+            long count = parse(gem.group(2));
+            int at = QUALITIES.indexOf(quality);
+            if (at >= 0) counts[at] += count;
+            amount += count;
+            if (type.isEmpty() || count <= 0) continue;
+            Row one = row(stack, quality, (quality + "_" + type + "_GEM").toUpperCase(Locale.ROOT), count, null, source);
+            value += one.value();
+            fallback |= one.fallback();
+        }
+        if (!any) return null;
+        String shown = type.isEmpty() ? name : capitalise(type);
+        return new Row(stack, shown, null, amount, -1, "", 0, value, fallback, gemCounts(counts));
+    }
+
+    /** "0-20-11-0": Flawless-Fine-Flawed-Rough counts, as the Powder Tracker writes them. Public for the game test. */
+    public static String gemCounts(long[] counts) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < counts.length; i++) {
+            if (i > 0) out.append('-');
+            out.append(String.format(Locale.US, "%,d", counts[i]));
+        }
+        return out.toString();
+    }
+
     private static Row row(ItemStack stack, String name, String id, long amount, String capacityText, SackPriceSource source) {
         long capacity = capacityText == null ? -1 : parseShort(capacityText);
         double unit = 0;
@@ -180,7 +226,7 @@ public final class SackDisplay {
                 fallback = unit > 0;
             }
         }
-        return new Row(stack, name, id, amount, capacity, capacityText == null ? "" : capacityText, unit, unit * Math.max(0, amount), fallback);
+        return new Row(stack, name, id, amount, capacity, capacityText == null ? "" : capacityText, unit, unit * Math.max(0, amount), fallback, null);
     }
 
     private static double price(String id, SackPriceSource source) {
@@ -266,6 +312,20 @@ public final class SackDisplay {
 
     // ----- The panel -----
 
+    /**
+     * Draws the panel for a sack menu. Called by Sky2MBeforeContainerTooltipMixin just before the menu draws the hovered
+     * item's tooltip, so the tooltip stays in front of the panel.
+     */
+    public static void beforeTooltip(GuiGraphicsExtractor g, AbstractContainerScreen<?> screen) {
+        if (sackName(screen.getTitle().getString()) == null) return;
+        render(g, screen);
+    }
+
+    /** Where the panel was last drawn ({x, y, w, h}; all 0 when it isn't showing), for panels that should avoid it. */
+    public static int[] panelBox() {
+        return panelBox.clone();
+    }
+
     private static void render(GuiGraphicsExtractor g, AbstractContainerScreen<?> screen) {
         if (!enabled()) {
             panelBox = new int[4];
@@ -290,9 +350,10 @@ public final class SackDisplay {
         for (Row r : v.rows()) {
             String name = r.name();
             if (font.width(name) > NAME_MAX) name = font.plainSubstrByWidth(name, NAME_MAX - font.width("..")) + "..";
-            String amount = number(r.amount(), compact) + (capacity && !r.capacityText().isEmpty() ? "/" + r.capacityText() : "");
+            String amount = r.amountText() != null ? r.amountText()
+                : number(r.amount(), compact) + (capacity && !r.capacityText().isEmpty() ? "/" + r.capacityText() : "");
             String unit = r.unitPrice() > 0 ? (r.fallback() ? "~" : "") + coins(r.unitPrice(), compact, true) : "-";
-            String value = r.unitPrice() > 0 ? coins(r.value(), compact, false) : "-";
+            String value = r.unitPrice() > 0 || r.value() > 0 ? (r.fallback() && r.unitPrice() <= 0 ? "~" : "") + coins(r.value(), compact, false) : "-";
             cells.add(new String[]{name, amount, unit, value});
             nameW = Math.max(nameW, font.width(name));
             amountW = Math.max(amountW, font.width(amount));
@@ -323,19 +384,52 @@ public final class SackDisplay {
         scroll = Math.max(0, Math.min(scroll, v.rows().size() - shown));
         int h = headerH + shown * ROW_HEIGHT + footerH;
 
-        // Right of the menu (the hovered item's value panel uses the left), else left of it, else the screen's edge.
+        // The row of the item under the mouse in the menu: highlighted green, and scrolled into view when it's new.
         var access = (Sky2MContainerScreenAccessor) screen;
+        int hovered = hoveredRow(v, access.sky2m$getHoveredSlot(), screen.getMenu().slots.size() - 36);
+        if (hovered >= 0 && hovered != lastHovered && (hovered < scroll || hovered >= scroll + shown)) {
+            scroll = Math.max(0, Math.min(hovered - shown / 2, v.rows().size() - shown));
+        }
+        lastHovered = hovered;
+
+        // The chosen side of the menu (left by default), else the other side, else the screen's edge. The hovered
+        // item's value panel (ValueBreakdown) moves to the other side when this one is in its way.
         int left = access.sky2m$getLeftPos(), top = access.sky2m$getTopPos(), image = access.sky2m$getImageWidth();
-        int x = left + image + 6;
-        if (x + w > screen.width - 4) x = left - w - 6;
-        if (x < 4) x = Math.max(4, screen.width - w - 4);
+        boolean onLeft = c == null || c.side != FeatureConfigs.PanelSide.RIGHT;
+        int leftX = left - w - 6, rightX = left + image + 6;
+        int x = onLeft ? leftX : rightX;
+        if (onLeft && x < 4) x = rightX;
+        else if (!onLeft && x + w > screen.width - 4) x = leftX;
+        if (x < 4 || x + w > screen.width - 4) x = Math.max(4, Math.min(x, screen.width - w - 4));
         int y = Math.clamp(top, 4, Math.max(4, screen.height - h - 4));
         panelBox = new int[]{x, y, w, h};
 
+        // A row under the mouse in the panel: highlighted, and its item's slot in the menu lit up green too.
+        Minecraft mc = Minecraft.getInstance();
+        double mx = mc.mouseHandler.getScaledXPos(mc.getWindow()), my = mc.mouseHandler.getScaledYPos(mc.getWindow());
+        int rowsTop = y + 5 + 12 + 12 + 12 - 1;
+        boolean fromPanel = false;
+        if (mx >= x && mx < x + w && my >= rowsTop && my < rowsTop + shown * ROW_HEIGHT) {
+            int under = scroll + (int) ((my - rowsTop) / ROW_HEIGHT);
+            if (under < v.rows().size()) hovered = under;
+            fromPanel = under < v.rows().size();
+        }
+
         g.nextStratum();
-        g.fill(x, y, x + w, y + h, 0xE0101216);
-        g.fill(x, y, x + w, y + 2, 0xFFFFAA00);
-        g.outline(x, y, w, h, 0xFF2C313A);
+        if (fromPanel) {
+            Slot slot = slotFor(screen, v.rows().get(hovered), screen.getMenu().slots.size() - 36);
+            if (slot != null) {
+                int sx = left + slot.x, sy = top + slot.y;
+                g.fill(sx, sy, sx + 16, sy + 16, 0x8055FF55);
+                g.outline(sx - 1, sy - 1, 18, 18, 0xFF55FF55);
+            }
+        }
+        boolean background = c == null || c.background;
+        if (background) {
+            g.fill(x, y, x + w, y + h, 0xE0101216);
+            g.fill(x, y, x + w, y + 2, 0xFFFFAA00);
+            g.outline(x, y, w, h, 0xFF2C313A);
+        }
         int line = y + 5;
         g.text(font, title, x + PAD, line, 0xFFFFFFFF, true);
         line += 12;
@@ -364,6 +458,10 @@ public final class SackDisplay {
             Row r = v.rows().get(i);
             String[] cell = cells.get(i);
             int ry = line + (i - scroll) * ROW_HEIGHT;
+            if (i == hovered) {
+                g.fill(x + PAD - 2, ry - 1, x + w - PAD + 2, ry + ROW_HEIGHT - 1, 0x5555FF55);
+                g.outline(x + PAD - 2, ry - 1, w - PAD * 2 + 4, ROW_HEIGHT, 0xFF55FF55);
+            }
             g.pose().pushMatrix();
             g.pose().translate(x + PAD, ry);
             g.pose().scale(0.625f, 0.625f);
@@ -387,6 +485,34 @@ public final class SackDisplay {
         line += 4;
         g.text(font, totalText, x + PAD, line, 0xFFFFFFFF, true);
         g.text(font, itemsText, x + w - PAD - font.width(itemsText), line, 0xFFFFFFFF, true);
+    }
+
+    /** The sack's own menu slot holding a panel row's item, or null. */
+    public static Slot slotFor(AbstractContainerScreen<?> screen, Row row, int containerSize) {
+        Slot same = null;
+        for (Slot slot : screen.getMenu().slots) {
+            if (slot.index >= containerSize) break;
+            ItemStack stack = slot.getItem();
+            if (stack.isEmpty()) continue;
+            if (stack == row.icon()) return slot;
+            if (same == null && ItemStack.isSameItemSameComponents(stack, row.icon())) same = slot;
+        }
+        return same;
+    }
+
+    /** The panel row for the hovered menu slot (one of the sack's own slots), or -1. */
+    private static int hoveredRow(View v, Slot slot, int containerSize) {
+        if (slot == null || slot.index >= containerSize) return -1;
+        ItemStack stack = slot.getItem();
+        if (stack.isEmpty()) return -1;
+        for (int i = 0; i < v.rows().size(); i++) {
+            if (v.rows().get(i).icon() == stack) return i;
+        }
+        // The panel is rebuilt a few times a second, so the menu may hold a fresh copy of the same item.
+        for (int i = 0; i < v.rows().size(); i++) {
+            if (ItemStack.isSameItemSameComponents(v.rows().get(i).icon(), stack)) return i;
+        }
+        return -1;
     }
 
     private static boolean inside(int[] box, double mx, double my) {

@@ -1,5 +1,9 @@
 package com.epic60869.sky2m.features.misc.items;
 
+import com.epic60869.sky2m.features.core.RepoTable;
+
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.RepoItems;
 import com.epic60869.sky2m.custom.util.Compat;
@@ -7,7 +11,7 @@ import com.epic60869.sky2m.features.FeatureConfigs;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
 import com.epic60869.sky2m.features.itemlist.ItemListData;
 import com.epic60869.sky2m.features.profileviewer.ProfileApi;
-import com.epic60869.sky2m.items.Sky2MStorageSearch;
+import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
 import com.epic60869.sky2m.price.PriceService;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.google.gson.Gson;
@@ -71,16 +75,21 @@ import java.util.regex.Pattern;
  * sorting run on one background thread; the screen only reads the last finished, immutable {@link View}.
  */
 public final class MissingAccessories {
-    /** Accessories that never go in the bag (the Rift Prism is consumed for its Magical Power). */
-    private static final Set<String> EXCLUDED = Set.of("RIFT_PRISM");
-    /** Magical Power by rarity (Hypixel's values; Divine has no accessories of its own, only recombobulated Mythics). */
-    private static final Map<String, Integer> MAGICAL_POWER = Map.of("COMMON", 3, "UNCOMMON", 5, "RARE", 8, "EPIC", 12,
-        "LEGENDARY", 16, "MYTHIC", 22, "DIVINE", 22, "SPECIAL", 3, "VERY_SPECIAL", 5);
+    /** Accessories that never go in the bag. Since 0.27.3 the Rift Prism goes in the bag instead of being consumed. */
+    private static final Set<String> EXCLUDED = RepoTable.set("misc.items.MissingAccessories.EXCLUDED", Set.of());
+    /** Rift accessories that go in the main bag (the rest are for the Rift's own bag since 0.27.3). */
+    private static final Set<String> RIFT_IN_MAIN_BAG = RepoTable.set("misc.items.MissingAccessories.RIFT_IN_MAIN_BAG", Set.of("RIFT_PRISM"));
+    /**
+     * Magical Power (Accessory Power since 0.27.3) by rarity (Hypixel's values; Divine has no accessories of its own, only
+     * recombobulated Mythics). SPECIAL and VERY SPECIAL accessories give none since 0.27.3.
+     */
+    private static final Map<String, Integer> MAGICAL_POWER = RepoTable.intMap("misc.items.MissingAccessories.MAGICAL_POWER", Map.of("COMMON", 3, "UNCOMMON", 5, "RARE", 8, "EPIC", 12,
+        "LEGENDARY", 16, "MYTHIC", 22, "DIVINE", 22, "SPECIAL", 0, "VERY_SPECIAL", 0));
     private static final List<String> RARITY_ORDER = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE");
     /** The Hegemony Artifact counts its own Magical Power twice. */
     private static final String HEGEMONY = "HEGEMONY_ARTIFACT";
     /** "Magical Power: 1,234" (Accessory Bag) or "1,234 Magical Power" (Thaumaturgy). */
-    private static final Pattern MP_LINE = Pattern.compile("Magical Power: ([\\d,]+)|^([\\d,]+) Magical Power$");
+    private static final RepoPattern MP_LINE = RepoPattern.of("misc.items.MissingAccessories.MP_LINE", "(?:Magical|Accessory) Power: ([\\d,]+)|^([\\d,]+) (?:Magical|Accessory) Power$");
     /** API refreshes: in the background this often, and when /s2 mp opens on data older than {@link #OPEN_REFRESH_MS}. */
     private static final long API_REFRESH_MS = 5 * 60 * 1000L;
     private static final long OPEN_REFRESH_MS = 2 * 60 * 1000L;
@@ -97,19 +106,19 @@ public final class MissingAccessories {
     /** A new Pulse Ring's first step, from the item repo's PULSE_RING ("UNCOMMON", "Reach 150k Charge for +1 Rarity!"). */
     private static final String PULSE_BASE_RARITY = "UNCOMMON";
     private static final long PULSE_FIRST_STEP = 150_000;
-    private static final Pattern PULSE_NEXT = Pattern.compile("Reach ([\\d.,]+)\\s*([kKmMbB]?) Charge for \\+1 Rarity");
-    private static final Pattern RARITY_LINE = Pattern.compile("\\b(VERY SPECIAL|UNCOMMON|COMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL)\\b.*\\bACCESSORY\\b");
+    private static final RepoPattern PULSE_NEXT = RepoPattern.of("misc.items.MissingAccessories.PULSE_NEXT", "Reach ([\\d.,]+)\\s*([kKmMbB]?) Charge for \\+1 Rarity");
+    private static final RepoPattern RARITY_LINE = RepoPattern.of("misc.items.MissingAccessories.RARITY_LINE", "\\b(VERY SPECIAL|UNCOMMON|COMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL)\\b.*\\bACCESSORY\\b");
     /**
      * Accessories that can't be had (or don't count), never listed: the item repo's constants/misc.json
      * "ignored_talisman" (NotEnoughUpdates-REPO), downloaded with the rest of the repo files. This copy of it is only
      * used until that download has worked.
      */
-    private static final Set<String> IGNORED_FALLBACK = Set.of("GARLIC_FLAVORED_GUMMY_BEAR", "PUNCHCARD_ARTIFACT",
+    private static final Set<String> IGNORED_FALLBACK = RepoTable.set("misc.items.MissingAccessories.IGNORED_FALLBACK", Set.of("GARLIC_FLAVORED_GUMMY_BEAR", "PUNCHCARD_ARTIFACT",
         "RING_OF_BROKEN_LOVE", "DEFECTIVE_MONITOR", "WARDING_TRINKET", "HARMONIOUS_SURGERY_TOOLKIT", "CRUX_TALISMAN_1",
         "CRUX_TALISMAN_2", "CRUX_TALISMAN_3", "CRUX_TALISMAN_4", "CRUX_TALISMAN_5", "CRUX_TALISMAN_6", "CRUX_TALISMAN_7",
         "BINGO_COMBAT_TALISMAN", "COMBO_MANIA_TALISMAN", "SATELITE", "RING_OF_ETERNAL_LOVE", "BINGO_HEIRLOOM", "LUCK_TALISMAN",
         "TALISMAN_OF_SPACE", "RING_OF_SPACE", "MASTER_SKULL_TIER_8", "MASTER_SKULL_TIER_9", "MASTER_SKULL_TIER_10",
-        "COMPASS_TALISMAN", "ARTIFACT_OF_SPACE", "GRIZZLY_PAW", "ETERNAL_CRYSTAL", "OLD_BOOT", "BINGO_RIFT_TALISMAN");
+        "COMPASS_TALISMAN", "ARTIFACT_OF_SPACE", "GRIZZLY_PAW", "ETERNAL_CRYSTAL", "OLD_BOOT", "BINGO_RIFT_TALISMAN"));
     private static volatile Set<String> ignored = IGNORED_FALLBACK;
 
     /** Everything runs here, off the render thread: one at a time, so rebuilds never overlap. */
@@ -215,7 +224,7 @@ public final class MissingAccessories {
         ClientTickEvents.END_CLIENT_TICK.register(MissingAccessories::tick);
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof ContainerScreen container) || !tracking()) return;
-            if (!container.getTitle().getString().startsWith("Accessory Bag")) return;
+            if (AccessoryTooltip.bagPage(container.getTitle().getString()) < 0) return;
             int[] ticks = {0};
             ScreenEvents.afterTick(screen).register(s -> {
                 if (ticks[0]++ % 10 == 0) readMagicalPower(container.getMenu());
@@ -419,7 +428,8 @@ public final class MissingAccessories {
             if (lore == null) continue;
             for (Component line : lore.lines()) {
                 String text = ChatFormatting.stripFormatting(line.getString());
-                if (text == null || !text.contains("Magical Power")) continue;
+                // 0.27.3 renamed Magical Power to Accessory Power ("Total Accessory Power: 1,234").
+                if (text == null || !(text.contains("Magical Power") || text.contains("Accessory Power"))) continue;
                 Matcher m = MP_LINE.matcher(text.trim());
                 if (!m.find()) continue;
                 String number = m.group(1) != null ? m.group(1) : m.group(2);
@@ -606,7 +616,8 @@ public final class MissingAccessories {
                 if (id != null && ("ACCESSORY".equals(category) || "HATCESSORY".equals(category))) byId.put(id, new Acc(id, null, 0));
             }
         }
-        byId.keySet().removeIf(id -> EXCLUDED.contains(id) || "RIFT".equals(string(items.get(id), "origin")));
+        byId.keySet().removeIf(id -> EXCLUDED.contains(id)
+            || ("RIFT".equals(string(items.get(id), "origin")) && !RIFT_IN_MAIN_BAG.contains(id)));
         Map<String, List<Acc>> groups = new LinkedHashMap<>();
         for (Acc a : byId.values()) groups.computeIfAbsent(a.family() != null ? a.family() : "#" + a.id(), k -> new ArrayList<>()).add(a);
         for (Map.Entry<String, List<Acc>> e : groups.entrySet()) e.setValue(List.copyOf(e.getValue()));

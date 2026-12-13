@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import com.epic60869.sky2m.items.Sky2MStorageSearch;
+import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 
 /** SkyOcean's item search: every cached item on this profile, grouped, filtered by category and sorted. */

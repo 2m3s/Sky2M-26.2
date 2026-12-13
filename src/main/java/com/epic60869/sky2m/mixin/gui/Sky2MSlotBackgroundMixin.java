@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.items.Sky2MItemBackgrounds;
+import com.epic60869.sky2m.features.misc.items.Sky2MItemBackgrounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +20,7 @@ public abstract class Sky2MSlotBackgroundMixin {
         Sky2MItemBackgrounds.beginContainer((AbstractContainerScreen<?>) (Object) this);
     }
 
-    /** The equipped loadout's, active pet's, bestiary, Bazaar order, shard, infested plot, shopping list Bazaar search and Item List search highlights, behind the slot's item. */
+    /** The equipped loadout's, active pet's, bestiary, Bazaar order, shard, infested plot, shopping list Bazaar search and Item List search highlights and completed commissions, behind the slot's item. */
     @Inject(method = "extractSlot", at = @At("HEAD"))
     private void sky2m$slotBackground(GuiGraphicsExtractor graphics, net.minecraft.world.inventory.Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         com.epic60869.sky2m.features.misc.items.LoadoutHighlight.renderSlot(graphics, slot);
@@ -37,6 +37,7 @@ public abstract class Sky2MSlotBackgroundMixin {
         com.epic60869.sky2m.features.itemlist.ItemList.renderSlot(graphics, slot);
         com.epic60869.sky2m.features.foraging.ForagingBeaconSolver.renderSlotBackground(graphics, slot);
         com.epic60869.sky2m.features.mining.dwarven.HotxOverlay.renderSlotBackground(graphics, slot);
+        com.epic60869.sky2m.features.mining.dwarven.CommissionClaimHighlight.renderSlot(graphics, slot);
     }
 
     /** /s2 protect's star, slot labels (chest profit, pet level) and the Item List highlighter's dimming, drawn with the slot so tooltips cover them. */
@@ -51,6 +52,7 @@ public abstract class Sky2MSlotBackgroundMixin {
         com.epic60869.sky2m.features.mining.dwarven.HotxOverlay.renderSlotLabel(graphics, slot);
         com.epic60869.sky2m.features.skills.SkillProgress.renderSlotLabel(graphics, slot);
         com.epic60869.sky2m.features.dungeons.PartyFinderHelper.renderSlotLabel(graphics, slot);
+        com.epic60869.sky2m.features.garden.visitor.GardenVisitors.renderSlotOverlay(graphics, slot);
     }
 
     @Inject(method = "extractContents", at = @At("RETURN"))

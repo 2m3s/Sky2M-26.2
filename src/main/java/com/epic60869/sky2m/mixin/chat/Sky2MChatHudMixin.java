@@ -1,8 +1,8 @@
 package com.epic60869.sky2m.mixin.chat;
 
-import com.epic60869.sky2m.chat.Sky2MChatCompactor;
-import com.epic60869.sky2m.misc.Sky2MNopoFeatures;
-import com.epic60869.sky2m.nick.Sky2MNick;
+import com.epic60869.sky2m.features.misc.chat.Sky2MChatCompactor;
+import com.epic60869.sky2m.features.misc.Sky2MNopoFeatures;
+import com.epic60869.sky2m.features.misc.nick.Sky2MNick;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;

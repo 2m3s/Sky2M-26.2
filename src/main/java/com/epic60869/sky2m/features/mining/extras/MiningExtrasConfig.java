@@ -60,7 +60,7 @@ public final class MiningExtrasConfig {
 
     public static final class PowderTracker {
         @Expose
-        @ConfigOption(name = "Enabled", desc = "HUD with the Mithril, Gemstone and Glacite powder you gained this session and per hour, read from the sidebar. Only gains count, spending does not. Pauses when you stop gaining powder. Move it in /s2 gui.")
+        @ConfigOption(name = "Enabled", desc = "HUD with the Mithril, Gemstone and Glacite powder you gained this session and per hour, read from the sidebar, plus the treasure chests you opened, their loot and what it is worth. Only gains count, spending does not. Pauses when you stop gaining powder. Move it in /s2 gui.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
@@ -74,9 +74,83 @@ public final class MiningExtrasConfig {
         @ConfigEditorBoolean
         public boolean perHour = true;
 
-        @ConfigOption(name = "Reset Powder Tracker", desc = "Set the session's powder gains back to 0.")
+        @Expose
+        @ConfigOption(name = "Show Chests", desc = "Show the treasure chests you lockpicked and per hour, and the Enchanted Hard Stone you compacted.")
+        @ConfigEditorBoolean
+        public boolean showChests = true;
+
+        @Expose
+        @ConfigOption(name = "Show Chest Loot", desc = "Show what the treasure chests gave: gemstones as Flawless-Fine-Flawed-Rough, Goblin Eggs, Robot Parts, essence and the rest.")
+        @ConfigEditorBoolean
+        public boolean showLoot = true;
+
+        @Expose
+        @ConfigOption(name = "Show 2x Powder", desc = "Show when 2x Powder is running on your server and how long it has left.")
+        @ConfigEditorBoolean
+        public boolean showDoublePowder = true;
+
+        @Expose
+        @ConfigOption(name = "Only When Grinding", desc = "Only show the HUD while you are opening treasure chests (until a minute after the last one).")
+        @ConfigEditorBoolean
+        public boolean onlyWhenGrinding = false;
+
+        @ConfigOption(name = "Reset Powder Tracker", desc = "Set the session's powder, chests and loot back to 0.")
         @ConfigEditorButton(buttonText = "Reset")
         public Runnable reset = com.epic60869.sky2m.features.mining.extras.PowderTrackerHud::reset;
+    }
+
+    public static final class PowderChests {
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "In the Crystal Hollows, track the treasure chests you uncover (within 15 blocks) until they are opened or despawn after 60 seconds.")
+        @ConfigEditorBoolean
+        public boolean enabled = true;
+
+        @Expose
+        @ConfigOption(name = "Timer", desc = "Show the seconds each chest has left over it, green when new and red when about to despawn.")
+        @ConfigEditorBoolean
+        public boolean timer = true;
+
+        @Expose
+        @ConfigOption(name = "Timer HUD", desc = "A HUD with the time left on the chest that despawns first and how many of your chests are still unopened. Move it in /s2 huds.")
+        @ConfigEditorBoolean
+        public boolean hud = true;
+
+        @Expose
+        @ConfigOption(name = "Highlight Chests", desc = "Outline each chest in its timer colour, through walls.")
+        @ConfigEditorBoolean
+        public boolean highlight = true;
+
+        @Expose
+        @ConfigOption(name = "Line To Oldest", desc = "Draw a line from your crosshair to the chest that despawns first, so you open that one next.")
+        @ConfigEditorBoolean
+        public boolean lineToOldest = true;
+
+        @Expose
+        @ConfigOption(name = "Where To Look", desc = "Mark the lockpick spot (the particles Hypixel shows on the chest) with a green box, and point the line at it.")
+        @ConfigEditorBoolean
+        public boolean aimHelper = true;
+
+        @Expose
+        @ConfigOption(name = "Hide Other Loot", desc = "In the chest reward message, hide everything but the powder: gemstones, Goblin Eggs, essence, Treasurite, Robot Parts and the rest. Hover the reward line to see all of it.")
+        @ConfigEditorBoolean
+        public boolean hideLoot = true;
+
+        @Expose
+        @ConfigOption(name = "Keep Rare Loot", desc = "With Hide Other Loot, still show the rare rewards: Flawless gemstones, Pickonimbus 2000, Prehistoric Egg and Blue Goblin Egg.")
+        @ConfigEditorBoolean
+        public boolean keepRare = true;
+
+        @Expose
+        @ConfigOption(name = "Compact Powder", desc = "Squash the whole chest reward message into one line with the powder you really got (2x Powder and Sky Mall as they are now, plus the +N% more powder the Heart of the Mountain item shows in /hotm, read and saved each time you open it; before that, learned from how much your tab list's powder went up on earlier chests) next to the amount the message says.")
+        @ConfigEditorBoolean
+        public boolean compact = true;
+    }
+
+    public static final class PrehistoricEgg {
+        @Expose
+        @ConfigOption(name = "Step Tracker", desc = "Add the blocks a Prehistoric Egg has walked, and how many are left to its next Armadillo chance (4k Common, 10k Uncommon, 20k Rare, 40k Epic, 100k Legendary), to its tooltip.")
+        @ConfigEditorBoolean
+        public boolean tooltip = true;
     }
 
     public static final class FossilExcavator {

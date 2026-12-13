@@ -13,8 +13,8 @@ import net.minecraft.util.Mth;
 import java.util.ArrayList;
 import java.util.List;
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.update.Sky2MChangelog;
-import com.epic60869.sky2m.update.Sky2MWhatsNew;
+import com.epic60869.sky2m.features.core.update.Sky2MChangelog;
+import com.epic60869.sky2m.features.core.update.Sky2MWhatsNew;
 
 /**
  * What's New: each feature added since your last version, with its description, an ON/OFF toggle for its setting

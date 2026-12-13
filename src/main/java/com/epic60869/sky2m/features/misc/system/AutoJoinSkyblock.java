@@ -41,7 +41,7 @@ public final class AutoJoinSkyblock {
         Sky2MConfig config = Sky2MConfig.current();
         if (config == null || !config.misc.autoJoinSkyblock) return;
         // On Hypixel (not Compat.isOnSkyblock, which SkyBlock Only turns off in the lobby) and not in SkyBlock yet.
-        if (!com.epic60869.sky2m.misc.Sky2MCustom.isHypixel(mc) || Sky2MLocation.onSkyblock()) return;
+        if (!com.epic60869.sky2m.features.misc.Sky2MCustom.isHypixel(mc) || Sky2MLocation.onSkyblock()) return;
         mc.player.connection.sendCommand("skyblock");
     }
 }

@@ -6,3 +6,5 @@ accessible field net/minecraft/world/entity/Display$TextDisplay DATA_TEXT_ID Lne
 # Storage overlay (ported from Firmament): its custom GUI moves the container's slots onto its own layout.
 mutable field net/minecraft/world/inventory/Slot x I
 mutable field net/minecraft/world/inventory/Slot y I
+# Custom Skies builds its sky pipelines like vanilla's End sky.
+accessible field net/minecraft/client/renderer/RenderPipelines GLOBALS_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;

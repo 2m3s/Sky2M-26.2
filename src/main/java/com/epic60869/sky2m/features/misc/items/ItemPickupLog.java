@@ -1,7 +1,9 @@
 package com.epic60869.sky2m.features.misc.items;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.items.Sky2MItemRarity;
+import com.epic60869.sky2m.features.misc.items.Sky2MItemRarity;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.epic60869.sky2m.custom.RepoItems;
 import com.epic60869.sky2m.custom.util.Compat;
@@ -54,8 +56,15 @@ public final class ItemPickupLog {
         Pattern.compile("^You sent (?:an?|(?<amount>\\d+)) (?<name>.+) Shards? to your Hunting Box\\."));
 
     /** SkyHanni's shop pattern: "Mite Gel x33" in a shop is the same item as "Mite Gel". */
-    private static final Pattern SHOP_AMOUNT = Pattern.compile("^(?<name>.+?)(?: x\\d+)?$");
-    private static final Pattern PET_LEVEL = Pattern.compile("^\\[Lvl \\d+] ");
+    private static final RepoPattern SHOP_AMOUNT = RepoPattern.of("misc.items.ItemPickupLog.SHOP_AMOUNT", "^(?<name>.+?)(?: x\\d+)?$");
+    /** "CONGRATULATIONS! Your prehistoric egg hatched into a Common Armadillo!": the rarity both log lines take. */
+    private static final RepoPattern EGG_HATCHED = RepoPattern.of("misc.items.ItemPickupLog.EGG_HATCHED",
+        "^CONGRATULATIONS! Your prehistoric egg hatched into an? (\\w+) Armadillo!$");
+    /** How long around the hatch message the egg and Armadillo lines are recoloured. */
+    private static final long HATCH_MS = 5_000;
+    private static String hatchTier;
+    private static long hatchedAt;
+    private static final RepoPattern PET_LEVEL = RepoPattern.of("misc.items.ItemPickupLog.PET_LEVEL", "^\\[Lvl \\d+] ");
     private static final List<String> PET_TIERS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
     private static final String COINS = "coins";
     /** No changes are logged this long after a world change, like SkyHanni (the inventory is still loading). */
@@ -108,6 +117,18 @@ public final class ItemPickupLog {
             String id = idFromName(name);
             String display = repoName(id, titleCase(name));
             add(key(id, display), display, icon(id, null), id, delta);
+        });
+        Sky2MChat.onChat(message -> {
+            Matcher hatched = EGG_HATCHED.matcher(message.text().trim());
+            if (!hatched.matches()) return;
+            hatchTier = hatched.group(1).toUpperCase(Locale.ROOT);
+            hatchedAt = System.currentTimeMillis();
+            // The log may already show them (the items can change before the message comes).
+            for (Map<String, Entry> side : List.of(ADDED, REMOVED)) {
+                side.forEach((key, entry) -> {
+                    if (hatchItem(key) && System.currentTimeMillis() - entry.changedAt < HATCH_MS) entry.name = hatchName(entry.name);
+                });
+            }
         });
         Sky2MChat.onChat(message -> {
             FeatureConfigs.ItemPickupLog c = config();
@@ -254,7 +275,7 @@ public final class ItemPickupLog {
         return id + "|" + clean.toLowerCase(Locale.ROOT);
     }
 
-    private static final Pattern PURSE_NUMBER = Pattern.compile("[\\d,]+(?:\\.\\d+)?");
+    private static final RepoPattern PURSE_NUMBER = RepoPattern.of("misc.items.ItemPickupLog.PURSE_NUMBER", "[\\d,]+(?:\\.\\d+)?");
 
     private static void trackPurse() {
         String value = Sky2MLocation.scoreboardValue("Purse:");
@@ -278,6 +299,8 @@ public final class ItemPickupLog {
         Entry other = opposite.get(key);
         if (other != null) other.changedAt = now;
         Entry e = target.computeIfAbsent(key, k -> new Entry());
+        // A hatching Prehistoric Egg and its Armadillo show their rarity as gold for a moment: use the hatch message's.
+        if (hatchTier != null && hatchItem(key) && now - hatchedAt < HATCH_MS) name = hatchName(name);
         e.name = name;
         e.icon = icon;
         e.priceId = priceId;
@@ -293,6 +316,20 @@ public final class ItemPickupLog {
     }
 
     // ------------------------------------------------------------------------------------------------ names
+
+    /** Whether a log key is the Prehistoric Egg or an Armadillo pet. */
+    private static boolean hatchItem(String key) {
+        return key.startsWith("PREHISTORIC_EGG|") || key.contains("armadillo");
+    }
+
+    /** {@code name} without its colour codes, in the hatch message's rarity colour. Public for the game test. */
+    public static String hatchName(String name) {
+        return hatchName(name, hatchTier);
+    }
+
+    public static String hatchName(String name, String tier) {
+        return RepoItems.tierColour(tier) + name.replaceAll("§.", "");
+    }
 
     /**
      * The item's name in its rarity colour, like SkyHanni's dynamicName: pets as "Slug" (without "[Lvl 1]") in the
@@ -326,14 +363,36 @@ public final class ItemPickupLog {
             return repo != null ? repo : "§c?";
         }
         String legacy = com.epic60869.sky2m.features.sbc.SbcItems.legacy(stack.getHoverName());
+        // A Prehistoric Egg's name is gold whatever its rarity; the rarity it's at now is in its lore.
+        if (id.equals("PREHISTORIC_EGG")) {
+            String eggTier = eggRarity(AttributeShards.lore(stack));
+            if (eggTier == null) eggTier = RepoItems.tier(id);
+            return hatchName(legacy, eggTier == null ? "COMMON" : eggTier);
+        }
         if (legacy.startsWith("§") && legacy.length() > 1 && isColour(legacy.charAt(1))) return legacy;
-        String tier = id.isEmpty() ? null : RepoItems.tier(id);
-        if (tier == null) tier = loreRarity(stack);
+        // The item's own lore first: some items change rarity (a Prehistoric Egg is Common until it walks far enough),
+        // while the item list only knows one.
+        String tier = loreRarity(stack);
+        if (tier == null && !id.isEmpty()) tier = RepoItems.tier(id);
         return RepoItems.tierColour(tier) + legacy;
     }
 
     private static boolean isColour(char code) {
         return "0123456789abcdefABCDEF".indexOf(code) >= 0;
+    }
+
+    /**
+     * A Prehistoric Egg's rarity from its lore, or null: the last line anywhere in it that is a rarity in capitals
+     * ("COMMON", or "a COMMON a" once recombobulated), so lines added after it don't hide it. Public for the game test.
+     */
+    public static String eggRarity(List<String> lore) {
+        for (int i = lore.size() - 1; i >= 0; i--) {
+            String line = lore.get(i).replaceAll("^\\S\\s+|\\s+\\S$", "").trim();
+            if (line.isEmpty() || !line.equals(line.toUpperCase(Locale.ROOT))) continue;
+            var rarity = Sky2MItemRarity.containsName(line);
+            if (rarity.isPresent() && rarity.get() != Sky2MItemRarity.UNKNOWN) return rarity.get().name();
+        }
+        return null;
     }
 
     /** The rarity in the item's last lore lines ("LEGENDARY ACCESSORY"), or null. */

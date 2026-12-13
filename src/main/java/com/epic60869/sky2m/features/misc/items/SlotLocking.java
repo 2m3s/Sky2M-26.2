@@ -169,10 +169,42 @@ public final class SlotLocking {
             // Runic Pedestal, shard and attribute fusion, the Hunting Box, Personal Compactor / Deletor filters,
             // island furnaces and brewing stands, and fishing rod parts.
             "pet sitter", "composter", "fossil", "excavator", "gemstone", "runic", "fusion", "hunting box", "compactor",
-            "deletor", "furnace", "brewing", "rod part"}) {
+            "deletor", "furnace", "brewing", "rod part",
+            // Loadouts: "Reclaim" holds what a loadout swap couldn't fit, to take back or put items into.
+            "reclaim"}) {
             if (title.contains(safe)) return true;
         }
+        // A sub-menu opened from a safe one (the Wardrobe or Equipment reached through a Loadout has its own title):
+        // Hypixel's "Go Back" arrow says where it leads, like "To Loadouts" or "To Wardrobe".
+        String back = goBackTarget(screen);
+        if (back != null && !back.isEmpty() && !back.contains("shop") && !back.contains("sell")) {
+            for (String safe : new String[] {"loadout", "wardrobe", "armor sets", "equipment", "pets", "storage", "backpack",
+                "ender", "accessory", "sack", "quiver", "toolkit", "reclaim"}) {
+                if (back.contains(safe)) return true;
+            }
+        }
         return false;
+    }
+
+    /** The menu a container's "Go Back" arrow leads to ("To Loadouts" -> "loadouts"), lower case, or null. */
+    private static String goBackTarget(AbstractContainerScreen<?> screen) {
+        for (Slot slot : screen.getMenu().slots) {
+            if (slot.container instanceof net.minecraft.world.entity.player.Inventory) continue;
+            ItemStack stack = slot.getItem();
+            if (stack.isEmpty() || stack.getItem() != net.minecraft.world.item.Items.ARROW) continue;
+            String name = ChatFormatting.stripFormatting(stack.getHoverName().getString());
+            if (name == null || !name.trim().equalsIgnoreCase("Go Back")) continue;
+            net.minecraft.world.item.component.ItemLore lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+            if (lore == null) return null;
+            for (Component line : lore.lines()) {
+                String text = ChatFormatting.stripFormatting(line.getString());
+                if (text != null && text.trim().regionMatches(true, 0, "To ", 0, 3)) {
+                    return text.trim().substring(3).toLowerCase(java.util.Locale.ROOT);
+                }
+            }
+            return null;
+        }
+        return null;
     }
 
     /**

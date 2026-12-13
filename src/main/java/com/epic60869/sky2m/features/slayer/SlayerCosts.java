@@ -12,7 +12,7 @@ public final class SlayerCosts {
     private static final Map<String, long[]> WIKI = Map.of(
         "Revenant Horror", new long[]{2_000, 7_500, 20_000, 50_000, 100_000},
         "Tarantula Broodfather", new long[]{2_000, 7_500, 20_000, 50_000, 100_000},
-        "Sven Packmaster", new long[]{2_000, 7_500, 20_000, 50_000},
+        "Sven Packmaster", new long[]{2_000, 7_500, 20_000, 50_000, 100_000},
         "Voidgloom Seraph", new long[]{2_000, 7_500, 20_000, 50_000},
         "Inferno Demonlord", new long[]{10_000, 25_000, 60_000, 150_000});
 
@@ -36,12 +36,13 @@ public final class SlayerCosts {
         if (boss == null) return null;
         if (boss.startsWith("Atoned Horror")) return "Revenant Horror";
         if (boss.startsWith("Conjoined Brood")) return "Tarantula Broodfather";
+        if (boss.startsWith("Packmaster Soul")) return "Sven Packmaster";
         for (String slayer : WIKI.keySet()) if (boss.startsWith(slayer)) return slayer;
         return boss.startsWith("Riftstalker Bloodfiend") ? "Riftstalker Bloodfiend" : null;
     }
 
     private static int tier(String boss) {
-        if (boss.startsWith("Atoned Horror") || boss.startsWith("Conjoined Brood")) return 5;
+        if (boss.startsWith("Atoned Horror") || boss.startsWith("Conjoined Brood") || boss.startsWith("Packmaster Soul")) return 5;
         String roman = boss.matches(".* [IVX]+$") ? boss.substring(boss.lastIndexOf(' ') + 1) : "";
         return switch (roman) {
             case "I" -> 1;

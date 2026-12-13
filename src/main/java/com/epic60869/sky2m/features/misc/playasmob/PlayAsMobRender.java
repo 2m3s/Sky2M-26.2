@@ -56,7 +56,7 @@ public final class PlayAsMobRender {
     private static final Set<String> BROKEN = ConcurrentHashMap.newKeySet();
     private static final int MAX_STAND_INS = 64;
 
-    private record StandIn(EntityType<?> type, Level level, LivingEntity entity) {
+    private record StandIn(EntityType<?> type, Level level, LivingEntity entity, String variant) {
     }
 
     /** A model to draw and how the website placed it. */
@@ -196,12 +196,13 @@ public final class PlayAsMobRender {
         if (BROKEN.add(id)) LOGGER.error("[Play as Mob] {} cannot be drawn, showing the player instead: {}", id, why);
     }
 
-    /** One stand-in per player, remade when their mob or the level changes. */
+    /** One stand-in per player, remade when their mob, its variant or the level changes. */
     private static LivingEntity standInFor(UUID owner, String id, Level level) {
         EntityType<?> type = PlayAsMobs.type(id);
         if (type == null || level == null) return null;
+        String variant = PlayAsMobs.variant(id);
         StandIn s = STAND_INS.get(owner);
-        if (s != null && s.type() == type && s.level() == level) return s.entity();
+        if (s != null && s.type() == type && s.level() == level && s.variant().equals(variant)) return s.entity();
         if (STAND_INS.size() >= MAX_STAND_INS) STAND_INS.clear();
         Entity made = type.create(level, EntitySpawnReason.LOAD);
         if (!(made instanceof LivingEntity living)) {
@@ -211,7 +212,9 @@ public final class PlayAsMobRender {
         // getId() throws on an entity never given an id, and every renderer reads it. Negative ids never meet a
         // server's, and the stand-in is never in the level to be looked up by it.
         living.setId(nextStandInId--);
-        STAND_INS.put(owner, new StandIn(type, level, living));
+        // The colour or coat picked in /s2 cosmetics; one this world doesn't have leaves the mob's own.
+        PlayAsMobVariants.apply(living, PlayAsMobs.mob(id), variant);
+        STAND_INS.put(owner, new StandIn(type, level, living, variant));
         return living;
     }
 

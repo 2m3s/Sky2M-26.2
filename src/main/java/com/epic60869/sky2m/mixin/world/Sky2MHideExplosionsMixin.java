@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class Sky2MHideExplosionsMixin {
     private static boolean sky2m$hide() {
         Sky2MConfig config = Sky2MConfig.current();
-        return config != null && config.misc.random.hideExplosions;
+        return config != null && config.misc.visualTweaks.hideExplosions;
     }
 
     @WrapWithCondition(method = "handleExplosion", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"))

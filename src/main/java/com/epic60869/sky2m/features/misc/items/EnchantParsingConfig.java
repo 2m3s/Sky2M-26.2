@@ -89,9 +89,9 @@ public final class EnchantParsingConfig {
 
     public static final class Advanced {
         @Expose
-        @ConfigOption(name = "Use Advanced Ultimate Color?", desc = "Enable this to override the color selected for Ultimate enchantments from above.")
+        @ConfigOption(name = "Use Advanced Colours", desc = "Use the colours below for every enchantment tier in place of the ones chosen above. Chroma speed in a colour makes it shift.")
         @ConfigEditorBoolean
-        public boolean useAdvancedUltimateColor = false;
+        public boolean useAdvancedColors = false;
 
         @Expose
         @ConfigOption(name = "Advanced Ultimate Color", desc = "Select a custom color to use for Ultimate enchantments.")
@@ -99,19 +99,9 @@ public final class EnchantParsingConfig {
         public String advancedUltimateColor = "0:255:255:255:85";
 
         @Expose
-        @ConfigOption(name = "Use Advanced Perfect Color?", desc = "Enable this to override the color selected for perfect level enchantments from above.")
-        @ConfigEditorBoolean
-        public boolean useAdvancedPerfectColor = false;
-
-        @Expose
         @ConfigOption(name = "Advanced Perfect Color", desc = "Select a custom color to use for perfect enchantments.")
         @ConfigEditorColour
         public String advancedPerfectColor = "0:255:255:255:85";
-
-        @Expose
-        @ConfigOption(name = "Use Advanced Great Color?", desc = "Enable this to override the color selected for great level enchantments from above.")
-        @ConfigEditorBoolean
-        public boolean useAdvancedGreatColor = false;
 
         @Expose
         @ConfigOption(name = "Advanced Great Color", desc = "Select a custom color to use for great enchantments.")
@@ -119,19 +109,9 @@ public final class EnchantParsingConfig {
         public String advancedGreatColor = "0:255:255:255:85";
 
         @Expose
-        @ConfigOption(name = "Use Advanced Good Color?", desc = "Enable this to override the color selected for good level enchantments from above.")
-        @ConfigEditorBoolean
-        public boolean useAdvancedGoodColor = false;
-
-        @Expose
         @ConfigOption(name = "Advanced Good Color", desc = "Select a custom color to use for good enchantments.")
         @ConfigEditorColour
         public String advancedGoodColor = "0:255:255:255:85";
-
-        @Expose
-        @ConfigOption(name = "Use Advanced Poor Color?", desc = "Enable this to override the color selected for poor level enchantments from above.")
-        @ConfigEditorBoolean
-        public boolean useAdvancedPoorColor = false;
 
         @Expose
         @ConfigOption(name = "Advanced Poor Color", desc = "Select a custom color to use for poor enchantments.")

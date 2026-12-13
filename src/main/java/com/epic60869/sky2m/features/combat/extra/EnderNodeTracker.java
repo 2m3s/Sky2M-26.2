@@ -1,5 +1,9 @@
 package com.epic60869.sky2m.features.combat.extra;
 
+import com.epic60869.sky2m.features.core.RepoTable;
+
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.price.ItemPriceResolver;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
@@ -31,12 +35,12 @@ import java.util.regex.Pattern;
  * {@code sky2m/endernodes.json}.
  */
 public final class EnderNodeTracker {
-    private static final Pattern NODE = Pattern.compile("ENDER NODE! You found (?:(?<amount>\\d+)x )?(?<name>.+?)!?$");
-    private static final Pattern PET = Pattern.compile("^(?:RARE|PET) DROP! Enderman \\(");
+    private static final RepoPattern NODE = RepoPattern.of("combat.extra.EnderNodeTracker.NODE", "ENDER NODE! You found (?:(?<amount>\\d+)x )?(?<name>.+?)!?$");
+    private static final RepoPattern PET = RepoPattern.of("combat.extra.EnderNodeTracker.PET", "^(?:RARE|PET) DROP! Enderman \\(");
     /** Misc and armour drops of SkyHanni's EnderNode, by display name. */
-    private static final List<String> MISC = List.of("Enchanted End Stone", "Enchanted Obsidian", "Enchanted Ender Pearl", "Grand Experience Bottle",
-        "Titanic Experience Bottle", "End Stone Shulker", "End Stone Geode", "Magical Rune I", "Mite Gel", "Shrimp the Fish");
-    private static final List<String> ARMOUR = List.of("Ender Helmet", "Ender Chestplate", "Ender Leggings", "Ender Boots", "Ender Necklace", "Ender Gauntlet");
+    private static final List<String> MISC = RepoTable.list("combat.extra.EnderNodeTracker.MISC", List.of("Enchanted End Stone", "Enchanted Obsidian", "Enchanted Ender Pearl", "Grand Experience Bottle",
+        "Titanic Experience Bottle", "End Stone Shulker", "End Stone Geode", "Magical Rune I", "Mite Gel", "Shrimp the Fish"));
+    private static final List<String> ARMOUR = RepoTable.list("combat.extra.EnderNodeTracker.ARMOUR", List.of("Ender Helmet", "Ender Chestplate", "Ender Leggings", "Ender Boots", "Ender Necklace", "Ender Gauntlet"));
     private static final double[] PET_PRICES = {100, 500, 2_000, 10_000, 1_000_000};
     private static final String[] PET_RARITY = {"Common", "Uncommon", "Rare", "Epic", "Legendary"};
 
@@ -150,7 +154,7 @@ public final class EnderNodeTracker {
             return;
         }
         // Mite Gel that comes into your inventory (the rest of the loot is read from chat).
-        if (mc.gui.screen() == null) {
+        if (mc.gui.screen() == null || mc.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen) {
             int gel = 0;
             var inventory = mc.player.getInventory();
             for (int i = 0; i < 36; i++) {
@@ -169,7 +173,10 @@ public final class EnderNodeTracker {
     }
 
     private static double price(String name, boolean armour) {
-        return armour ? 10_000 : ItemPriceResolver.valueByName(name);
+        if (armour) return 10_000;
+        // Runes are priced by their id (MAGICAL_RUNE_1), which no item is named.
+        if (name.equals("Magical Rune I")) return com.epic60869.sky2m.price.Sky2MPriceTooltip.unitPrice("MAGICAL_RUNE_1");
+        return ItemPriceResolver.valueByName(name);
     }
 
     private static List<Component> lines() {

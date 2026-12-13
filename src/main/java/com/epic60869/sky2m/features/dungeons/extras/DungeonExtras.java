@@ -106,11 +106,6 @@ public final class DungeonExtras {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Croesus Overlay", desc = "Croesus's runs coloured by opened or unopened, a check on runs you used a Kismet Feather on, your unopened chests out of Croesus's limit of 60 on screen, and your Kismet Feathers on the Reroll Chest.")
-        public Croesus croesus = new Croesus();
-
-        @Expose
-        @Accordion
         @ConfigOption(name = "Hide Dungeon Clutter", desc = "Hide healer orbs and fairies, blessings, Superboom TNT, Revive Stones, Premium Flesh, skeleton skulls, Soulweaver skulls and Journal Entries.")
         public Clutter clutter = new Clutter();
 

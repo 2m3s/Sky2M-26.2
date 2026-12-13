@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.sb.skyblock.dungeon.secrets;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import java.awt.Color;
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
@@ -123,10 +125,10 @@ public class DungeonManager {
 	public static final String DUNGEONS_PATH = "dungeons";
 	private static final Path CUSTOM_WAYPOINTS_DIR = SkyblockerMod.CONFIG_DIR.resolve("custom_secret_waypoints.json");
 
-	private static final Pattern KEY_FOUND = Pattern.compile("^RIGHT CLICK on (?:the BLOOD DOOR|a WITHER door) to open it. This key can only be used to open 1 door!$");
-	private static final Pattern WITHER_DOOR_OPENED = Pattern.compile("^\\w+ opened a WITHER door!$");
+	private static final RepoPattern KEY_FOUND = RepoPattern.of("sb.skyblock.dungeon.secrets.DungeonManager.KEY_FOUND", "^RIGHT CLICK on (?:the BLOOD DOOR|a WITHER door) to open it. This key can only be used to open 1 door!$");
+	private static final RepoPattern WITHER_DOOR_OPENED = RepoPattern.of("sb.skyblock.dungeon.secrets.DungeonManager.WITHER_DOOR_OPENED", "^\\w+ opened a WITHER door!$");
 	private static final String BLOOD_DOOR_OPENED = "The BLOOD DOOR has been opened!";
-	private static final Pattern TEAM_SCORE_PATTERN = Pattern.compile(" +Team Score: [0-9]+ \\([A-z+]+\\)");
+	private static final RepoPattern TEAM_SCORE_PATTERN = RepoPattern.of("sb.skyblock.dungeon.secrets.DungeonManager.TEAM_SCORE_PATTERN", " +Team Score: [0-9]+ \\([A-z+]+\\)");
 
 	protected static final float[] RED_COLOR_COMPONENTS = {1, 0, 0};
 	protected static final float[] GREEN_COLOR_COMPONENTS = {0, 1, 0};
@@ -937,17 +939,17 @@ public class DungeonManager {
 
 	/** /s2 debug room line: one chat line whenever the sim room under the player (or whether it is matched) changes. */
 	private static void simDebug(String simName, @Nullable Room room) {
-		if (!com.epic60869.sky2m.debug.Sky2MDebug.roomDebug()) return;
+		if (!com.epic60869.sky2m.features.core.debug.Sky2MDebug.roomDebug()) return;
 		String key = simName + "|" + (room != null && room.isMatched()) + "|" + (room == null ? "" : room.simFailure());
 		if (key.equals(simDebugKey)) return;
 		simDebugKey = key;
 		if (room == null) {
-			com.epic60869.sky2m.debug.Sky2MDebug.roomLine("Sim room: " + simName);
+			com.epic60869.sky2m.features.core.debug.Sky2MDebug.roomLine("Sim room: " + simName);
 			return;
 		}
 		com.epic60869.sky2m.config.Sky2MConfig config = com.epic60869.sky2m.config.Sky2MConfig.current();
 		String settings = config == null ? "" : " | Secret Waypoints " + (config.dungeons.secrets.secretWaypoints ? "on" : "OFF") + ", Routes " + (config.dungeons.secrets.routes ? "on" : "OFF");
-		com.epic60869.sky2m.debug.Sky2MDebug.roomLine("Sim room: " + simName + " (" + room.getType() + ") | matched: " + (room.isMatched() ? "yes as " + room.getName() + " " + room.getDirection() : "no") + (room.isMatched() || room.simFailure().isEmpty() ? "" : " | failed: " + room.simFailure()) + " | secret waypoints loaded: " + room.secretWaypoints.size() + settings);
+		com.epic60869.sky2m.features.core.debug.Sky2MDebug.roomLine("Sim room: " + simName + " (" + room.getType() + ") | matched: " + (room.isMatched() ? "yes as " + room.getName() + " " + room.getDirection() : "no") + (room.isMatched() || room.simFailure().isEmpty() ? "" : " | failed: " + room.simFailure()) + " | secret waypoints loaded: " + room.secretWaypoints.size() + settings);
 	}
 
 	private static void updateAllRoomCheckmarks() {

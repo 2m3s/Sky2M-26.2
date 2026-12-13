@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.features.core;
 
-import com.epic60869.sky2m.misc.Sky2MTabWidgetManager;
+import com.epic60869.sky2m.features.misc.Sky2MTabWidgetManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
@@ -27,18 +27,24 @@ import java.util.regex.Pattern;
  * Updated twice a second; listeners are told when the tab-list area changes.
  */
 public final class Sky2MLocation {
-    private static final Pattern FLOOR = Pattern.compile("Catacombs \\((?<floor>[FM]\\d|E)\\)");
+    private static final RepoPattern FLOOR = RepoPattern.of("core.Sky2MLocation.FLOOR", "Catacombs \\((?<floor>[FM]\\d|E)\\)");
     /** Compiled once: String.replaceAll compiled these for every scoreboard line and team, twice a second. */
-    private static final Pattern PADDING_EMOJI = Pattern.compile("[\\x{10000}-\\x{10FFFF}]");
-    private static final Pattern NOT_ASCII = Pattern.compile("[^\\x20-\\x7E]");
+    private static final RepoPattern PADDING_EMOJI = RepoPattern.of("core.Sky2MLocation.PADDING_EMOJI", "[\\x{10000}-\\x{10FFFF}]");
+    private static final RepoPattern NOT_ASCII = RepoPattern.of("core.Sky2MLocation.NOT_ASCII", "[^\\x20-\\x7E]");
+    /**
+     * The sidebar's location line: a symbol, a space, then the area. Hypixel used "⏣" (and "ф" in the Rift); in 2026
+     * it also uses its resource pack's icons, the private-use characters U+E067 and U+E020 (the same set the custom
+     * scoreboard's AREA pattern accepts). Sky2M-REPO can add new symbols.
+     */
+    private static final RepoPattern LOCATION_LINE = RepoPattern.of("core.Sky2MLocation.LOCATION_LINE", "[⏣ф\\x{E067}\\x{E020}] (?<location>.+)");
     /**
      * "[MVP+] Name entered The Catacombs, Floor VII!" (MM before The Catacombs in Master Mode), between two lines of
      * dashes, when the party is sent into a run (Odin's DungeonQueue reads the same message).
      */
-    private static final Pattern ENTERED = Pattern.compile("entered (?<master>MM )?The Catacombs, (?:Floor (?<floor>[IVX]+)|(?<entrance>Entrance))!");
+    private static final RepoPattern ENTERED = RepoPattern.of("core.Sky2MLocation.ENTERED", "entered (?<master>MM )?The Catacombs, (?:Floor (?<floor>[IVX]+)|(?<entrance>Entrance))!");
     /** The Floor 7 bosses; when one talks you're on floor 7 (F7 unless the run's start message said MM). */
-    private static final Pattern F7_BOSS = Pattern.compile("^\\[BOSS] (?:Maxor|Storm|Goldor|Necron|Wither King):");
-    private static final Pattern GLACITE = Pattern.compile("Glacite Tunnels|Dwarven Base Camp|Great Glacite Lake|Fossil Research Center");
+    private static final RepoPattern F7_BOSS = RepoPattern.of("core.Sky2MLocation.F7_BOSS", "^\\[BOSS] (?:Maxor|Storm|Goldor|Necron|Wither King):");
+    private static final RepoPattern GLACITE = RepoPattern.of("core.Sky2MLocation.GLACITE", "Glacite Tunnels|Dwarven Base Camp|Great Glacite Lake|Fossil Research Center");
     private static final List<Consumer<String>> AREA_LISTENERS = new CopyOnWriteArrayList<>();
 
     private static List<String> scoreboard = List.of();
@@ -143,12 +149,23 @@ public final class Sky2MLocation {
             if (m.find() && !line.contains("Queue")) newFloor = m.group("floor");
         }
         for (String line : lines) {
-            int symbol = Math.max(line.indexOf('⏣'), line.indexOf('ф'));
-            if (symbol >= 0) newLocation = line.substring(symbol + 1).trim();
+            String found = locationIn(line);
+            if (found != null) newLocation = found;
             // Hypixel's padding emoji can land inside "(F7)" (it sits between the team prefix and suffix, and some are
             // in the basic plane, like ⚽), so only printable ASCII is kept for the floor, as Skyblocker's \D* allows.
             Matcher m = FLOOR.matcher(NOT_ASCII.matcher(line).replaceAll(""));
             if (m.find() && !line.contains("Queue")) newFloor = m.group("floor");
+        }
+        // The sidebar's teams hold the same lines (prefix + suffix), so they still give the location if the objective
+        // read above doesn't have it.
+        if (newLocation.isEmpty() && onSkyblock) {
+            for (String line : teams) {
+                String found = locationIn(line);
+                if (found != null) {
+                    newLocation = found;
+                    break;
+                }
+            }
         }
         location = newLocation;
 
@@ -167,12 +184,49 @@ public final class Sky2MLocation {
     }
 
     /** The server's SkyBlock sidebar objective (titled SKYBLOCK), wherever it is displayed. */
+    /**
+     * SkyBlock's sidebar objective. The one in the sidebar slot wins when it's SkyBlock's: Hypixel can send more than
+     * one objective titled SKYBLOCK, and the first one found (in no particular order) may not be the sidebar, which
+     * left the location empty. Without it in the slot (a scoreboard mod moved it), the SkyBlock one with the most lines.
+     */
     private static Objective findSkyblockObjective(Scoreboard board) {
+        Objective shown = board.getDisplayObjective(DisplaySlot.SIDEBAR);
+        if (shown != null && isSkyblockTitle(shown)) return shown;
+        Objective best = null;
+        int bestSize = -1;
         for (Objective candidate : board.getObjectives()) {
-            String title = strip(candidate.getDisplayName().getString());
-            if (title.contains("SKYBLOCK") || title.contains("SKIBLOCK")) return candidate;
+            if (!isSkyblockTitle(candidate)) continue;
+            int size = board.listPlayerScores(candidate).size();
+            if (size > bestSize) {
+                best = candidate;
+                bestSize = size;
+            }
         }
-        return null;
+        return best;
+    }
+
+    /** The area named by a sidebar location line ("⏣ Carnival" gives "Carnival"), or null if it isn't one. */
+    public static String locationIn(String line) {
+        Matcher m = LOCATION_LINE.matcher(line);
+        return m.find() ? m.group("location").trim() : null;
+    }
+
+    private static boolean isSkyblockTitle(Objective objective) {
+        String title = strip(objective.getDisplayName().getString());
+        return title.contains("SKYBLOCK") || title.contains("SKIBLOCK");
+    }
+
+    /** For /s2 debug: every objective's title, line count and whether it's in the sidebar slot. */
+    public static List<String> objectivesForDebug() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return List.of();
+        Scoreboard board = mc.level.getScoreboard();
+        Objective shown = board.getDisplayObjective(DisplaySlot.SIDEBAR);
+        List<String> out = new ArrayList<>();
+        for (Objective o : board.getObjectives()) {
+            out.add(strip(o.getDisplayName().getString()) + " (" + board.listPlayerScores(o).size() + " lines" + (o == shown ? ", sidebar" : "") + ")");
+        }
+        return out;
     }
 
     /** The objective with the most lines, when none is titled SKYBLOCK. */
@@ -269,5 +323,5 @@ public final class Sky2MLocation {
         return null;
     }
 
-    private static final Pattern LEADING_TEXT = Pattern.compile("[\\p{L}\\p{N}]");
+    private static final RepoPattern LEADING_TEXT = RepoPattern.of("core.Sky2MLocation.LEADING_TEXT", "[\\p{L}\\p{N}]");
 }

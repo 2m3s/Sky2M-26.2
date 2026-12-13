@@ -105,7 +105,11 @@ public final class Sky2MGuiStyle {
     public static void button(GuiGraphicsExtractor g, Font font, String text, int x, int y, int w, int h, boolean hover,
                               boolean chosen, boolean enabled) {
         buttonBox(g, x, y, w, h, hover && enabled, chosen, enabled);
-        String fit = font.plainSubstrByWidth(enabled ? text : ChatFormatting.stripFormatting(text), w - 6);
+        String label = enabled ? text : ChatFormatting.stripFormatting(text);
+        String fit = font.plainSubstrByWidth(label, w - 6);
+        // A one-symbol label wider than a small button (Command Keys' red ❌) would be cut to nothing: draw it whole.
+        String fitPlain = ChatFormatting.stripFormatting(fit), labelPlain = ChatFormatting.stripFormatting(label);
+        if ((fitPlain == null || fitPlain.isEmpty()) && labelPlain != null && labelPlain.codePointCount(0, labelPlain.length()) == 1) fit = label;
         int colour = !enabled ? BUTTON_TEXT_DISABLED : chosen ? BUTTON_TEXT_CHOSEN : hover ? BUTTON_TEXT_HOVER : BUTTON_TEXT;
         g.text(font, Component.literal(fit), x + (w - font.width(fit)) / 2, y + (h - 8) / 2, colour, false);
     }

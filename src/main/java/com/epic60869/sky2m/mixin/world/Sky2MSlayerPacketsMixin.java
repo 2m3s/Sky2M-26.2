@@ -24,8 +24,14 @@ public abstract class Sky2MSlayerPacketsMixin {
         com.epic60869.sky2m.features.fishing.FishingHotspotRadar.onParticle(packet);
         // Mining > Precision Mining Highlight reads the aim-spot particles (never hides them).
         com.epic60869.sky2m.features.mining.dwarven.PrecisionMining.onParticle(packet);
+        // Mining > Powder Chests reads the lockpick spot particles on treasure chests (never hides them).
+        com.epic60869.sky2m.features.mining.extras.PowderChestHelper.onParticle(packet);
+        // Mining > Wishing Compass Solver reads the compass trail particles (never hides them).
+        com.epic60869.sky2m.features.mining.WishingCompassSolver.onParticle(packet);
         // Hunting > Galatea Mob Highlights > Invisibugs are found by their crit particles.
         com.epic60869.sky2m.features.hunting.HuntingFeatures.onParticle(packet);
+        // Slayers > Wolf reads the Packmaster Soul's soul particles (never hides them).
+        com.epic60869.sky2m.features.slayer.SvenPackmaster.onParticle(packet);
         if (BlazeSlayer.hideParticle() || EndermanSlayer.hideParticle(packet)) ci.cancel();
     }
 

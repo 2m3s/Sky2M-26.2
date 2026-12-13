@@ -108,11 +108,6 @@ public final class DwarvenConfig {
 
     public static final class Hotx {
         @Expose
-        @ConfigOption(name = "HOTM Level As Stack Size", desc = "In the Heart of the Mountain menu, show each perk's level on its icon (not for unlocked-at-zero or maxed perks).")
-        @ConfigEditorBoolean
-        public boolean hotmLevel = false;
-
-        @Expose
         @ConfigOption(name = "HOTM Powder Cost Tooltip", desc = "In the Heart of the Mountain menu, add the powder cost of the next level and the total powder left to max the perk to the tooltip.")
         @ConfigEditorBoolean
         public boolean hotmTooltip = false;
@@ -121,11 +116,6 @@ public final class DwarvenConfig {
         @ConfigOption(name = "HOTM Highlight Perks", desc = "In the Heart of the Mountain menu, highlight enabled perks green and disabled perks red.")
         @ConfigEditorBoolean
         public boolean hotmHighlight = false;
-
-        @Expose
-        @ConfigOption(name = "HOTF Level As Stack Size", desc = "In the Heart of the Forest menu, show each perk's level on its icon.")
-        @ConfigEditorBoolean
-        public boolean hotfLevel = false;
     }
 
     public enum EventIslands {

@@ -85,7 +85,7 @@
       "Water Hydra": {
         "chat_message": "The Water Hydra has come to test your strength.",
         "fishing_experience": 4050,
-        "rarity": "LEGENDARY",
+        "rarity": "MYTHIC",
         "rare": true
       }
     }

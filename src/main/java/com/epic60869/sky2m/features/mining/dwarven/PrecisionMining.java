@@ -80,7 +80,7 @@ public final class PrecisionMining {
     }
 
     private static boolean miningArea() {
-        return Sky2MLocation.onSkyblock() && (Sky2MLocation.inMiningIsland() || Sky2MLocation.areaIs("Gold Mine") || Sky2MLocation.areaIs("Deep Caverns"));
+        return Sky2MLocation.onSkyblock() && (Sky2MLocation.inMiningIsland() || Sky2MLocation.areaIs("Gold Mine") || Sky2MLocation.areaIs("Deep Caverns") || Sky2MLocation.areaIs("Golemforge"));
     }
 
     // ----------------------------------------------------------------------------------------------- Precision Mining

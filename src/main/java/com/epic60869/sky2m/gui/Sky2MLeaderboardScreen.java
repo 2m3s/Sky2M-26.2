@@ -23,7 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import com.epic60869.sky2m.chat.Sky2MGlobalChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat;
 import com.epic60869.sky2m.social.Sky2MLeaderboards;
 import com.epic60869.sky2m.social.Sky2MRivals;
 
@@ -60,7 +60,7 @@ public final class Sky2MLeaderboardScreen extends Screen {
     private static final long RETRY_GAP_MS = 5_000L;
     private static final String WEBSITE = "shadowisabot.com/leaderboards";
 
-    /** Atoned Horror and Conjoined Brood are Tier 5 Revenant and Tarantula, so they're under those. */
+    /** Atoned Horror, Conjoined Brood and Packmaster Soul are Tier 5 Revenant, Tarantula and Sven, so they're under those. */
     private static final List<String> BOSSES = List.of("Revenant Horror", "Tarantula Broodfather", "Sven Packmaster",
         "Voidgloom Seraph", "Inferno Demonlord", "Riftstalker Bloodfiend");
     private static final List<String> TIERS = List.of("I", "II", "III", "IV", "V");

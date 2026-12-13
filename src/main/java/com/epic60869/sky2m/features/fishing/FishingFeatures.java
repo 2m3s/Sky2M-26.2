@@ -1,5 +1,9 @@
 package com.epic60869.sky2m.features.fishing;
 
+import com.epic60869.sky2m.features.core.RepoTable;
+
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.epic60869.sky2m.features.FeatureConfigs;
@@ -58,39 +62,39 @@ import java.util.regex.Pattern;
  * sea creature highlights that never show through walls (rendering/RareMobHighlight.kt).
  */
 public final class FishingFeatures {
-    private static final Pattern DOUBLE_HOOK = Pattern.compile("^It's a Double Hook!");
-    private static final Pattern COCOONED = Pattern.compile("^CAUGHT! You cocooned (?:a|an) (.+)!$");
-    private static final Pattern PARTY = Pattern.compile("^Party > (?:\\[[^]]+] )?([A-Za-z0-9_]{1,16})[^:]*: (.*)$");
+    private static final RepoPattern DOUBLE_HOOK = RepoPattern.of("fishing.FishingFeatures.DOUBLE_HOOK", "^It's a Double Hook!");
+    private static final RepoPattern COCOONED = RepoPattern.of("fishing.FishingFeatures.COCOONED", "^CAUGHT! You cocooned (?:a|an) (.+)!$");
+    private static final RepoPattern PARTY = RepoPattern.of("fishing.FishingFeatures.PARTY", "^Party > (?:\\[[^]]+] )?([A-Za-z0-9_]{1,16})[^:]*: (.*)$");
     // Party messages from Feesh (and Sky2M) and from SkyHanni.
-    private static final Pattern PARTY_CAUGHT = Pattern.compile("^--> (?:A|An) (.+) has spawned (?:.*)?<--$");
-    private static final Pattern PARTY_DOUBLE_HOOK = Pattern.compile("^--> DOUBLE HOOK! Two (.+)s have spawned (?:.*)?<--$");
-    private static final Pattern PARTY_COCOONED = Pattern.compile("^--> (?:A|An) (.+) was cocooned (?:.*)?<--$");
+    private static final RepoPattern PARTY_CAUGHT = RepoPattern.of("fishing.FishingFeatures.PARTY_CAUGHT", "^--> (?:A|An) (.+) has spawned (?:.*)?<--$");
+    private static final RepoPattern PARTY_DOUBLE_HOOK = RepoPattern.of("fishing.FishingFeatures.PARTY_DOUBLE_HOOK", "^--> DOUBLE HOOK! Two (.+)s have spawned (?:.*)?<--$");
+    private static final RepoPattern PARTY_COCOONED = RepoPattern.of("fishing.FishingFeatures.PARTY_COCOONED", "^--> (?:A|An) (.+) was cocooned (?:.*)?<--$");
     // Riccio Fishing Utils: "WOAH! An Alligator just surfaced! Catch #245 after 18d 17h!" (also "The Loch Emperor", and a double hook text).
-    private static final Pattern RFU_CAUGHT = Pattern.compile("^WOAH! (?:An? )?(.+?) just surfaced!(?: (.*))?$");
-    private static final Pattern RFU_COCOONED = Pattern.compile("^WOAH! (?:An? )?(.+?) was cocooned!(?: .*)?$");
-    private static final Pattern SKYHANNI_CAUGHT = Pattern.compile("^(DOUBLE HOOK: )?I caught (?:a|an) (.+)!$");
-    private static final Pattern SKYHANNI_COCOONED = Pattern.compile("^My (.+) has been cocooned!$");
-    private static final Pattern PARTY_DROP = Pattern.compile("^--> (?:A|An) (.+?) has dropped(?: \\([^)]*\\))? <--$");
+    private static final RepoPattern RFU_CAUGHT = RepoPattern.of("fishing.FishingFeatures.RFU_CAUGHT", "^WOAH! (?:An? )?(.+?) just surfaced!(?: (.*))?$");
+    private static final RepoPattern RFU_COCOONED = RepoPattern.of("fishing.FishingFeatures.RFU_COCOONED", "^WOAH! (?:An? )?(.+?) was cocooned!(?: .*)?$");
+    private static final RepoPattern SKYHANNI_CAUGHT = RepoPattern.of("fishing.FishingFeatures.SKYHANNI_CAUGHT", "^(DOUBLE HOOK: )?I caught (?:a|an) (.+)!$");
+    private static final RepoPattern SKYHANNI_COCOONED = RepoPattern.of("fishing.FishingFeatures.SKYHANNI_COCOONED", "^My (.+) has been cocooned!$");
+    private static final RepoPattern PARTY_DROP = RepoPattern.of("fishing.FishingFeatures.PARTY_DROP", "^--> (?:A|An) (.+?) has dropped(?: \\([^)]*\\))? <--$");
     private static final String DEATH_MESSAGE = "--> I was killed, please wait for me until I come back <--";
     private static final String LOOTSHARE = "Lootshare!";
-    private static final Pattern YOU_DIED = Pattern.compile("^ ☠ You were killed by (Ragnarok|Thunder|Lord Jawbus|Jawbus Follower|Wiki Tiki|Wiki Tiki Laser Totem|Titanoboa|Nessie|Torrid|Silkbreeze|Giant Isopod)\\.$");
+    private static final RepoPattern YOU_DIED = RepoPattern.of("fishing.FishingFeatures.YOU_DIED", "^ ☠ You were killed by (Ragnarok|Thunder|Lord Jawbus|Jawbus Follower|Wiki Tiki|Wiki Tiki Laser Totem|Titanoboa|Nessie|Torrid|Silkbreeze|Giant Isopod)\\.$");
     // Rare drops, read from the plain text (Feesh reads the § codes; the rarity of a pet comes from its colour here).
-    private static final Pattern RARE_DROP_BOOK = Pattern.compile("^RARE DROP! Enchanted Book \\((.+?)\\)(?: \\(\\+(\\d+) . Magic Find\\))?$");
-    private static final Pattern RARE_DROP = Pattern.compile("^RARE DROP! (.+?)(?: \\(\\+(\\d+) . Magic Find\\))?$");
-    private static final Pattern PET_DROP = Pattern.compile("^PET DROP! (?:(?:LEGENDARY|EPIC|RARE|UNCOMMON|COMMON) )?(.+?)(?: \\(\\+\\d+.*\\))?$");
-    private static final Pattern PET_CATCH = Pattern.compile("^. (?:GREAT|OUTSTANDING) CATCH! You caught a \\[Lvl 1] (?:(?:LEGENDARY|EPIC|RARE|UNCOMMON|COMMON) )?(.+?)!$");
-    private static final Pattern DYE_DROP = Pattern.compile("^WOW! (.+?) found an? (.+? Dye)(?: #\\d+)?!.*$");
-    private static final Pattern PHOENIX_DROP = Pattern.compile("^Wow! (.+?) found a Phoenix pet!.*$");
-    private static final Pattern NEW_DISCOVERY = Pattern.compile("^NEW DISCOVERY: (.+)$");
-    private static final Pattern PET_LEVEL_UP = Pattern.compile("^Your (.+?) leveled up to level (\\d+)!$");
+    private static final RepoPattern RARE_DROP_BOOK = RepoPattern.of("fishing.FishingFeatures.RARE_DROP_BOOK", "^RARE DROP! Enchanted Book \\((.+?)\\)(?: \\(\\+(\\d+(?:\\.\\d+)?)%? . Magic Find\\))?$");
+    private static final RepoPattern RARE_DROP = RepoPattern.of("fishing.FishingFeatures.RARE_DROP", "^RARE DROP! (.+?)(?: \\(\\+(\\d+(?:\\.\\d+)?)%? . Magic Find\\))?$");
+    private static final RepoPattern PET_DROP = RepoPattern.of("fishing.FishingFeatures.PET_DROP", "^PET DROP! (?:(?:LEGENDARY|EPIC|RARE|UNCOMMON|COMMON) )?(.+?)(?: \\(\\+\\d+.*\\))?$");
+    private static final RepoPattern PET_CATCH = RepoPattern.of("fishing.FishingFeatures.PET_CATCH", "^. (?:GREAT|OUTSTANDING) CATCH! You caught a \\[Lvl 1] (?:(?:LEGENDARY|EPIC|RARE|UNCOMMON|COMMON) )?(.+?)!$");
+    private static final RepoPattern DYE_DROP = RepoPattern.of("fishing.FishingFeatures.DYE_DROP", "^WOW! (.+?) found an? (.+? Dye)(?: #\\d+)?!.*$");
+    private static final RepoPattern PHOENIX_DROP = RepoPattern.of("fishing.FishingFeatures.PHOENIX_DROP", "^Wow! (.+?) found a Phoenix pet!.*$");
+    private static final RepoPattern NEW_DISCOVERY = RepoPattern.of("fishing.FishingFeatures.NEW_DISCOVERY", "^NEW DISCOVERY: (.+)$");
+    private static final RepoPattern PET_LEVEL_UP = RepoPattern.of("fishing.FishingFeatures.PET_LEVEL_UP", "^Your (.+?) leveled up to level (\\d+)!$");
     private static final String WORMHOLE_CLOSED = "Your Wormhole closed up...";
     private static final String FESTIVAL_ENDED = "FISHING FESTIVAL The festival has concluded! Time to dry off and repair your rods!";
     private static final long FESTIVAL_MS = 61 * 60 * 1000L;
-    private static final List<String> SHARKS = List.of("Great White Shark", "Tiger Shark", "Blue Shark", "Nurse Shark");
-    private static final Set<String> NO_FISHING = Set.of("The Rift", "Rift Dimension", "Garden", "Kuudra", "Catacombs",
-        "Dungeon Hub", "The End", "Glacite Mineshafts", "Mineshaft", "Safari");
-    private static final Set<String> HOTSPOT_ISLANDS = Set.of("Backwater Bayou", "Spider's Den", "Hub", "Jerry's Workshop",
-        "Lotus Atoll", "The Park", "Crimson Isle", "Torrhus Canyon");
+    private static final List<String> SHARKS = RepoTable.list("fishing.FishingFeatures.SHARKS", List.of("Great White Shark", "Tiger Shark", "Blue Shark", "Nurse Shark"));
+    private static final Set<String> NO_FISHING = RepoTable.set("fishing.FishingFeatures.NO_FISHING", Set.of("The Rift", "Rift Dimension", "Garden", "Kuudra", "Catacombs",
+        "Dungeon Hub", "The End", "Glacite Mineshafts", "Mineshaft", "Safari"));
+    private static final Set<String> HOTSPOT_ISLANDS = RepoTable.set("fishing.FishingFeatures.HOTSPOT_ISLANDS", Set.of("Backwater Bayou", "Spider's Den", "Hub", "Jerry's Workshop",
+        "Lotus Atoll", "The Park", "Crimson Isle", "Torrhus Canyon"));
 
     private static boolean doubleHook;
     private static int ticks;
@@ -116,6 +120,12 @@ public final class FishingFeatures {
     private static FeatureConfigs.Fishing config() {
         Sky2MConfig c = Sky2MConfig.current();
         return c == null ? null : c.fishing;
+    }
+
+    /** Combat > Rare Drops > Fishing Drops. */
+    private static FeatureConfigs.FishingRareDrops drops() {
+        Sky2MConfig c = Sky2MConfig.current();
+        return c == null ? new FeatureConfigs.FishingRareDrops() : c.combat.rareDrops.fishing;
     }
 
     public static void init() {
@@ -226,9 +236,8 @@ public final class FishingFeatures {
         if (c.seaCreatures.share && listed(c.seaCreatures.shareList, creature.name())) {
             String upper = creature.name().toUpperCase(Locale.ROOT);
             String custom = RareSc.catchMessage(rareVars);
-            if (custom != null) FishingParty.send(custom);
-            else FishingParty.send(dh ? "--> DOUBLE HOOK! Two " + upper + "s have spawned <--"
-                : "--> " + FishingData.article(creature.name(), false) + " " + upper + " has spawned <--");
+            FishingParty.sendCatch(custom != null ? custom : dh ? "--> DOUBLE HOOK! Two " + upper + "s have spawned <--"
+                : "--> " + FishingData.article(creature.name(), false) + " " + upper + " has spawned <--", c.seaCreatures.noPartyShare);
         }
         if (SHARKS.contains(creature.name()) && (c.alerts.festivalEnded || c.alerts.festivalPersonalBest)) {
             long now = System.currentTimeMillis();
@@ -247,8 +256,8 @@ public final class FishingFeatures {
         RareSc.onOwnCocoon(creature);
         if (c.seaCreatures.share && c.seaCreatures.shareCocooned && listed(c.seaCreatures.shareList, creature.name())) {
             String custom = RareSc.cocoonMessage(creature);
-            if (custom != null) FishingParty.send(custom);
-            else FishingParty.send("--> " + FishingData.article(creature.name(), false) + " " + creature.name().toUpperCase(Locale.ROOT) + " was cocooned <--");
+            FishingParty.sendCatch(custom != null ? custom
+                : "--> " + FishingData.article(creature.name(), false) + " " + creature.name().toUpperCase(Locale.ROOT) + " was cocooned <--", c.seaCreatures.noPartyShare);
         }
     }
 
@@ -269,7 +278,7 @@ public final class FishingFeatures {
         }
         Matcher drop = PARTY_DROP.matcher(body);
         if (drop.matches()) {
-            if (c.rareDrops.alert && c.rareDrops.alertSource == FishingData.AlertSource.OWN_AND_PARTY) showDrop(c, drop.group(1), name, false);
+            if (drops().alert && drops().alertSource == FishingData.AlertSource.OWN_AND_PARTY) showDrop(c, drop.group(1), name, false);
             return;
         }
         boolean creatures = c.seaCreatures.alert && c.seaCreatures.alertSource == FishingData.AlertSource.OWN_AND_PARTY;
@@ -413,10 +422,10 @@ public final class FishingFeatures {
         Matcher m;
         if ((m = RARE_DROP_BOOK.matcher(text)).matches()) {
             item = m.group(1);
-            magicFind = m.group(2) == null ? null : Integer.valueOf(m.group(2));
+            magicFind = m.group(2) == null ? null : (int) Math.round(Double.parseDouble(m.group(2)));
         } else if ((m = RARE_DROP.matcher(text)).matches()) {
             item = m.group(1);
-            magicFind = m.group(2) == null ? null : Integer.valueOf(m.group(2));
+            magicFind = m.group(2) == null ? null : (int) Math.round(Double.parseDouble(m.group(2)));
         } else if ((m = PET_DROP.matcher(text)).matches() || (m = PET_CATCH.matcher(text)).matches()) {
             item = m.group(1) + " (" + rarityName(colourOf(component, m.group(1))) + ")";
         } else if ((m = PHOENIX_DROP.matcher(text)).matches()) {
@@ -429,9 +438,17 @@ public final class FishingFeatures {
         if (item == null) return false;
         FishingData.RareDrop drop = FishingData.drop(item);
         if (drop == null) return true;
-        if (c.rareDrops.alert && dropListed(c.rareDrops.alertList, drop)) showDrop(c, drop.name(), ownName(), true);
-        if (c.rareDrops.share && dropListed(c.rareDrops.shareList, drop)) {
-            String extra = magicFind != null && c.rareDrops.shareMagicFind ? " (+" + magicFind + " ✯ Magic Find)" : "";
+        if (drops().alert && dropListed(drops().alertList, drop)) showDrop(c, drop.name(), ownName(), true);
+        // Counted whether or not it's shown, so the numbers are right when it's turned on.
+        String since = RareSc.onDrop(drop.name(), System.currentTimeMillis());
+        boolean showSince = since != null && drops().catchesSinceLast;
+        if (showSince) {
+            chat(Component.literal(drop.name() + ": ").withStyle(drop.colour())
+                .append(Component.literal(since).withStyle(ChatFormatting.GRAY)), true);
+        }
+        if (drops().share && dropListed(drops().shareList, drop)) {
+            String extra = magicFind != null && drops().shareMagicFind ? " (+" + magicFind + " ✯ Magic Find)" : "";
+            if (showSince) extra += " (" + since + ")";
             FishingParty.send("--> " + FishingData.article(drop.name(), false) + " " + drop.name() + " has dropped" + extra + " <--");
         }
         return true;
@@ -443,13 +460,13 @@ public final class FishingFeatures {
 
     private static void showDrop(FeatureConfigs.Fishing c, String itemName, Component player, boolean own) {
         FishingData.RareDrop drop = FishingData.drop(itemName);
-        if (drop == null || !dropListed(c.rareDrops.alertList, drop)) return;
+        if (drop == null || !dropListed(drops().alertList, drop)) return;
         MutableComponent title = Component.empty();
         String name = drop.name().contains(" (") ? drop.name().substring(0, drop.name().indexOf(" (")) : drop.name();
         if (drop.extremelyRare()) title.append(Component.literal("x").withStyle(ChatFormatting.GOLD, ChatFormatting.OBFUSCATED)).append(" ");
         title.append(Component.literal(name).withStyle(drop.colour(), ChatFormatting.BOLD));
         if (drop.extremelyRare()) title.append(" ").append(Component.literal("x").withStyle(ChatFormatting.GOLD, ChatFormatting.OBFUSCATED));
-        boolean price = switch (c.rareDrops.priceScope) {
+        boolean price = switch (drops().priceScope) {
             case OWN -> own;
             case OWN_AND_PARTY -> true;
             case OFF -> false;
@@ -748,7 +765,7 @@ public final class FishingFeatures {
 
     // ------------------------------------------------------------------------------------------------ highlight
 
-    private static final Pattern NAMETAG_HP = Pattern.compile("[0-9.,]+[kKmMbB]?/[0-9.,]+[kKmMbB]?❤");
+    private static final RepoPattern NAMETAG_HP = RepoPattern.of("fishing.FishingFeatures.NAMETAG_HP", "[0-9.,]+[kKmMbB]?/[0-9.,]+[kKmMbB]?❤");
 
     /** Sea creature nametags ("[Lv600] ♆⚙♣ Lord Jawbus 69M/100M❤"): the creature is an entity just before its stand. */
     private static void findHighlights(ClientLevel level, List<FishingData.HighlightableSeaCreature> list) {
@@ -887,17 +904,54 @@ public final class FishingFeatures {
      * Party messages, one at a time (Hypixel drops messages sent too fast) and only while you're in a party, as
      * Sky2M's Diana sharing does; party membership is read from Hypixel's party messages.
      */
+    /**
+     * Where a shared sea creature goes: "party" (party chat; dropped when you're known to be out of one), "outside"
+     * (the If Not in a Party choice), or "try" (party chat first, the choice if Hypixel says you aren't in a party).
+     * {@code inParty} is null while unknown.
+     */
+    public static String catchRoute(Boolean inParty, FeatureConfigs.NoPartyShare noParty) {
+        if (noParty == null || noParty == FeatureConfigs.NoPartyShare.OFF || Boolean.TRUE.equals(inParty)) return "party";
+        return Boolean.FALSE.equals(inParty) ? "outside" : "try";
+    }
+
     static final class FishingParty {
         private static final long SEND_INTERVAL_MS = 600L;
         private static final List<String> queue = new ArrayList<>();
         /** Null until a party message says either way: then messages are sent, as you may already be in one. */
         private static Boolean inParty;
         private static long lastSentAt;
+        /** A sea creature sent to party chat before we knew you were in one: resent elsewhere if Hypixel says you aren't. */
+        private static String pendingFallback;
+        private static FeatureConfigs.NoPartyShare pendingMode;
+        private static long pendingAt;
+        private static final long FALLBACK_WINDOW_MS = 8000L;
 
         private FishingParty() {}
 
         static void send(String message) {
-            if (!Boolean.FALSE.equals(inParty)) queue.add(message);
+            if (!Boolean.FALSE.equals(inParty)) queue.add("pc " + message);
+        }
+
+        /** A shared sea creature: party chat, or where {@code noParty} says when you're not in a party. */
+        static void sendCatch(String message, FeatureConfigs.NoPartyShare noParty) {
+            switch (catchRoute(inParty, noParty)) {
+                case "party" -> send(message);
+                case "outside" -> sendOutsideParty(message, noParty);
+                default -> {
+                    queue.add("pc " + message);
+                    pendingFallback = message;
+                    pendingMode = noParty;
+                    pendingAt = System.currentTimeMillis();
+                }
+            }
+        }
+
+        private static void sendOutsideParty(String message, FeatureConfigs.NoPartyShare mode) {
+            switch (mode) {
+                case ALL_CHAT -> queue.add("ac " + message);
+                case SKY2M_GLOBAL -> com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat.send(message);
+                default -> {}
+            }
         }
 
         static void tick(Minecraft mc) {
@@ -907,7 +961,7 @@ public final class FishingFeatures {
                 queue.clear();
                 return;
             }
-            mc.getConnection().sendCommand("pc " + queue.removeFirst());
+            mc.getConnection().sendCommand(queue.removeFirst());
             lastSentAt = now;
         }
 
@@ -920,11 +974,17 @@ public final class FishingFeatures {
             if (text.startsWith("Party > ") || text.startsWith("Party Leader: ") || text.startsWith("Party Members (")
                 || text.matches("^You have joined .+ party!$") || text.matches("^.+ joined the party\\.$")) {
                 inParty = true;
+                pendingFallback = null;
             } else if (text.equals("You left the party.") || text.startsWith("The party was disbanded")
                 || text.startsWith("You have been kicked from the party") || text.startsWith("You are not currently in a party")
                 || text.startsWith("You are not in a party")) {
                 inParty = false;
                 queue.clear();
+                // The sea creature we tried in party chat goes to the fallback instead.
+                if (pendingFallback != null && System.currentTimeMillis() - pendingAt < FALLBACK_WINDOW_MS) {
+                    sendOutsideParty(pendingFallback, pendingMode);
+                }
+                pendingFallback = null;
             }
         }
     }
@@ -933,8 +993,8 @@ public final class FishingFeatures {
 
     /** Your deployables, from their armour stands, for the "expires soon" alert (Feesh's DeployablesTimer). */
     static final class Deployables {
-        private static final List<String> LANTERNS = List.of("Dwarven Lantern", "Mithril Lantern", "Titanium Lantern", "Glacite Lantern", "Will-o'-wisp");
-        private static final List<String> FLUXES = List.of("Overflux", "Plasmaflux", "Mana Flux");
+        private static final List<String> LANTERNS = RepoTable.list("fishing.FishingFeatures.LANTERNS", List.of("Dwarven Lantern", "Mithril Lantern", "Titanium Lantern", "Glacite Lantern", "Will-o'-wisp"));
+        private static final List<String> FLUXES = RepoTable.list("fishing.FishingFeatures.FLUXES", List.of("Overflux", "Plasmaflux", "Mana Flux"));
 
         private static final class Tracked {
             final boolean shortLived;

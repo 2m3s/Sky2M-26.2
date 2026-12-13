@@ -1,7 +1,7 @@
 package com.epic60869.sky2m.features.slayer;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.chat.Sky2MGlobalChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat;
 import com.epic60869.sky2m.social.Sky2MLogin;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -46,7 +46,7 @@ import java.util.regex.Pattern;
  */
 public final class SlayerLeaderboard {
     private static final List<String> BOSSES = List.of("Revenant Horror", "Atoned Horror", "Tarantula Broodfather",
-        "Conjoined Brood", "Sven Packmaster", "Voidgloom Seraph", "Inferno Demonlord", "Riftstalker Bloodfiend");
+        "Conjoined Brood", "Sven Packmaster", "Packmaster Soul", "Voidgloom Seraph", "Inferno Demonlord", "Riftstalker Bloodfiend");
     private static final List<String> TIERS = List.of("I", "II", "III", "IV", "V");
     private static final Pattern KEY = Pattern.compile("(?i)^(" + String.join("|", BOSSES) + ")(?: (I|II|III|IV|V))?$");
     /** How long to wait for standings before showing your own times instead. */

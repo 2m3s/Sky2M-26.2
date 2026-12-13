@@ -81,10 +81,10 @@ public final class ModImportSources {
                 "dropsStatistics.enabled", "dropsStatistics.displayNumbersFirst", "dropsStatistics.onlyOnBarn",
                 "charmed.enabled", "notificationChat", "compactRewardChat", "notificationTitle", "hypixelArrivedMessage",
                 "hideChat", "highlightVisitors")
-            .m("garden.pests.pestSpawn.showTitle", "farming.garden.pestSpawn.showTitle")
-            .same("garden.pests.", "farming.garden.", "pestFinder.alwaysTp", "pestFinder.backToGarden",
-                "pestTimer.enabled", "pestTimer.cooldownOverWarning", "pestTimer.repeatWarning", "pestTimer.pestSpawnChatMessage")
-            .m("garden.pests.spray.showNotSprayed", "farming.skyhanniGarden.pests.showNotSprayed")
+            .m("garden.pests.pestSpawn.showTitle", "farming.pests.spawn.showTitle")
+            .same("garden.pests.pestFinder.", "farming.pests.finder.", "alwaysTp", "backToGarden")
+            .same("garden.pests.pestTimer.", "farming.pests.timer.", "enabled", "cooldownOverWarning", "repeatWarning", "pestSpawnChatMessage")
+            .m("garden.pests.spray.showNotSprayed", "farming.pests.extras.showNotSprayed")
             .m("garden.pests.stereoHarmony.hideWhenNone", "farming.gardenHelpers.stereo.hideWhenNone")
             .m("garden.composters.roundDown", "farming.gardenHelpers.composter.roundDown")
             .m("garden.anitaShop.extraFarmingFortune", "farming.gardenHelpers.anita.extraFarmingFortune")
@@ -106,7 +106,7 @@ public final class ModImportSources {
             .m("fishing.lavaReplacement.everywhere", "fishing.visuals.lavaEverywhere")
             .same("fishing.", "fishing.extras.", "guessHotspotRadar", "lineToHotspot")
             .m("mining.powderTracker.enabled", "mining.powderTracker.enabled")
-            .same("mining.orderedWaypoints.", "mining.orderedWaypoints.", "enabled", "fillBlock", "traceLine", "showDistance",
+            .same("mining.orderedWaypoints.", "misc.waypoints.ordered.", "enabled", "fillBlock", "traceLine", "showDistance",
                 "showName", "showAll", "autoUnload", "autoSkipForward")
             .m("mining.miningEvent.outsideMining", "mining.miningEvents.outsideMining")
             .m("mining.metalDetector.metalDetectorStopWhenAllTools", "mining.dwarvenSolvers.metalDetectorStopWhenAllTools")
@@ -137,16 +137,16 @@ public final class ModImportSources {
             .same("dungeon.lividFinder.", "dungeons.lividFinder.", "enabled", "hideWrong")
             .m("dungeon.cleanEnd.enabled", "dungeons.dungeonExtras.cleanEnd.enabled")
             .same("dungeon.partyFinder.", "dungeons.partyFinderHelper.", "markPaidCarries", "markNonPugs",
-                "markMissingClass", "showMissingClasses", "floorAsStackSize")
+                "markMissingClass", "showMissingClasses")
+            .m("dungeon.partyFinder.floorAsStackSize", "gui.slotLabels.partyFinderFloor")
             .m("dungeon.partyFinder.markIneligibleGroups", "dungeons.partyFinderHelper.markIneligible")
             .m("dungeon.partyFinder.coloredClassLevel", "dungeons.partyFinderHelper.colouredClassLevel")
             .same("dungeon.creationCooldown.", "dungeons.dungeonExtras.creationCooldown.", "enabled", "showOutside", "entranceOnly")
             .m("inventory.estimatedItemValues.enabled", "inventory.priceTooltip.estimatedValue")
             .same("inventory.enchantParsing.", "inventory.enchantParsing.", "colorParsing", "boldPerfectEnchant",
-                "advancedEnchantColors.useAdvancedUltimateColor", "advancedEnchantColors.useAdvancedPerfectColor",
-                "advancedEnchantColors.useAdvancedGreatColor", "advancedEnchantColors.useAdvancedGoodColor",
-                "advancedEnchantColors.useAdvancedPoorColor", "hideVanillaEnchants", "hideEnchantDescriptions",
+                "hideVanillaEnchants", "hideEnchantDescriptions",
                 "stackingEnchantProgress")
+            .m("inventory.enchantParsing.advancedEnchantColors.useAdvancedUltimateColor", "inventory.enchantParsing.advancedEnchantColors.useAdvancedColors")
             .m("inventory.customWardrobe.enabled", "inventory.customWardrobe.enabled")
             .m("inventory.chocolateFactory.timeTowerWarning", "events.chocolateFactory.timeTowerWarning")
             .same("inventory.itemPickupLog.", "inventory.itemPickupLog.", "enabled", "compactLines", "shorten", "shards",
@@ -165,18 +165,16 @@ public final class ModImportSources {
             .m("event.jerry.highlightJerries", "events.winter.highlightJerries")
             .m("event.jerry.lineJerries", "events.winter.lineJerries")
             .m("event.spook.primalFearTimer", "events.spook.primalFearTimer")
-            .same("event.carnival.zombieShootout.", "events.carnival.zombieShootout.", "enabled", "highestOnly")
+            .same("event.carnival.zombieShootout.", "events.carnival.zombieShootout.", "enabled", "highestOnly", "lampTimer")
+            .m("event.carnival.zombieShootout.coloredLines", "events.carnival.zombieShootout.lampLine")
+            .m("event.carnival.doubleClickToStart", "events.carnival.quickStart")
+            .same("event.carnival.fruitDigging.", "events.carnival.fruitDigging.", "enabled")
             .m("event.feast.fetchAutomatically", "events.harvestFeast.fetchAutomatically")
-            .same("skillProgress.", "skills.", "skillProgressBarConfig.useTexturedBar", "skillProgressBarConfig.useChroma",
-                "overflowConfig.enableInDisplay", "overflowConfig.enableInAllDisplay", "overflowConfig.enableInEtaDisplay",
-                "overflowConfig.enableInProgressBar", "overflowConfig.enableInSkillMenuAsStackSize",
-                "overflowConfig.enableInSkillMenuTooltip", "overflowConfig.enableInChat",
-                "customGoalConfig.enableInDisplay", "customGoalConfig.enableInAllDisplay", "customGoalConfig.enableInETADisplay",
-                "customGoalConfig.enableInProgressBar", "customGoalConfig.enableInSkillMenuTooltip", "customGoalConfig.enableInChat")
+            .same("skillProgress.", "skills.", "skillProgressBarConfig.useTexturedBar", "skillProgressBarConfig.useChroma")
+            .m("skillProgress.overflowConfig.enableInDisplay", "skills.overflowLevels")
+            .m("skillProgress.customGoalConfig.enableInDisplay", "skills.customGoals")
             .same("chat.filterType.stashMessages.", "chat.stashMessages.", "enabled", "hideDuplicateWarning.enabled",
                 "hideDuplicateWarning.worldChangeReset", "hideAddedMessages", "useViewStash")
-            .m("chat.filterType.warping", "chat.filters.warping")
-            .m("chat.filterType.watchDog", "chat.filters.watchdog")
             .m("chat.rareDropMessages.petRarity", "chat.petRarity")
             .m("chat.copyChat", "chat.copyChat.enabled")
             .m("chat.compactBestiaryMessage", "chat.compactBestiary")
@@ -185,7 +183,7 @@ public final class ModImportSources {
             .same("misc.commands.tabComplete.", "chat.commandAutofill.", "warps", "friends", "party", "guild", "vipVisits",
                 "gfsSack", "showItem")
             .m("misc.autoJoinSkyblock", "misc.autoJoinSkyblock")
-            .m("misc.hideExplosions", "misc.random.hideExplosions")
+            .m("misc.hideExplosions", "misc.visualTweaks.hideExplosions")
             .m("misc.hideFireOverlay", "misc.visualTweaks.hideFireOverlay")
             .add();
 
@@ -197,7 +195,7 @@ public final class ModImportSources {
             .m("general.itemTooltip.enableMuseumInfo", "inventory.collectionTooltips.museum")
             .m("general.itemTooltip.enableStackingEnchantProgress", "inventory.enchantParsing.stackingEnchantProgress")
             .m("general.itemInfoDisplay.itemRarityBackgrounds", "inventory.itemRarity.enabled")
-            .m("uiAndVisuals.itemCooldown.enableItemCooldowns", "inventory.itemCooldowns.enabled")
+            .m("uiAndVisuals.itemCooldown.enableItemCooldowns", "inventory.cooldowns.items.enabled")
             .m("uiAndVisuals.storageOverlay.enabled", "inventory.storageOverlaySettings.enabled")
             .m("uiAndVisuals.showCustomizeButton", "inventory.itemCustom.showCustomizeButton")
             .m("uiAndVisuals.radialMenu.enabled", "gui.radialMenu.enabled")
@@ -261,9 +259,9 @@ public final class ModImportSources {
             .m("mining.glacite.enableCorpseFinder", "mining.glaciteMineshaft.corpseFinder")
             .m("mining.glacite.enableCorpseProfitTracker", "mining.glaciteMineshaft.corpseProfit")
             .m("mining.enableDrillFuel", "mining.features.drillFuelHud")
-            .m("farming.pestHighlighter.enabled", "farming.pestHighlight.enabled")
-            .m("farming.mouseLock.lockMouseTool", "farming.mouseLock.enabled")
-            .m("farming.mouseLock.lockMouseGroundOnly", "farming.mouseLock.groundOnly")
+            .m("farming.pestHighlighter.enabled", "farming.pests.highlight.enabled")
+            .m("farming.mouseLock.lockMouseTool", "inventory.mouseLock.enabled")
+            .m("farming.mouseLock.lockMouseGroundOnly", "inventory.mouseLock.groundOnly")
             .m("hunting.moongladeMobs.highlightHideonleaf", "hunting.mobHighlight.hideonleaf.enabled")
             .m("hunting.torrhusMobs.highlightHideonsun", "hunting.mobHighlight.hideonsun.enabled")
             .m("slayers.bossSpawnAlert", "slayers.bossSpawnAlert.enabled")
@@ -283,9 +281,9 @@ public final class ModImportSources {
             .m("etherwarpOverlay.enabled", "misc.etherwarpOverlay.enabled")
             .m("partyCommands.enabled", "misc.partyCommands.enabled")
             .m("chatRules.enabled", "chat.chatRules.enabled")
-            .m("chatWaypoints.enabled", "chat.social.chatWaypoints")
+            .m("chatWaypoints.enabled", "misc.waypoints.chat")
             .m("disconnectFix.enabled", "misc.visualTweaks.disconnectFix")
-            .m("mouseLock.enabled", "farming.mouseLock.enabled")
+            .m("mouseLock.enabled", "inventory.mouseLock.enabled")
             .m("shardTracker.enabled", "hunting.shardTracker.enabled")
             .m("invisibugHighlight.enabled", "hunting.mobHighlight.invisibug.enabled")
             .m("cocoonAlert.enabled", "combat.cocoonAlert.enabled")
@@ -318,7 +316,7 @@ public final class ModImportSources {
             .m("Arrow Align/enabled", "dungeons.f7.terminals.arrowAlign")
             .m("Simon Says/enabled", "dungeons.f7.terminals.simonSays")
             .m("Terminal Solver/enabled", "dungeons.f7.terminals.enabled")
-            .m("Terminal Times/enabled", "dungeons.timers.terminalTimers.enabled")
+            .m("Terminal Times/enabled", "dungeons.f7.terminalTimers.enabled")
             .m("Leap Menu/enabled", "dungeons.leapMenu.enabled")
             .m("Terracotta Timer/enabled", "dungeons.terracottaTimer")
             .m("Door Highlight/enabled", "dungeons.secrets.doorHighlight")
@@ -327,7 +325,7 @@ public final class ModImportSources {
             .m("Tick Timers/enabled", "dungeons.timers.tickTimers")
             .m("Splits/enabled", "dungeons.timers.splits")
             .m("Mage Beam/enabled", "dungeons.mageBeam.enabled")
-            .m("Ragnarock/enabled", "dungeons.timers.ragAxe.enabled")
+            .m("Ragnarock/enabled", "inventory.cooldowns.ragAxe.enabled")
             .m("Croesus/enabled", "dungeons.chestProfit.croesusSolver")
             .m("Pre-Spot Alert/enabled", "crimsonIsle.kuudra.preSpotAlert")
             .m("Build Helper/enabled", "crimsonIsle.kuudra.buildHud")
@@ -350,7 +348,7 @@ public final class ModImportSources {
             .m("config/Tick Timers/enabled", "dungeons.timers.tickTimers")
             .m("config/Run Splits/enabled", "dungeons.timers.splits")
             .m("config/Mage Beam/enabled", "dungeons.mageBeam.enabled")
-            .m("config/Ragnarock/enabled", "dungeons.timers.ragAxe.enabled")
+            .m("config/Ragnarock/enabled", "inventory.cooldowns.ragAxe.enabled")
             .m("config/Mask Timers/enabled", "dungeons.timers.maskTimers")
             .m("config/Score Calculator/enabled", "dungeons.score.display")
             .m("config/Star Mob ESP/enabled", "dungeons.mobs.starredMobs")
@@ -406,9 +404,9 @@ public final class ModImportSources {
             .m("config.copyChat", "chat.copyChat.enabled")
             .m("config.compactChat", "chat.compactChat")
             .m("config.chatEmotes", "chat.chatEmotes")
-            .m("config.chatWaypoint", "chat.social.chatWaypoints")
+            .m("config.chatWaypoint", "misc.waypoints.chat")
             .m("config.partyCommands", "misc.partyCommands.enabled")
-            .m("config.speedDisplay", "gui.speedDisplay.enabled")
+            .m("config.speedDisplay", "gui.statusBars.speedNumber")
             .m("config.hideEntityFire", "misc.visualTweaks.hideEntityFire")
             .m("config.removeFireOverlay", "misc.visualTweaks.hideFireOverlay")
             .m("config.removeLightning", "misc.visualTweaks.hideLightning")
@@ -427,7 +425,7 @@ public final class ModImportSources {
             .m("features/ENCHANTMENT_LORE_PARSING/value", "inventory.enchantParsing.colorParsing")
             .m("features/ENCHANTMENT_LORE_PARSING/settings/HIDE_VANILLA_ENCHANTS", "inventory.enchantParsing.hideVanillaEnchants")
             .m("features/ITEM_PICKUP_LOG/value", "inventory.itemPickupLog.enabled")
-            .m("features/SHOW_ITEM_COOLDOWNS/value", "inventory.itemCooldowns.enabled")
+            .m("features/SHOW_ITEM_COOLDOWNS/value", "inventory.cooldowns.items.enabled")
             .m("features/COMPACT_TAB_LIST/value", "gui.tabListExtras.compact")
             .m("features/FETCHUR_TODAY/value", "mining.dwarvenSolvers.fetchur")
             .m("features/DUNGEONS_MAP_DISPLAY/value", "dungeons.map.enabled")
@@ -448,7 +446,6 @@ public final class ModImportSources {
             .m("mining.puzzlerSolver", "mining.dwarvenSolvers.puzzler")
             .m("mining.metalDetectorSolver", "mining.dwarvenSolvers.metalDetector")
             .m("foraging.galatea.muteThePhantoms", "foraging.extras.mutePhantoms")
-            .m("misc.revertMasterStars", "inventory.revertMasterStars")
             .m("misc.hideLightning", "misc.visualTweaks.hideLightning")
             .m("misc.hideEntityFire", "misc.visualTweaks.hideEntityFire")
             .m("misc.totemAnimation", "combat.rareDrops.totemAnimation")
@@ -471,9 +468,9 @@ public final class ModImportSources {
             .m("Diana.shareRareMob", "events.diana.rareMobSharing")
             .m("Diana.mythosMobHp", "events.diana.mobHealth.enabled")
             .m("Diana.sphinxSolver", "events.diana.sphinxSolver")
-            .m("Diana.announceCocoon", "events.diana.drops.announceCocoon")
-            .m("Diana.sendSinceMessage", "events.diana.drops.sinceMessages")
-            .m("Diana.lootAnnouncerParty", "events.diana.drops.sendToParty")
+            .m("Diana.announceCocoon", "combat.rareDrops.diana.announceCocoon")
+            .m("Diana.sendSinceMessage", "combat.rareDrops.diana.sinceMessages")
+            .m("Diana.lootAnnouncerParty", "combat.rareDrops.diana.sendToParty")
             .m("Party Commands/warpCommand", "misc.partyCommands.warp")
             .m("Party Commands/allinviteCommand", "misc.partyCommands.allInvite")
             .m("Party Commands/transferCommand", "misc.partyCommands.transfer")

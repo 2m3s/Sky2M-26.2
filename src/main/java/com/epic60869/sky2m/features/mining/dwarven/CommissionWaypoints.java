@@ -4,7 +4,7 @@ import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
 import com.epic60869.sky2m.features.core.Sky2MWorldRender;
 import com.epic60869.sky2m.features.hunting.IslandGraph;
-import com.epic60869.sky2m.hud.Sky2MCommissionHud;
+import com.epic60869.sky2m.features.misc.hud.Sky2MCommissionHud;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;

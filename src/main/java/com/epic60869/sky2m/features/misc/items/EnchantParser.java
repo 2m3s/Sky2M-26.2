@@ -1,7 +1,9 @@
 package com.epic60869.sky2m.features.misc.items;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.config.Sky2MConfig;
-import com.epic60869.sky2m.nick.Sky2MNick;
+import com.epic60869.sky2m.features.misc.nick.Sky2MNick;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.SkyHanniRepo;
 import com.epic60869.sky2m.features.sbc.SbcItems;
@@ -40,11 +42,9 @@ import java.util.regex.Pattern;
  */
 public final class EnchantParser {
     /** The line contains only enchants (and what comes with them: commas, stacking numbers). */
-    private static final Pattern EXCLUSIVE = Pattern.compile(
-        "^(?:(?:§.)*[A-Za-z][A-Za-z '-]+ (?:[IVXLCDM]+|[0-9]+)(?:(?:§r)?, |$| (?:§r)?§8\\d{1,3}(?:[,.]\\d{1,3})*)[kKmMbB]?)+$");
-    private static final Pattern ENCHANT = Pattern.compile(
-        "(?<=^|, )(?:§.)*(?<enchant>[A-Za-z][A-Za-z '-]+) (?<levelNumeral>[IVXLCDM]+|[0-9]+)(?<stacking>(?:§r)?, |$| (?:§r)?§8\\d{1,3}(?:[,.]\\d{1,3})*[kKmMbB]?)");
-    private static final Pattern STACKING_NUMBER = Pattern.compile("[\\d,.kKmMbB]+$");
+    private static final RepoPattern EXCLUSIVE = RepoPattern.of("misc.items.EnchantParser.EXCLUSIVE", "^(?:(?:§.)*[A-Za-z][A-Za-z '-]+ (?:[IVXLCDM]+|[0-9]+)(?:(?:§r)?, |$| (?:§r)?§8\\d{1,3}(?:[,.]\\d{1,3})*)[kKmMbB]?)+$");
+    private static final RepoPattern ENCHANT = RepoPattern.of("misc.items.EnchantParser.ENCHANT", "(?<=^|, )(?:§.)*(?<enchant>[A-Za-z][A-Za-z '-]+) (?<levelNumeral>[IVXLCDM]+|[0-9]+)(?<stacking>(?:§r)?, |$| (?:§r)?§8\\d{1,3}(?:[,.]\\d{1,3})*[kKmMbB]?)");
+    private static final RepoPattern STACKING_NUMBER = RepoPattern.of("misc.items.EnchantParser.STACKING_NUMBER", "[\\d,.kKmMbB]+$");
 
     private static volatile Repo repo = new Repo(Map.of(), Map.of(), Map.of());
 
@@ -283,9 +283,41 @@ public final class EnchantParser {
         EnchantParsingConfig.Advanced a = c.advancedEnchantColors;
         return c.colorParsing + "|" + c.format + "|" + c.ultimateEnchantColor + "|" + c.perfectEnchantColor + "|" + c.boldPerfectEnchant
             + "|" + c.greatEnchantColor + "|" + c.goodEnchantColor + "|" + c.poorEnchantColor + "|" + c.hideEnchantDescriptions
-            + "|" + c.stackingEnchantProgress + "|" + a.useAdvancedUltimateColor + a.advancedUltimateColor + a.useAdvancedPerfectColor
-            + a.advancedPerfectColor + a.useAdvancedGreatColor + a.advancedGreatColor + a.useAdvancedGoodColor + a.advancedGoodColor
-            + a.useAdvancedPoorColor + a.advancedPoorColor;
+            + "|" + c.stackingEnchantProgress + "|" + a.useAdvancedColors + a.advancedUltimateColor
+            + a.advancedPerfectColor + a.advancedGreatColor + a.advancedGoodColor + a.advancedPoorColor;
+    }
+
+    /**
+     * A book's price id as its enchant's current name and level: ENCHANTMENT_MAGMARIZER_6 is "§9Pyroclasm 6" (Hypixel
+     * renamed Magmarizer), ENCHANTMENT_ULTIMATE_WISE_5 "§d§lUltimate Wise 5". Null if {@code id} isn't a book.
+     */
+    public static String bookName(String id) {
+        if (id == null || !id.startsWith("ENCHANTMENT_")) return null;
+        int last = id.lastIndexOf('_');
+        if (last <= "ENCHANTMENT_".length()) return null;
+        String nbt = id.substring("ENCHANTMENT_".length(), last).toLowerCase(Locale.ROOT);
+        String level = id.substring(last + 1);
+        if (!level.chars().allMatch(Character::isDigit)) return null;
+        Repo r = repo;
+        Enchant found = null;
+        for (Map<String, Enchant> section : List.of(r.normal(), r.ultimate(), r.stacking())) {
+            for (Enchant e : section.values()) {
+                if (e.nbtName.equalsIgnoreCase(nbt)) {
+                    found = e;
+                    break;
+                }
+            }
+            if (found != null) break;
+        }
+        boolean ultimate = found != null ? found.kind == Kind.ULTIMATE : nbt.startsWith("ultimate_");
+        String name;
+        if (found != null && !found.loreName.isEmpty()) name = found.loreName;
+        else {
+            StringBuilder b = new StringBuilder();
+            for (String w : nbt.split("_")) if (!w.isEmpty()) b.append(b.isEmpty() ? "" : " ").append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+            name = b.toString();
+        }
+        return (ultimate ? "§d§l" : "§9") + name + " " + level;
     }
 
     static int roman(String numeral) {
@@ -380,7 +412,7 @@ public final class EnchantParser {
             EnchantParsingConfig config = config();
             EnchantParsingConfig.Advanced advanced = config.advancedEnchantColors;
             if (kind == Kind.ULTIMATE) {
-                if (advanced.useAdvancedUltimateColor) return styled(text, null, advanced.advancedUltimateColor, true);
+                if (advanced.useAdvancedColors) return styled(text, null, advanced.advancedUltimateColor, true);
                 return styled(text, config.ultimateEnchantColor, null, true);
             }
 
@@ -390,16 +422,16 @@ public final class EnchantParser {
                 perfect = true;
             }
             if (perfect) {
-                if (advanced.useAdvancedPerfectColor) return styled(text, null, advanced.advancedPerfectColor, config.boldPerfectEnchant);
+                if (advanced.useAdvancedColors) return styled(text, null, advanced.advancedPerfectColor, config.boldPerfectEnchant);
                 return styled(text, config.perfectEnchantColor, null, config.boldPerfectEnchant);
             }
             if (level > goodLevel) {
-                return advanced.useAdvancedGreatColor ? styled(text, null, advanced.advancedGreatColor, false) : styled(text, config.greatEnchantColor, null, false);
+                return advanced.useAdvancedColors ? styled(text, null, advanced.advancedGreatColor, false) : styled(text, config.greatEnchantColor, null, false);
             }
             if (level == goodLevel) {
-                return advanced.useAdvancedGoodColor ? styled(text, null, advanced.advancedGoodColor, false) : styled(text, config.goodEnchantColor, null, false);
+                return advanced.useAdvancedColors ? styled(text, null, advanced.advancedGoodColor, false) : styled(text, config.goodEnchantColor, null, false);
             }
-            return advanced.useAdvancedPoorColor ? styled(text, null, advanced.advancedPoorColor, false) : styled(text, config.poorEnchantColor, null, false);
+            return advanced.useAdvancedColors ? styled(text, null, advanced.advancedPoorColor, false) : styled(text, config.poorEnchantColor, null, false);
         }
 
         String progressString(CompoundTag custom) {

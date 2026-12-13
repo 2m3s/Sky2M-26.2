@@ -10,34 +10,34 @@ import net.minecraft.network.chat.Component;
 import com.mojang.brigadier.arguments.StringArgumentType;
 
 import java.nio.file.Path;
-import com.epic60869.sky2m.chat.Sky2MAliases;
-import com.epic60869.sky2m.chat.Sky2MCurrentChat;
-import com.epic60869.sky2m.chat.Sky2MGlobalChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MAliases;
+import com.epic60869.sky2m.features.misc.chat.Sky2MCurrentChat;
+import com.epic60869.sky2m.features.misc.chat.Sky2MGlobalChat;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.config.Sky2MConfigCode;
 import com.epic60869.sky2m.config.Sky2MSetup;
-import com.epic60869.sky2m.debug.Sky2MDebug;
-import com.epic60869.sky2m.debug.Sky2MModOverlap;
-import com.epic60869.sky2m.debug.Sky2MSelfTest;
-import com.epic60869.sky2m.fun.Sky2MFoxy;
-import com.epic60869.sky2m.fun.Sky2MFoxyScare;
+import com.epic60869.sky2m.features.core.debug.Sky2MDebug;
+import com.epic60869.sky2m.features.core.debug.Sky2MModOverlap;
+import com.epic60869.sky2m.features.core.debug.Sky2MSelfTest;
+import com.epic60869.sky2m.features.misc.fun.Sky2MFoxy;
+import com.epic60869.sky2m.features.misc.fun.Sky2MFoxyScare;
 import com.epic60869.sky2m.gui.Sky2MHudEditorScreen;
 import com.epic60869.sky2m.gui.Sky2MNotesScreen;
 import com.epic60869.sky2m.gui.Sky2MStorageSearchScreen;
-import com.epic60869.sky2m.hud.Sky2MCommissionHud;
-import com.epic60869.sky2m.hud.Sky2MHealth;
-import com.epic60869.sky2m.hud.Sky2MRngHud;
+import com.epic60869.sky2m.features.misc.hud.Sky2MCommissionHud;
+import com.epic60869.sky2m.features.misc.hud.Sky2MHealth;
+import com.epic60869.sky2m.features.misc.hud.Sky2MRngHud;
 import com.epic60869.sky2m.input.Sky2MKeyMappings;
 import com.epic60869.sky2m.input.Sky2MMouseLock;
 import com.epic60869.sky2m.input.Sky2MMouseReset;
 import com.epic60869.sky2m.input.Sky2MToggleCommands;
-import com.epic60869.sky2m.items.Sky2MDyeSync;
-import com.epic60869.sky2m.items.Sky2MStorageSearch;
-import com.epic60869.sky2m.misc.Sky2MCustom;
-import com.epic60869.sky2m.misc.Sky2MNopoFeatures;
-import com.epic60869.sky2m.misc.Sky2MTabWidgetManager;
-import com.epic60869.sky2m.nick.Sky2MNick;
-import com.epic60869.sky2m.nick.Sky2MNickCommand;
+import com.epic60869.sky2m.features.misc.items.Sky2MDyeSync;
+import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
+import com.epic60869.sky2m.features.misc.Sky2MCustom;
+import com.epic60869.sky2m.features.misc.Sky2MNopoFeatures;
+import com.epic60869.sky2m.features.misc.Sky2MTabWidgetManager;
+import com.epic60869.sky2m.features.misc.nick.Sky2MNick;
+import com.epic60869.sky2m.features.misc.nick.Sky2MNickCommand;
 import com.epic60869.sky2m.price.Sky2MCraftHelper;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.epic60869.sky2m.price.Sky2MRecipeCommand;
@@ -47,12 +47,12 @@ import com.epic60869.sky2m.social.Sky2MPlayerNotes;
 import com.epic60869.sky2m.social.Sky2MProfiles;
 import com.epic60869.sky2m.social.Sky2MRivals;
 import com.epic60869.sky2m.social.Sky2MStaff;
-import com.epic60869.sky2m.tools.RngHud;
-import com.epic60869.sky2m.tools.Sky2MCalculator;
-import com.epic60869.sky2m.tools.Sky2MDateCalculator;
-import com.epic60869.sky2m.update.Sky2MChangelog;
-import com.epic60869.sky2m.update.Sky2MUpdateChecker;
-import com.epic60869.sky2m.update.Sky2MWhatsNew;
+import com.epic60869.sky2m.features.misc.tools.RngHud;
+import com.epic60869.sky2m.features.misc.tools.Sky2MCalculator;
+import com.epic60869.sky2m.features.misc.tools.Sky2MDateCalculator;
+import com.epic60869.sky2m.features.core.update.Sky2MChangelog;
+import com.epic60869.sky2m.features.core.update.Sky2MUpdateChecker;
+import com.epic60869.sky2m.features.core.update.Sky2MWhatsNew;
 
 public final class Sky2MMod implements ClientModInitializer {
 
@@ -81,6 +81,9 @@ public final class Sky2MMod implements ClientModInitializer {
         Minecraft minecraft = Minecraft.getInstance();
         Path configDir = minecraft.gameDirectory.toPath().resolve("config");
         config = Sky2MConfig.load(configDir.resolve("sky2m-mod.json"));
+        // Sky2M-REPO's pattern and table replacements: ones made before they arrive are updated, later ones start with them.
+        com.epic60869.sky2m.features.core.RepoPattern.init(); lap("RepoPattern.init");
+        com.epic60869.sky2m.features.core.RepoTable.init(); lap("RepoTable.init");
         // Register key mappings during client initialization, before GameOptions is initialized.
         Sky2MKeyMappings.init(); lap("Sky2MKeyMappings.init");
         Sky2MRecipeCommand.init(); lap("Sky2MRecipeCommand.init");
@@ -111,6 +114,7 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.combat.CombatFeatures.init(); lap("CombatFeatures.init");
         com.epic60869.sky2m.features.combat.CocoonTracker.init(); lap("CocoonTracker.init");
         com.epic60869.sky2m.features.misc.visual.CustomFonts.init(); lap("CustomFonts.init");
+        com.epic60869.sky2m.features.misc.visual.CustomSky.init(); lap("CustomSky.init");
         com.epic60869.sky2m.features.combat.BestiaryOverlay.init(); lap("BestiaryOverlay.init");
         com.epic60869.sky2m.features.combat.ZealotCounter.init(configDir); lap("ZealotCounter.init");
         com.epic60869.sky2m.features.combat.DianaRareMobs.init(); lap("DianaRareMobs.init");
@@ -128,6 +132,7 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.slayer.SlayerFeatures.init(); lap("SlayerFeatures.init");
         com.epic60869.sky2m.features.slayer.SlayerQuestWarning.init(); lap("SlayerQuestWarning.init");
         com.epic60869.sky2m.features.slayer.EndermanSlayer.init(); lap("EndermanSlayer.init");
+        com.epic60869.sky2m.features.slayer.SvenPackmaster.init(); lap("SvenPackmaster.init");
         com.epic60869.sky2m.features.slayer.BlazeSlayer.init(); lap("BlazeSlayer.init");
         com.epic60869.sky2m.features.slayer.RngMeterValue.init(); lap("RngMeterValue.init");
         com.epic60869.sky2m.features.slayer.SlayerRngMeterDisplay.init(configDir); lap("SlayerRngMeterDisplay.init");
@@ -143,6 +148,8 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.dungeons.SecretChime.init(); lap("SecretChime.init");
         com.epic60869.sky2m.features.mining.MiningFeatures.init(); lap("MiningFeatures.init");
         com.epic60869.sky2m.features.mining.CrystalHollowsWaypoints.init(); lap("CrystalHollowsWaypoints.init");
+        com.epic60869.sky2m.features.mining.WishingCompassSolver.init(); lap("WishingCompassSolver.init");
+        com.epic60869.sky2m.features.mining.CrystalHollowsWalls.init(); lap("CrystalHollowsWalls.init");
         com.epic60869.sky2m.features.mining.MiningEventHighlight.init(); lap("MiningEventHighlight.init");
         com.epic60869.sky2m.features.mining.PickaxeAbility.init(); lap("PickaxeAbility.init");
         com.epic60869.sky2m.features.mining.DrillFuel.init(); lap("DrillFuel.init");
@@ -196,18 +203,16 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.misc.system.ServerInfo.init(); lap("ServerInfo.init");
         com.epic60869.sky2m.features.misc.visual.HideStatusEffects.init(); lap("HideStatusEffects.init");
         com.epic60869.sky2m.features.misc.system.KeepTerrainLoaded.init(configDir); lap("KeepTerrainLoaded.init");
-        com.epic60869.sky2m.features.misc.visual.Trail.init(); lap("Trail.init");
         com.epic60869.sky2m.features.misc.clips.Clips.init(); lap("Clips.init");
         com.epic60869.sky2m.features.misc.gif.GifPlayer.init(); lap("GifPlayer.init");
-        com.epic60869.sky2m.features.misc.gif.DvdScreensaver.init(); lap("DvdScreensaver.init");
         com.epic60869.sky2m.features.misc.crosshair.CustomCrosshair.init(); lap("CustomCrosshair.init");
         com.epic60869.sky2m.features.misc.items.InventoryHud.init(); lap("InventoryHud.init");
         com.epic60869.sky2m.features.misc.items.ItemPickupLog.init(); lap("ItemPickupLog.init");
         com.epic60869.sky2m.features.misc.items.ItemOrigin.init(); lap("ItemOrigin.init");
         com.epic60869.sky2m.features.misc.items.UpgradeAdvisor.init(); lap("UpgradeAdvisor.init");
         com.epic60869.sky2m.features.misc.chat.PetDropRarity.init(); lap("PetDropRarity.init");
-        com.epic60869.sky2m.features.misc.chat.ChatTranslator.init(); lap("ChatTranslator.init");
         com.epic60869.sky2m.features.profileviewer.ProfileViewer.init(); lap("ProfileViewer.init");
+        com.epic60869.sky2m.features.profileviewer.PetHeads.init(configDir); lap("PetHeads.init");
         com.epic60869.sky2m.features.misc.system.SearchOverlay.register(); lap("SearchOverlay.register");
         com.epic60869.sky2m.features.itemlist.ItemList.init(); lap("ItemList.init");
         com.epic60869.sky2m.features.slayer.SlayerTargetHighlight.init(); lap("SlayerTargetHighlight.init");
@@ -238,6 +243,7 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.tracker.BestFloor.init(); lap("BestFloor.init");
         com.epic60869.sky2m.features.misc.system.Sky2MTimer.init(); lap("Sky2MTimer.init");
         com.epic60869.sky2m.features.tracker.DungeonDropTracker.init(); lap("DungeonDropTracker.init");
+        com.epic60869.sky2m.features.tracker.TrackerHub.init(); lap("TrackerHub.init");
         com.epic60869.sky2m.features.tracker.RngTracker.init(); lap("RngTracker.init");
         com.epic60869.sky2m.features.misc.system.KeybindSheetScreen.register(); lap("KeybindSheetScreen.register");
         com.epic60869.sky2m.features.misc.social.ScreenshotGallery.register(); lap("ScreenshotGallery.register");
@@ -260,6 +266,7 @@ public final class Sky2MMod implements ClientModInitializer {
         Sky2MCurrentChat.init(configDir); lap("Sky2MCurrentChat.init");
         Sky2MPriceTooltip.init(); lap("Sky2MPriceTooltip.init");
         com.epic60869.sky2m.features.misc.items.MuseumTooltip.init(configDir); lap("MuseumTooltip.init");
+        com.epic60869.sky2m.features.misc.items.PetMaxProgress.init(); lap("PetMaxProgress.init");
         com.epic60869.sky2m.features.misc.items.AccessoryTooltip.init(configDir); lap("AccessoryTooltip.init");
         // /s2 mp: missing accessories, cheapest Magical Power first (uses the Accessory Bag pages read above).
         com.epic60869.sky2m.features.misc.items.MissingAccessories.init(configDir); lap("MissingAccessories.init");
@@ -306,6 +313,7 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.mining.OrderedWaypoints.init(configDir); lap("OrderedWaypoints.init");
         com.epic60869.sky2m.features.slayer.VoidgloomLasers.init(); lap("VoidgloomLasers.init");
         com.epic60869.sky2m.features.combat.DamageNumbers.init(); lap("DamageNumbers.init");
+        com.epic60869.sky2m.features.combat.RendDamage.init(); lap("RendDamage.init");
         com.epic60869.sky2m.features.combat.extra.CombatExtras.init(configDir); lap("CombatExtras.init");
         com.epic60869.sky2m.features.combat.LowStats.init(); lap("LowStats.init");
         com.epic60869.sky2m.features.combat.ArmorStacks.init(); lap("ArmorStacks.init");
@@ -315,7 +323,6 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.misc.system.NetworthHistory.init(configDir); lap("NetworthHistory.init");
         com.epic60869.sky2m.features.misc.items.SackValueHistory.init(configDir); lap("SackValueHistory.init");
         com.epic60869.sky2m.features.misc.items.ItemQuality.init(); lap("ItemQuality.init");
-        com.epic60869.sky2m.features.misc.chat.ChatFilters.init(); lap("ChatFilters.init");
         com.epic60869.sky2m.features.misc.chat.SpamFilters.init(); lap("SpamFilters.init");
         com.epic60869.sky2m.features.misc.chat.SideChat.init(); lap("SideChat.init");
         com.epic60869.sky2m.features.qol.ChatRules.init(); lap("ChatRules.init");

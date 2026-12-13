@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.nick.Sky2MNick;
+import com.epic60869.sky2m.features.misc.nick.Sky2MNick;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.ARGB;
 import org.spongepowered.asm.mixin.Final;

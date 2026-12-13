@@ -39,6 +39,7 @@ public final class RepoItems {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final String NEU_REPO = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/";
 	private static final String SKYHANNI_REPO = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/";
+	private static final String SKY2M_REPO = "https://raw.githubusercontent.com/2m3s/Sky2M-REPO/live/";
 	private static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
 	private static final Map<String, RepoItem> ITEMS = new LinkedHashMap<>();
@@ -49,7 +50,7 @@ public final class RepoItems {
 	private static final List<Runnable> AFTER_ITEMS_LOADED = new ArrayList<>();
 	private static volatile boolean itemsLoaded;
 
-	private record RepoItem(String id, String name, Item item, @Nullable String texture, @Nullable String itemModel, @Nullable String tier) {}
+	private record RepoItem(String id, String name, Item item, @Nullable String texture, @Nullable String itemModel, @Nullable String tier, int colour) {}
 
 	/** A SkyBlock player head, without creating an item stack. */
 	public record Head(String id, String name, String texture) {}
@@ -94,6 +95,11 @@ public final class RepoItems {
 
 	public static String neuRepoFile(String path) throws IOException, InterruptedException {
 		return fetch(NEU_REPO + path);
+	}
+
+	/** A file from Sky2M's own repo (https://github.com/2m3s/Sky2M-REPO, e.g. "constants/Carnival.json"). Blocking. */
+	public static String sky2mRepoFile(String path) throws IOException, InterruptedException {
+		return fetch(SKY2M_REPO + path);
 	}
 
 	/** A file from SkyHanni's repo (e.g. "constants/Garden.json"). Blocking. */
@@ -330,6 +336,20 @@ public final class RepoItems {
 		return stack;
 	}
 
+	/** "255,0,0" as 0xFF0000; -1 when missing or not a colour. */
+	private static int colour(@Nullable JsonElement value) {
+		if (value == null || !value.isJsonPrimitive()) return -1;
+		String[] parts = value.getAsString().split(",");
+		if (parts.length != 3) return -1;
+		try {
+			int rgb = 0;
+			for (String p : parts) rgb = rgb << 8 | Math.clamp(Integer.parseInt(p.trim()), 0, 255);
+			return rgb;
+		} catch (NumberFormatException e) {
+			return -1;
+		}
+	}
+
 	private static ItemStack createStack(RepoItem repoItem) {
 		Identifier model = repoItem.itemModel() == null ? null : Identifier.tryParse(repoItem.itemModel());
 		// Newer items have no vanilla material, only Hypixel's model: draw them as paper rather than a barrier.
@@ -337,6 +357,8 @@ public final class RepoItems {
 		ItemStack stack = repoItem.texture() != null ? Compat.createSkull(repoItem.texture()) : new ItemStack(base);
 		// Newer items are paper with Hypixel's model on top; use the model when it's loaded (Hypixel's pack, or vanilla).
 		if (model != null && repoItem.texture() == null && hasItemModel(model)) stack.set(DataComponents.ITEM_MODEL, model);
+		// Leather armour's dye (Hypixel's "color": "R,G,B").
+		if (repoItem.colour() >= 0) stack.set(DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(repoItem.colour()));
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(repoItem.name()));
 		CompoundTag tag = new CompoundTag();
 		tag.putString("id", repoItem.id());
@@ -358,7 +380,7 @@ public final class RepoItems {
 				String texture = skinTexture(item.get("skin"));
 				String itemModel = item.has("item_model") ? item.get("item_model").getAsString() : null;
 				String tier = item.has("tier") ? item.get("tier").getAsString() : null;
-				loaded.put(id, new RepoItem(id, name, material(material, durability), texture, itemModel, tier));
+				loaded.put(id, new RepoItem(id, name, material(material, durability), texture, itemModel, tier, colour(item.get("color"))));
 				if (item.has("upgrade_costs")) {
 					loadedStarable.add(id);
 					if (item.get("upgrade_costs").isJsonArray()) loadedStarCosts.put(id, item.getAsJsonArray("upgrade_costs"));

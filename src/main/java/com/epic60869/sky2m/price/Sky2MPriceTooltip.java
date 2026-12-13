@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.price;
 
+import com.epic60869.sky2m.features.core.RepoPattern;
+
 import com.epic60869.sky2m.custom.util.Compat;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -26,8 +28,8 @@ import com.epic60869.sky2m.config.Sky2MConfig;
  */
 public final class Sky2MPriceTooltip {
     /** "Stored: 1,234/2,240" on items in the Sacks menu. */
-    private static final Pattern SACK_STORED = Pattern.compile("^Stored: ([\\d,]+)/");
-    private static final Pattern PET_LEVEL = Pattern.compile("\\[Lvl (\\d+)]");
+    private static final RepoPattern SACK_STORED = RepoPattern.of("price.Sky2MPriceTooltip.SACK_STORED", "^Stored: ([\\d,]+)/");
+    private static final RepoPattern PET_LEVEL = RepoPattern.of("price.Sky2MPriceTooltip.PET_LEVEL", "\\[Lvl (\\d+)]");
 
     /** NPC sell prices, built from {@link PriceService}'s item list (the same data Skyblocker's NPC price tooltip uses). */
     private static volatile Map<String, Double> npcPrices = Map.of();
@@ -89,10 +91,10 @@ public final class Sky2MPriceTooltip {
         }
     }
 
-    private static final Pattern LISTING_PRICE = Pattern.compile("^(?:Buy it now|Starting bid|Top bid|Item price): ([\\d,]+) coins");
-    private static final Pattern PET_TIER = Pattern.compile("^(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC)\\b");
+    private static final RepoPattern LISTING_PRICE = RepoPattern.of("price.Sky2MPriceTooltip.LISTING_PRICE", "^(?:Buy it now|Starting bid|Top bid|Item price): ([\\d,]+) coins");
+    private static final RepoPattern PET_TIER = RepoPattern.of("price.Sky2MPriceTooltip.PET_TIER", "^(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC)\\b");
     private static final java.util.List<String> TIERS = java.util.List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
-    private static final Pattern BAZAAR_ORDER_PREFIX = Pattern.compile("^(?:BUY|SELL) ");
+    private static final RepoPattern BAZAAR_ORDER_PREFIX = RepoPattern.of("price.Sky2MPriceTooltip.BAZAAR_ORDER_PREFIX", "^(?:BUY|SELL) ");
     private static volatile Map<String, String> namesToIds;
     private static volatile Object namesFor;
 
@@ -309,27 +311,27 @@ public final class Sky2MPriceTooltip {
             }
         }
         int count = Math.max(1, stack.getCount());
+        // For a sack in the Sacks menu, price everything stored in it.
+        int amount = count;
+        for (Component line : lines) {
+            Matcher m = SACK_STORED.matcher(ChatFormatting.stripFormatting(line.getString()).trim());
+            if (m.find()) {
+                amount = Math.max(1, Integer.parseInt(m.group(1).replace(",", "")));
+                break;
+            }
+        }
 
         // Order: NPC sell price, then auction prices, or for bazaar items (not on the auction house) the bazaar
         // insta-buy and insta-sell price in their place.
         if (config.npcPrice) {
             Double price = npcPrices.get(id);
-            if (price != null) lines.add(line("NPC Sell Price: ", ChatFormatting.YELLOW, price, count));
+            if (price != null) lines.add(line("NPC Sell Price: ", ChatFormatting.YELLOW, price, amount));
         }
         boolean onAuctionHouse = lowestBins().containsKey(apiId) || threeDayAverage().containsKey(apiId) || PriceHistory.get(apiId) != null;
         if (!onAuctionHouse && bazaarBuy().containsKey(apiId)) {
             if (!config.bazaar && !config.lowestBin && !config.threeDayAverage) {
                 Sky2MRecipeCost.addLines(config, id, apiId, count, lines);
                 return;
-            }
-            // For a sack in the Sacks menu, price everything stored in it.
-            int amount = count;
-            for (Component line : lines) {
-                Matcher m = SACK_STORED.matcher(ChatFormatting.stripFormatting(line.getString()).trim());
-                if (m.find()) {
-                    amount = Math.max(1, Integer.parseInt(m.group(1).replace(",", "")));
-                    break;
-                }
             }
             Double buy = bazaarBuy().get(apiId), sell = bazaarSell().get(apiId);
             lines.add(buy == null || buy <= 0 ? noData("Bazaar Insta-Buy: ") : line("Bazaar Insta-Buy: ", ChatFormatting.GOLD, buy, amount));
