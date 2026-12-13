@@ -33,12 +33,21 @@ import java.util.regex.Pattern;
  * Mines of Divan Metal Detector solver, ported from SkyHanni's MetalDetectorSolver (hannibal002/SkyHanni, LGPL-2.1).
  * The treasure chests sit at fixed offsets from the barrier block next to the Jade crystal (the offsets are SkyHanni's
  * MetalDetectorChests repo constant); the detector's "TREASURE: 79.2m" action bar tells how far you are from the chest,
- * which narrows the possible offsets down until one is left.
+ * which narrows the possible offsets down until one is left. The middle is also found from the four "Keeper of ..."
+ * name tags, as Skyblocker does (hysky/Skyblocker, LGPL-3.0), which works from anywhere in the Mines, and three chest
+ * spots Skyblocker knows that SkyHanni's list is missing are added.
  */
 public final class MetalDetectorSolver {
     private static final RepoPattern TREASURE = RepoPattern.of("mining.dwarven.MetalDetectorSolver.TREASURE", "TREASURE: ([\\d,.]+)m");
     private static final RepoPattern FOUND = RepoPattern.of("mining.dwarven.MetalDetectorSolver.FOUND", "^You found .* with your Metal Detector!$");
     private static final Set<String> TOOLS = RepoTable.set("mining.dwarven.MetalDetectorSolver.TOOLS", Set.of("DWARVEN_LAPIS_SWORD", "DWARVEN_EMERALD_HAMMER", "DWARVEN_GOLD_HAMMER", "DWARVEN_DIAMOND_AXE"));
+
+    private static final Pattern KEEPER = Pattern.compile("Keeper of (Diamond|Lapis|Emerald|Gold)");
+    /** From a Keeper's name tag to the base barrier: Skyblocker's keeper offset to the middle, plus (5, 17, 5). */
+    private static final java.util.Map<String, int[]> KEEPER_TO_BASE = java.util.Map.of(
+        "Diamond", new int[]{38, 17, 8}, "Lapis", new int[]{-28, 17, 2}, "Emerald", new int[]{2, 17, 38}, "Gold", new int[]{8, 17, -28});
+    /** Chest spots in Skyblocker's list but not SkyHanni's, in SkyHanni's (negated, from the base) form. */
+    private static final List<int[]> EXTRA_OFFSETS = List.of(new int[]{46, 37, -17}, new int[]{-18, 39, -21}, new int[]{37, 38, 45});
 
     private static volatile List<int[]> offsets = List.of();
     private static final List<BlockPos> predicted = new CopyOnWriteArrayList<>();
@@ -57,6 +66,9 @@ public final class MetalDetectorSolver {
             for (JsonElement e : json.getAsJsonArray("locations")) {
                 String[] p = e.getAsString().split(":");
                 if (p.length == 3) list.add(new int[]{Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()), Integer.parseInt(p[2].trim())});
+            }
+            for (int[] extra : EXTRA_OFFSETS) {
+                if (list.stream().noneMatch(o -> java.util.Arrays.equals(o, extra))) list.add(extra);
             }
             offsets = list;
         });
@@ -112,8 +124,13 @@ public final class MetalDetectorSolver {
         } catch (NumberFormatException e) {
             return;
         }
-        if (base == null) findBase(mc);
-        if (base == null) return;
+        boolean searched = base == null && findBase(mc);
+        if (base == null) {
+            if (searched) {
+                say("Couldn't find the middle of the Mines of Divan yet. Walk towards the Jade Crystal.", ChatFormatting.YELLOW);
+            }
+            return;
+        }
 
         predicted.clear();
         for (int[] o : offsets) {
@@ -170,10 +187,21 @@ public final class MetalDetectorSolver {
         }
     }
 
-    /** Finds the quartz stairs with a barrier 13 blocks above, then the barrier with the highest x, y and z next to it. */
-    private static void findBase(Minecraft mc) {
+    /**
+     * Finds the base barrier from a Keeper's name tag, or else the quartz stairs with a barrier 13 blocks above and then
+     * the barrier with the highest x, y and z next to it.
+     */
+    private static boolean findBase(Minecraft mc) {
+        for (net.minecraft.world.entity.decoration.ArmorStand stand : mc.level.getEntitiesOfClass(
+                net.minecraft.world.entity.decoration.ArmorStand.class, mc.player.getBoundingBox().inflate(200), net.minecraft.world.entity.Entity::hasCustomName)) {
+            Matcher keeper = KEEPER.matcher(stand.getName().getString());
+            if (!keeper.find()) continue;
+            int[] o = KEEPER_TO_BASE.get(keeper.group(1));
+            base = stand.blockPosition().offset(o[0], o[1], o[2]);
+            return true;
+        }
         long now = System.currentTimeMillis();
-        if (now - lastSearchedForBase < 15_000) return;
+        if (now - lastSearchedForBase < 15_000) return false;
         lastSearchedForBase = now;
         BlockPos origin = mc.player.blockPosition();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -186,11 +214,12 @@ public final class MetalDetectorSolver {
                     above.set(pos.getX(), pos.getY() + 13, pos.getZ());
                     if (mc.level.getBlockState(above).is(Blocks.BARRIER)) {
                         base = highestBarrier(mc, above.immutable());
-                        return;
+                        return true;
                     }
                 }
             }
         }
+        return true;
     }
 
     private static BlockPos highestBarrier(Minecraft mc, BlockPos start) {
@@ -198,12 +227,10 @@ public final class MetalDetectorSolver {
         boolean changed = true;
         while (changed) {
             changed = false;
-            for (BlockPos next : new BlockPos[]{current.east(), current.above(), current.south()}) {
-                if (mc.level.getBlockState(next).is(Blocks.BARRIER)) {
-                    current = next;
-                    changed = true;
-                }
-            }
+            // One step at a time, each from where the last one ended (as SkyHanni does).
+            if (mc.level.getBlockState(current.east()).is(Blocks.BARRIER)) { current = current.east(); changed = true; }
+            if (mc.level.getBlockState(current.above()).is(Blocks.BARRIER)) { current = current.above(); changed = true; }
+            if (mc.level.getBlockState(current.south()).is(Blocks.BARRIER)) { current = current.south(); changed = true; }
         }
         return current;
     }

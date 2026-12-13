@@ -260,6 +260,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
+- Fix the Metal Detector Solver doing nothing in most of the Mines of Divan: it now finds the middle from the Keepers anywhere in the Mines, tells you when it can't, knows three more chest spots, and finds the right middle near the Jade Crystal.
 - Fix the delete (red X) buttons in /s2 keys showing blank.
 - Fix the game crashing when a pet lands in your hotbar (a pet drop) with Slot Labels' pet level on.
 - Fix Custom Skies crashing the game on 26.3 (or turning itself off) the first time a sky texture loaded.
