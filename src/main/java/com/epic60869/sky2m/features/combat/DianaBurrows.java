@@ -909,6 +909,9 @@ public final class DianaBurrows {
         FeatureConfigs.DianaBurrows config = config();
         Minecraft mc = Minecraft.getInstance();
         if (config == null || mc.player == null || !inHub()) return;
+        FeatureConfigs.DianaBurrows.WaypointLine line = config.waypointLine == null
+            ? FeatureConfigs.DianaBurrows.WaypointLine.OFF : config.waypointLine;
+        Waypoint nearest = line == FeatureConfigs.DianaBurrows.WaypointLine.NEAREST ? nearestShown(mc.player.position()) : null;
         for (Waypoint wp : allWaypoints()) {
             if (wp.hidden) continue;
             String colourSetting = switch (wp.kind) {
@@ -919,6 +922,9 @@ public final class DianaBurrows {
             };
             float[] rgb = colour(colourSetting);
             collector.submitOutlinedBox(wp.pos, rgb, 3f, true);
+            if (line == FeatureConfigs.DianaBurrows.WaypointLine.ALL || wp == nearest) {
+                collector.submitLineFromCursor(Vec3.atCenterOf(wp.pos), rgb, 1f, 3f);
+            }
             if (config.beaconBeam) collector.submitFilledBoxWithBeaconBeam(wp.pos, rgb, 0.3f, true);
             Vec3 label = Vec3.atCenterOf(wp.pos).add(0, 1.5, 0);
             double distance = mc.player.position().distanceTo(label);
@@ -937,6 +943,21 @@ public final class DianaBurrows {
                 collector.submitText(Component.literal(progress).withStyle(ChatFormatting.WHITE), label.add(0, offset, 0), scale, true);
             }
         }
+    }
+
+    /** The closest waypoint that's drawn, for Line to Waypoint's Nearest. */
+    static Waypoint nearestShown(Vec3 from) {
+        Waypoint best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (Waypoint wp : allWaypoints()) {
+            if (wp.hidden) continue;
+            double d = from.distanceToSqr(Vec3.atCenterOf(wp.pos));
+            if (d < bestDistance) {
+                bestDistance = d;
+                best = wp;
+            }
+        }
+        return best;
     }
 
     private static float[] colour(String value) {

@@ -239,6 +239,19 @@ public final class FeatureConfigs {
         public boolean beaconBeam = true;
 
         @Expose
+        @ConfigOption(name = "Line to Waypoint", desc = "Draw a line from your crosshair to burrow and guess waypoints, in the waypoint's colour. Nearest: only the closest one. All: every waypoint.")
+        @ConfigEditorDropdown
+        public WaypointLine waypointLine = WaypointLine.OFF;
+
+        public enum WaypointLine {
+            OFF("Off"), NEAREST("Nearest"), ALL("All");
+
+            private final String label;
+            WaypointLine(String label) { this.label = label; }
+            @Override public String toString() { return label; }
+        }
+
+        @Expose
         @ConfigOption(name = "Show Progress", desc = "Show burrow click progress.")
         @ConfigEditorBoolean
         public boolean showProgress = true;
