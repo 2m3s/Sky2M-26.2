@@ -162,7 +162,9 @@ public final class PowderChestHelper {
         if (mc.player.position().distanceTo(Vec3.atCenterOf(pos)) > MAX_DISTANCE) return;
         BlockPos key = pos.immutable();
         long now = System.currentTimeMillis();
-        if (now - lastUncovered <= CHAT_WINDOW_MS || !playersNearby(mc)) chests.put(key, now);
+        // In the Mines of Divan a chest can also be the Metal Detector's treasure, which comes without that message.
+        boolean byMessage = now - lastUncovered <= CHAT_WINDOW_MS;
+        if (byMessage || (!playersNearby(mc) && !com.epic60869.sky2m.features.mining.dwarven.MetalDetectorSolver.inMinesOfDivan())) chests.put(key, now);
         else pending.put(key, now);
     }
 
