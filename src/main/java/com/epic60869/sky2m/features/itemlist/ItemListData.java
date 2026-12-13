@@ -83,7 +83,7 @@ public final class ItemListData {
     public record Ingredient(String id, double amount) {}
 
     /** A recipe. {@code kind} is its tab; {@code owner} is the item, NPC or mob it came from. */
-    public sealed interface Recipe permits Crafting, Forge, Kat, Shop, Drops, Trade {
+    public sealed interface Recipe permits Crafting, Forge, Kat, Shop, Drops, Trade, Fusion {
         String owner();
 
         List<Ingredient> inputs();
@@ -98,6 +98,7 @@ public final class ItemListData {
                 case Shop _ -> "NPC Shop";
                 case Drops _ -> "Mob Drops";
                 case Trade _ -> "Trade";
+                case Fusion _ -> "Fusion";
             };
         }
     }
@@ -155,6 +156,17 @@ public final class ItemListData {
         }
     }
 
+    /** A shard fusion at the Fusion Machine: {@code left} and {@code right} make {@code result} ("Chameleon", "ID", "Special"). */
+    public record Fusion(String owner, String type, Ingredient left, Ingredient right, Ingredient result) implements Recipe {
+        public List<Ingredient> inputs() {
+            return List.of(left, right);
+        }
+
+        public List<Ingredient> outputs() {
+            return List.of(result);
+        }
+    }
+
     public record Trade(String owner, Ingredient cost, Ingredient result) implements Recipe {
         public List<Ingredient> inputs() {
             return List.of(cost);
@@ -166,7 +178,8 @@ public final class ItemListData {
     }
 
     private record Data(List<Entry> entries, Map<String, Entry> byId, Map<String, List<Recipe>> recipes,
-                        Map<String, List<Recipe>> usages, Map<String, String> craftText) {}
+                        Map<String, List<Recipe>> usages, Map<String, String> craftText,
+                        Map<String, List<String>> obtain) {}
 
     private static volatile Data data;
     private static volatile boolean loading;
@@ -188,6 +201,15 @@ public final class ItemListData {
     public static String craftText(String id) {
         Data d = data;
         return d == null || id == null ? null : d.craftText().get(id);
+    }
+
+    /**
+     * How to get {@code id} when it has no recipe, from Sky2M-REPO's ItemSources.json: short lines taken from the
+     * SkyBlock wiki ("Hunt: Bluebird with a Critter Capsule in the Critter Safari"). Empty when there are none.
+     */
+    public static List<String> obtain(String id) {
+        Data d = data;
+        return d == null || id == null ? List.of() : d.obtain().getOrDefault(id, List.of());
     }
 
     public static List<Entry> entries() {
@@ -351,9 +373,53 @@ public final class ItemListData {
             int c = a.category().compareTo(b.category());
             return c != 0 ? c : a.searchName().compareTo(b.searchName());
         });
+        // Sky2M-REPO's ItemSources.json: wiki steps for items with no recipe, and shard fusions.
+        JsonObject sources = null;
+        try {
+            sources = com.epic60869.sky2m.features.core.Sky2MRepo.fetch("ItemSources");
+        } catch (Exception e) {
+            System.err.println("[Sky2M] Item List: couldn't read ItemSources.json: " + e);
+        }
+        addFusions(sources, recipes, usages);
         recipes.values().forEach(list -> deduplicate(list));
         usages.values().forEach(list -> deduplicate(list));
-        return new Data(Collections.unmodifiableList(entries), byId, recipes, usages, craftText);
+        return new Data(Collections.unmodifiableList(entries), byId, recipes, usages, craftText, obtainLines(sources));
+    }
+
+    /** Sky2M-REPO's ItemSources.json: {"items": {"ID": ["line", ...]}}, how to get items NEU has no recipe for. */
+    private static Map<String, List<String>> obtainLines(JsonObject json) {
+        Map<String, List<String>> out = new HashMap<>();
+        try {
+            if (json == null || !json.has("items") || !json.get("items").isJsonObject()) return out;
+            for (var e : json.getAsJsonObject("items").entrySet()) {
+                if (!e.getValue().isJsonArray()) continue;
+                List<String> lines = new ArrayList<>();
+                for (var line : e.getValue().getAsJsonArray()) if (line.isJsonPrimitive()) lines.add(line.getAsString());
+                if (!lines.isEmpty()) out.put(e.getKey(), List.copyOf(lines));
+            }
+        } catch (Exception e) {
+            System.err.println("[Sky2M] Item List: couldn't read ItemSources.json: " + e);
+        }
+        return out;
+    }
+
+    /**
+     * ItemSources.json's "fusions": [type, left, right, result] with NEU ids and counts ("ID:5"). Every Chameleon
+     * fusion, and a few cheap examples of each shard's ID and Special fusions (the wiki lists thousands).
+     */
+    private static void addFusions(JsonObject json, Map<String, List<Recipe>> recipes, Map<String, List<Recipe>> usages) {
+        if (json == null || !json.has("fusions") || !json.get("fusions").isJsonArray()) return;
+        for (var e : json.getAsJsonArray("fusions")) {
+            try {
+                var a = e.getAsJsonArray();
+                Ingredient left = ingredient(a.get(1).getAsString()), right = ingredient(a.get(2).getAsString()), result = ingredient(a.get(3).getAsString());
+                if (left == null || right == null || result == null) continue;
+                Fusion fusion = new Fusion(result.id(), a.get(0).getAsString(), left, right, result);
+                add(recipes, result.id(), fusion);
+                add(usages, left.id(), fusion);
+                if (!right.id().equals(left.id())) add(usages, right.id(), fusion);
+            } catch (Exception ignored) {}
+        }
     }
 
     /** Adds one NEU-format item: its entry, "Requires ..." text, recipes and usages. */

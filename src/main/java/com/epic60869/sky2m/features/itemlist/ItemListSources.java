@@ -14,7 +14,9 @@ import java.util.Set;
  * <li>the RNG drop list ({@link RngDropList}, the RNG Meter tables): "Catacombs Floor 7", "Master Mode Floor 7", a slayer
  *     boss, Kuudra, Diana, fishing and the other big rare drops;</li>
  * <li>who sells it and who drops it, from the item list's own NPC shop and mob drop recipes;</li>
- * <li>what crafting it needs unlocked, from the NEU repo ("Requires Wheat VIII").</li>
+ * <li>what crafting it needs unlocked, from the NEU repo ("Requires Wheat VIII");</li>
+ * <li>for items with no recipe, short steps from the SkyBlock wiki (Sky2M-REPO's ItemSources.json): the mob to hunt
+ *     for a shard and what fuses into it, the Fire Sale or bundle a skin came from, a trophy fish's catch condition.</li>
  * </ul>
  * Kuudra's tiers and ordinary (non-RNG) dungeon chest loot aren't in any table Sky2M has, so they aren't listed.
  */
@@ -34,6 +36,7 @@ public final class ItemListSources {
         }
         if (!sellers.isEmpty()) out.add("§7Sold by §f" + join(sellers));
         if (!droppers.isEmpty()) out.add("§7Dropped by §f" + join(droppers));
+        for (String line : ItemListData.obtain(id)) out.add(obtainLine(line));
         String requires = ItemListData.craftText(id);
         if (requires != null) out.add("§7" + ItemListData.strip(requires));
         return new ArrayList<>(out);
@@ -47,6 +50,13 @@ public final class ItemListSources {
             case "Slayer" -> "§c" + c.name() + " §8· slayer RNG drop";
             default -> "§6" + c.name();
         };
+    }
+
+    /** "Hunt: Bluebird ..." becomes a grey label and a white rest; a line without a label stays grey. */
+    static String obtainLine(String line) {
+        int colon = line.indexOf(": ");
+        if (colon > 0 && colon <= 28) return "§7" + line.substring(0, colon + 1) + " §f" + line.substring(colon + 2);
+        return "§7" + line;
     }
 
     private static String ownerName(String owner) {

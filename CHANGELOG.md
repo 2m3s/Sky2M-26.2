@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## 1.0.5
 
 ### Added
+- Show how to get items that have no recipe in the Item List's Where to get it box: the mob to hunt and what fuses into each shard, the Fire Sale, bundle or event a skin came from, trophy fish catch conditions, enchanted book sources per level, potion brewing steps and more, for over 3,300 items from the SkyBlock wiki, plus shard fusion recipes (every Chameleon fusion and the cheapest ID and Special fusions, with how many combinations there are). Long lines now wrap instead of being cut off.
 - Add /s2 trackers: every tracker (slayer, Diana, mining, combat, fishing, foraging, farming, hunting, events, the profit tracker presets and the Drop Tracker) in one list grouped by activity, each with a Reset button, plus Reset all. Every reset asks first.
 - Add /sho list: your saved ordered-waypoint routes in chat, each with a [Load] button.
 - Add a Sven Packmaster tier V solver (Slayers > Wolf, on by default): while the Packmaster Soul is invisible, Sky2M works out which Alpha Chief it possessed (from how the wolves move, their attack sounds, the soul particles and where the Soul nametag is), outlines it, writes POSSESSED over it and draws a line to it. Also a Bloodfrenzy HUD, a "right click" alert at a chosen number of stacks, and an option to mute the Wolf Repellent. It guesses from evidence, so it can be wrong when the Chiefs give little away.

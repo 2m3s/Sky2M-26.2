@@ -24,6 +24,8 @@ public final class ItemListRecipeScreen extends Screen {
     private int[] prevArrow, nextArrow;
     /** "Where to get it" lines ({@link ItemListSources}), drawn above the cards on the first page; may be empty. */
     private final List<String> sources;
+    /** {@link #sources} wrapped to the box's width (each source at most three lines), once the font is known. */
+    private List<String> wrapped;
 
     ItemListRecipeScreen(Screen parent, String title, List<ItemListData.Recipe> recipes) {
         this(parent, title, recipes, List.of());
@@ -48,6 +50,7 @@ public final class ItemListRecipeScreen extends Screen {
 
     @Override
     protected void init() {
+        wrapped = wrap(sources);
         pages.clear();
         int allowed = height * 4 / 5 - 20;
         List<ItemListCard> current = new ArrayList<>();
@@ -103,7 +106,7 @@ public final class ItemListRecipeScreen extends Screen {
 
     /** The sources box's height plus the gap under it, or 0 without sources. */
     private int sourcesHeight() {
-        return sources.isEmpty() ? 0 : 16 + sources.size() * 10 + GAP;
+        return sources.isEmpty() ? 0 : 16 + lines().size() * 10 + GAP;
     }
 
     /** The space the sources box takes on the page being shown: only the first. */
@@ -118,12 +121,51 @@ public final class ItemListRecipeScreen extends Screen {
         g.outline(x, y, ItemListCard.WIDTH, h, ItemListCard.EDGE);
         g.text(font, "Where to get it", x + 5, y + 4, ItemListCard.TITLE, false);
         int ly = y + 15;
-        for (String line : sources) {
-            String fit = font.plainSubstrByWidth(line, ItemListCard.WIDTH - 10);
+        for (String line : lines()) {
+            // Wrapped lines already fit (measured with their colour codes); only unwrapped ones are cut.
+            String fit = wrapped != null ? line : font.plainSubstrByWidth(line, ItemListCard.WIDTH - 10);
             g.text(font, Component.literal(fit), x + 5, ly, 0xFFFFFFFF, false);
             ly += 10;
         }
     }
+    private List<String> lines() {
+        return wrapped != null ? wrapped : sources;
+    }
+
+    /** Word-wraps each source to the box, carrying its colour onto the next line; past three lines it ends in "...". */
+    private List<String> wrap(List<String> in) {
+        if (font == null) return in;
+        int max = ItemListCard.WIDTH - 10;
+        List<String> out = new ArrayList<>();
+        for (String source : in) {
+            List<String> mine = new ArrayList<>();
+            StringBuilder line = new StringBuilder();
+            String colour = "";
+            for (String word : source.split(" ")) {
+                String next = line.length() == 0 ? colour + word : line + " " + word;
+                if (line.length() > 0 && font.width(next) > max) {
+                    mine.add(line.toString());
+                    colour = lastColour(line.toString(), colour);
+                    line = new StringBuilder(colour + "  " + word);
+                } else line = new StringBuilder(next);
+            }
+            if (line.length() > 0) mine.add(line.toString());
+            if (mine.size() > 3) {
+                mine = new ArrayList<>(mine.subList(0, 3));
+                String last = mine.get(2);
+                while (last.length() > 2 && font.width(last + "...") > max) last = last.substring(0, last.length() - 1);
+                mine.set(2, last + "...");
+            }
+            out.addAll(mine);
+        }
+        return out;
+    }
+
+    private static String lastColour(String s, String fallback) {
+        int i = s.lastIndexOf('§');
+        return i >= 0 && i + 1 < s.length() ? s.substring(i, i + 2) : fallback;
+    }
+
     private void arrowButton(GuiGraphicsExtractor g, int[] r, String label, int mouseX, int mouseY) {
         boolean over = mouseX >= r[0] && mouseX < r[0] + r[2] && mouseY >= r[1] && mouseY < r[1] + r[3];
         g.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], over ? ItemListCard.BUTTON_HOVER : ItemListCard.BUTTON);

@@ -84,6 +84,14 @@ final class ItemListCard {
                 arrow = new int[]{100, 35};
                 cell(134, 35, s.result(), null);
             }
+            case ItemListData.Fusion f -> {
+                title = f.type() + " Fusion";
+                height = 86;
+                cell(35, 35, f.left(), null);
+                cell(61, 35, f.right(), null);
+                arrow = new int[]{87, 35};
+                cell(124, 35, f.result(), null);
+            }
             case ItemListData.Trade t -> {
                 title = "Trade";
                 height = 86;
