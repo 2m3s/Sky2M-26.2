@@ -29,6 +29,8 @@ import java.util.regex.Pattern;
 public final class Sky2MLocation {
     private static final RepoPattern FLOOR = RepoPattern.of("core.Sky2MLocation.FLOOR", "Catacombs \\((?<floor>[FM]\\d|E)\\)");
     /** Compiled once: String.replaceAll compiled these for every scoreboard line and team, twice a second. */
+    /** Any § formatting code, valid or not (strip). */
+    private static final Pattern STRAY_CODE = Pattern.compile("\u00a7.?");
     private static final RepoPattern PADDING_EMOJI = RepoPattern.of("core.Sky2MLocation.PADDING_EMOJI", "[\\x{10000}-\\x{10FFFF}]");
     private static final RepoPattern NOT_ASCII = RepoPattern.of("core.Sky2MLocation.NOT_ASCII", "[^\\x20-\\x7E]");
     /**
@@ -257,8 +259,10 @@ public final class Sky2MLocation {
     }
 
     public static String strip(String text) {
-        String stripped = ChatFormatting.stripFormatting(text);
-        return stripped == null ? "" : stripped;
+        if (text == null) return "";
+        // Any § code goes, not just Minecraft's own: Hypixel's sidebar has codes like "§y" inside names
+        // ("Mines of §yDivan"), which Minecraft's stripFormatting leaves in.
+        return STRAY_CODE.matcher(text).replaceAll("");
     }
 
     /** The tab list's "Area: ..." for the fake-SkyBlock game test (singleplayer has no Hypixel tab list); null in play. */
