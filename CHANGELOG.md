@@ -260,6 +260,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the Dungeon Sim's own dungeon map (its HUD map, peek key and Interactive Map settings): the sim uses the mod's Dungeon Map.
 
 ### Fixed
+- Fix the delete (red X) buttons in /s2 keys showing blank.
 - Fix the game crashing when a pet lands in your hotbar (a pet drop) with Slot Labels' pet level on.
 - Fix Custom Skies crashing the game on 26.3 (or turning itself off) the first time a sky texture loaded.
 - Fix Custom Skies showing a pack's night sky all day: a layer with an end of fade out but no start (most packs' stars) now fades out like in OptiFine, Replace layers no longer pop in at full strength when their fade starts, packs without an axis turn the right way, and the cube's edges no longer show lines.
