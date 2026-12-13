@@ -100,6 +100,15 @@ public final class CrystalHollowsWaypoints {
 
     private CrystalHollowsWaypoints() {}
 
+    /** The places known in this lobby (label, colour, position), for the Crystal Hollows map. */
+    static void forEachPlace(PlaceConsumer each) {
+        for (Map.Entry<Place, BlockPos> e : ACTIVE.entrySet()) each.accept(e.getKey().label, e.getKey().colour, e.getValue());
+    }
+
+    interface PlaceConsumer {
+        void accept(String label, int colour, BlockPos pos);
+    }
+
     private static FeatureConfigs.MiningFeatures config() {
         Sky2MConfig c = Sky2MConfig.current();
         return c == null ? null : c.mining.features;

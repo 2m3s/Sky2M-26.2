@@ -33,6 +33,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Zombie Shootout lamp timer (Events > Carnival > Zombie Shootout, on with Zombie Shootout): a HUD with how long a lit Redstone Lamp stays lit, the lamp highlighted in red, and an optional line to it.
 
 ### Changed
+- The Crystal Hollows map shows every structure and NPC found this lobby in its own colour, including Wishing Compass finds, chat coordinates and NPCs from the Crystal Hollows waypoints.
 - Replace version numbers with build numbers: every update is a numbered build ("Build 1185"), released as soon as it's made. Update Notifications, /s2 log and /s2 whatsnew use them, and the new Update Channel setting (General) picks Every Build or only builds marked Stable.
 - Make the three waypoint managers tabs of one screen: /s2 wp now has Area Waypoints, Groups (the /s2 waypoints editor, which gets an Area Waypoints button back) and Ordered Routes (/sho list).
 - Move Value Breakdown (Panel, Tooltip, Screen) into Inventory > Item Price Tooltip, next to Estimated Item Value.

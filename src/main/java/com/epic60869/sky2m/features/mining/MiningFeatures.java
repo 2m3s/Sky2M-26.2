@@ -146,7 +146,10 @@ public final class MiningFeatures {
             kv("Freeze in: ", freeze));
     }
 
-    /** Top-down Crystal Hollows map: the four zones, the nucleus, found structures and you. */
+    /**
+     * Top-down Crystal Hollows map: the four zones, the nucleus, you, and every structure and NPC found this lobby: the
+     * ones you walked into, plus what the Crystal Hollows waypoints know (Wishing Compass, chat coordinates, NPCs).
+     */
     private static final class CrystalHollowsMap implements Sky2MHuds.CustomHud {
         @Override
         public int width() { return MAP_SIZE; }
@@ -170,15 +173,12 @@ public final class MiningFeatures {
             g.fill(half - nucleus, half - nucleus, half + nucleus, half + nucleus, 0xC0FDD835);
             var font = Minecraft.getInstance().font;
 
+            java.util.Set<String> drawn = new java.util.HashSet<>();
+            CrystalHollowsWaypoints.forEachPlace((label, colour, pos) -> {
+                if (drawn.add(label)) marker(g, font, label, pos.getX(), pos.getZ(), 0xFF000000 | colour);
+            });
             for (var entry : FOUND_STRUCTURES.entrySet()) {
-                int x = toMap(entry.getValue()[0]);
-                int z = toMap(entry.getValue()[1]);
-                g.fill(x - 2, z - 2, x + 2, z + 2, 0xFFFFFFFF);
-                g.pose().pushMatrix();
-                g.pose().translate(x + 3f, z - 3f);
-                g.pose().scale(0.75f, 0.75f);
-                g.text(font, entry.getKey(), 0, 0, 0xFFFFFFFF, true);
-                g.pose().popMatrix();
+                if (drawn.add(entry.getKey())) marker(g, font, entry.getKey(), entry.getValue()[0], entry.getValue()[1], 0xFFFFFFFF);
             }
 
             var player = Minecraft.getInstance().player;
@@ -189,6 +189,23 @@ public final class MiningFeatures {
                 g.fill(x - 2, z - 2, x + 2, z + 2, colour);
             }
             g.text(font, "Crystal Hollows", 2, 2, 0xFFFFFFFF, true);
+        }
+
+        /** A dot with its name beside it, on whichever side keeps the name inside the map. */
+        private static void marker(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, String label, double worldX, double worldZ, int colour) {
+            int x = toMap(worldX);
+            int z = toMap(worldZ);
+            g.fill(x - 2, z - 2, x + 2, z + 2, 0xFF000000);
+            g.fill(x - 1, z - 1, x + 1, z + 1, colour);
+            float scale = 0.6f;
+            float width = font.width(label) * scale;
+            float tx = x + 3 + width > MAP_SIZE ? x - 3 - width : x + 3;
+            float tz = Math.max(0, Math.min(MAP_SIZE - 6, z - 3));
+            g.pose().pushMatrix();
+            g.pose().translate(tx, tz);
+            g.pose().scale(scale, scale);
+            g.text(font, label, 0, 0, colour, true);
+            g.pose().popMatrix();
         }
 
         private static int toMap(double coordinate) {
