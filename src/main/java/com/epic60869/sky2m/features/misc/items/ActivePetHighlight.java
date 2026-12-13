@@ -46,6 +46,8 @@ public final class ActivePetHighlight {
     private ActivePetHighlight() {}
 
     public static boolean inPetsMenu(net.minecraft.client.gui.screens.Screen screen) {
+        // No menu open: Slot Labels asks this for a pet in the hotbar (it crashed when a pet drop landed there).
+        if (screen == null) return false;
         Component title = screen.getTitle();
         if (title != lastTitle) {
             lastTitle = title;
