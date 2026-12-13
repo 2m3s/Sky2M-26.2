@@ -81,6 +81,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix the Mines of Divan Tools Alert only going off for your first set of four tools: it goes off again for each new set once you've put the old one away.
 - Fix the location reading as "Mines of §yDivan" (Hypixel puts odd codes inside sidebar names), which kept the Metal Detector Solver off, made Powder Chests count the Metal Detector's chest and left structures off the Crystal Hollows map.
 - Fix the Sky2M server telling builds "SkyBalls is now Sky2M" and offering Sky2M 1.0 as an update.
 - Fix the Metal Detector Solver doing nothing in the Mines of Divan since the sidebar started showing the island above the zone.

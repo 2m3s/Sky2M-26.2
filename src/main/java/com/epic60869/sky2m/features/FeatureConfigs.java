@@ -2147,7 +2147,7 @@ public final class FeatureConfigs {
         public boolean areaWallsInNucleus = false;
 
         @Expose
-        @ConfigOption(name = "Mines of Divan Tools Alert", desc = "Alert when you are holding all four scavenged tools for the Jade Crystal.")
+        @ConfigOption(name = "Mines of Divan Tools Alert", desc = "Alert when you have all four scavenged tools for the Jade Crystal in your inventory. Goes off again for each new set, once you've put the last one away.")
         @ConfigEditorBoolean
         public boolean divanToolsAlert = true;
 

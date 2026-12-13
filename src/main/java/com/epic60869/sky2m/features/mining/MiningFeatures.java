@@ -93,7 +93,10 @@ public final class MiningFeatures {
             if (STRUCTURES.contains(location) && !FOUND_STRUCTURES.containsKey(location)) {
                 FOUND_STRUCTURES.put(location, new double[]{mc.player.getX(), mc.player.getZ()});
             }
-            if (config.divanToolsAlert && !divanAlerted && hasAllDivanTools(mc)) {
+            // Once per set: putting the tools away (storage, Ender Chest) re-arms it for the next four.
+            boolean allTools = config.divanToolsAlert && hasAllDivanTools(mc);
+            if (!allTools) divanAlerted = false;
+            if (allTools && !divanAlerted) {
                 divanAlerted = true;
                 Sky2MAlerts.title(Component.literal("ALL 4 TOOLS!").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
                     Component.literal("Place them for the Jade Crystal").withStyle(ChatFormatting.WHITE));
