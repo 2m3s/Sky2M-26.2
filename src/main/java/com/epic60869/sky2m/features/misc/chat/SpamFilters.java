@@ -226,6 +226,9 @@ public final class SpamFilters {
 
     /** Inside a powder mining chest's reward block (between the two ▬ lines). */
     private static boolean inPowderRewards;
+    /** The ▬ line just let into chat, in case the next line is a chest heading. */
+    private static Component lastWrapper;
+    private static final Pattern POWDER_CHEST = p("^\\s*(?:CHEST LOCKPICKED|LOOT CHEST COLLECTED).*$");
 
     // Player lines (the old Chat Filters), kept under their old repo names.
     private static final RepoPattern LOBBY_JOIN = RepoPattern.of("misc.chat.ChatFilters.LOBBY_JOIN", "^(?:>>> )?\\[[A-Z+]+] \\w{1,16} .*(?:joined|into) the lobby!(?: <<<)?$");
@@ -292,20 +295,38 @@ public final class SpamFilters {
         }
 
         // Powder mining chest blocks: the ▬ lines open and close them, everything in between belongs to them.
+        // Only blocks with a chest heading count: mining events and bestiary use the same ▬ lines and stay as they are.
         if (c.powderMining != Mode.SHOW && Sky2MLocation.inMiningIsland()) {
             // Mining > Powder Chests' Hide Other Loot / Compact Powder handle the reward block themselves.
             boolean chestChat = com.epic60869.sky2m.features.mining.extras.PowderChestChat.active();
-            if (!chestChat && POWDER_WRAPPER.matcher(text).matches()) {
-                inPowderRewards = !inPowderRewards;
-                return c.powderMining;
-            }
-            if (inPowderRewards && !chestChat) {
+            boolean wrapper = POWDER_WRAPPER.matcher(text).matches();
+            if (chestChat) {
+                inPowderRewards = false;
+                lastWrapper = null;
+            } else if (inPowderRewards) {
+                if (wrapper) {
+                    inPowderRewards = false;
+                    return c.powderMining;
+                }
                 if (POWDER_INSIDE.matcher(raw).matches()) return c.powderMining;
                 inPowderRewards = false;
+            } else if (wrapper) {
+                lastWrapper = message;
+            } else {
+                Component opener = lastWrapper;
+                lastWrapper = null;
+                if (opener != null && POWDER_CHEST.matcher(raw).matches()) {
+                    // The opening ▬ line is already in chat: take it back out, or over to the Side Chat.
+                    com.epic60869.sky2m.features.mining.extras.PowderChestChat.removeRecentBorder();
+                    if (c.powderMining == Mode.SIDE_CHAT) SideChat.add(opener);
+                    inPowderRewards = true;
+                    return c.powderMining;
+                }
             }
             if (any(POWDER_MINING, text)) return c.powderMining;
         } else {
             inPowderRewards = false;
+            lastWrapper = null;
         }
 
         if (isBlank(raw)) return c.empty;

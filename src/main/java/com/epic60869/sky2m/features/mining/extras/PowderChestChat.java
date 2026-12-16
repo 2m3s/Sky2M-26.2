@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
+import com.epic60869.sky2m.mixin.chat.Sky2MChatComponentAccessor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
@@ -40,6 +42,9 @@ public final class PowderChestChat {
     private static final RepoPattern WRAPPER = RepoPattern.of("mining.extras.PowderChestChat.WRAPPER", "^▬{64}$");
     private static final RepoPattern INSIDE = RepoPattern.of("mining.extras.PowderChestChat.INSIDE",
         "^(?:\\s*|\\s*CHEST LOCKPICKED.*|\\s*LOOT CHEST COLLECTED.*|\\s*REWARDS.*| {4}.+)$");
+    /** A chest's own heading: blocks without one (mining events, raffles) are left as Hypixel sent them. */
+    private static final RepoPattern CHEST = RepoPattern.of("mining.extras.PowderChestChat.CHEST",
+        "^\\s*(?:CHEST LOCKPICKED|LOOT CHEST COLLECTED).*$");
     private static final RepoPattern REWARD = RepoPattern.of("mining.extras.PowderChestChat.REWARD", "^ {4}\\S.*$");
     private static final RepoPattern POWDER = RepoPattern.of("mining.extras.PowderChestChat.POWDER",
         "^ {4}(Mithril|Gemstone|Glacite) Powder(?: x([\\d,]+))?\\s*$");
@@ -72,6 +77,8 @@ public final class PowderChestChat {
 
     private static final List<Component> block = new ArrayList<>();
     private static boolean inBlock;
+    /** The ▬ line just let into chat, in case the next line is a chest heading. */
+    private static Component lastWrapper;
     private static long blockStart;
     private static final Deque<Chest> waiting = new ArrayDeque<>();
     /** Multipliers measured per powder type (2x Powder and Sky Mall taken out), newest last. */
@@ -131,22 +138,34 @@ public final class PowderChestChat {
 
     private static boolean allow(Component message) {
         if (!active()) {
+            lastWrapper = null;
             if (inBlock) flush();
             return true;
         }
         String raw = Sky2MLocation.strip(message.getString());
-        if (WRAPPER.matcher(raw.trim()).matches()) {
-            block.add(message);
-            if (!inBlock) {
-                inBlock = true;
-                blockStart = System.currentTimeMillis();
-            } else {
-                inBlock = false;
-                close();
+        boolean wrapper = WRAPPER.matcher(raw.trim()).matches();
+        if (!inBlock) {
+            // Other ▬ blocks (mining events, bestiary) go through untouched, so the other chat features still see them.
+            if (wrapper) {
+                lastWrapper = message;
+                return true;
             }
+            Component opener = lastWrapper;
+            lastWrapper = null;
+            if (opener == null || !CHEST.matcher(raw).matches()) return true;
+            removeRecentBorder();
+            block.add(opener);
+            block.add(message);
+            inBlock = true;
+            blockStart = System.currentTimeMillis();
             return false;
         }
-        if (!inBlock) return true;
+        if (wrapper) {
+            block.add(message);
+            inBlock = false;
+            close();
+            return false;
+        }
         if (INSIDE.matcher(raw).matches()) {
             block.add(message);
             return false;
@@ -162,6 +181,11 @@ public final class PowderChestChat {
         List<Component> lines = new ArrayList<>(block);
         block.clear();
         if (c == null) return;
+        if (!isChest(lines)) {
+            // A mining event or other ▬ block, not a chest: show it unchanged.
+            lines.forEach(PowderChestChat::show);
+            return;
+        }
         Chest chest = new Chest();
         List<Component> kept = new ArrayList<>();
         for (Component line : lines) {
@@ -199,6 +223,28 @@ public final class PowderChestChat {
         }, net.minecraft.network.chat.Style.EMPTY);
         MutableComponent out = Component.literal(name);
         return colour[0] != null ? out.withStyle(s -> s.withColor(colour[0])) : out.withStyle(ChatFormatting.DARK_PURPLE);
+    }
+
+    /** Takes the ▬ line that opened a chest message back out of the chat (it was let in before the heading came). */
+    public static void removeRecentBorder() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.gui == null || mc.gui.hud == null) return;
+        Sky2MChatComponentAccessor chat = (Sky2MChatComponentAccessor) mc.gui.hud.getChat();
+        List<GuiMessage> all = chat.sky2m$allMessages();
+        if (all.isEmpty()) return;
+        GuiMessage line = all.get(0);
+        if (mc.gui.hud.getGuiTicks() - line.addedTime() > 10) return;
+        if (!WRAPPER.matcher(Sky2MLocation.strip(line.content().getString()).trim()).matches()) return;
+        all.remove(0);
+        chat.sky2m$refreshTrimmedMessages();
+    }
+
+    /** Whether a held ▬ block is a treasure chest's loot message. Public for the game test. */
+    public static boolean isChest(List<Component> lines) {
+        for (Component line : lines) {
+            if (CHEST.matcher(Sky2MLocation.strip(line.getString())).matches()) return true;
+        }
+        return false;
     }
 
     /** Lets held lines out unchanged. */
