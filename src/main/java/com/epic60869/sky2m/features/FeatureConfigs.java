@@ -2171,6 +2171,10 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         public boolean drillFuelOnlyWhenHolding = false;
 
+        @Expose
+        @ConfigOption(name = "Hide From Action Bar", desc = "While the Drill Fuel HUD is on, take the \"1,798/3k Drill Fuel\" part out of the action bar.")
+        @ConfigEditorBoolean
+        public boolean drillFuelHideActionBar = true;
 
         @Expose
         @ConfigOption(name = "Display", desc = "Show the drill fuel as an amount, a percentage or both.")

@@ -8,7 +8,9 @@ import com.epic60869.sky2m.features.FeatureConfigs;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
 import com.epic60869.sky2m.features.core.Sky2MHuds;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
+import com.epic60869.sky2m.features.skills.SkillProgress;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
@@ -31,6 +33,8 @@ public final class DrillFuel {
     private static final String ID = "drill_fuel";
     /** "Fuel: 3,000/20k" or "Fuel: 3,000/20,000". */
     private static final RepoPattern FUEL = RepoPattern.of("mining.DrillFuel.FUEL", "Fuel: (?<fuel>[\\d,.]+[kKmM]?)/(?<max>[\\d,.]+[kKmM]?)");
+    /** The action bar's drill fuel part: "1,798/3k Drill Fuel". */
+    private static final RepoPattern ACTION_BAR_FUEL = RepoPattern.of("mining.DrillFuel.ACTION_BAR_FUEL", "[\\d,.]+[kKmMbB]?/[\\d,.]+[kKmMbB]? Drill Fuel");
 
     /** The stack the cached values were read from (compared by identity). */
     private static ItemStack cachedStack = ItemStack.EMPTY;
@@ -60,6 +64,18 @@ public final class DrillFuel {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (++ticks % 5 == 0) tick(mc);
         });
+        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+            FeatureConfigs.MiningFeatures c = config();
+            if (!overlay || c == null || !c.drillFuelHud || !c.drillFuelHideActionBar || !Sky2MLocation.onSkyblock()) return message;
+            String part = actionBarFuel(Sky2MLocation.strip(message.getString()));
+            return part == null ? message : SkillProgress.removeText(message, part);
+        });
+    }
+
+    /** The "1,798/3k Drill Fuel" part of an action bar, or null. Public for the game test. */
+    public static String actionBarFuel(String actionBar) {
+        Matcher m = ACTION_BAR_FUEL.matcher(actionBar);
+        return m.find() ? m.group() : null;
     }
 
     private static void tick(Minecraft mc) {
