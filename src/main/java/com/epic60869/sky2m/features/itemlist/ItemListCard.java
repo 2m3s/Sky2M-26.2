@@ -56,6 +56,7 @@ final class ItemListCard {
                     var connection = Minecraft.getInstance().getConnection();
                     if (connection != null) connection.sendCommand("viewrecipe " + c.result().id().replace('-', ':'));
                 }));
+                actions.add(craftHelperAction(c.result()));
             }
             case ItemListData.Forge f -> {
                 title = "Forge Recipe";
@@ -64,6 +65,7 @@ final class ItemListCard {
                 arrow = new int[]{100, 35};
                 cell(103, 54, clock("Forge Duration", f.seconds()), null, 1, List.of());
                 cell(134, 35, f.result(), null);
+                actions.add(craftHelperAction(f.result()));
             }
             case ItemListData.Kat k -> {
                 title = "Kat Upgrade";
@@ -129,6 +131,43 @@ final class ItemListCard {
 
     int height() {
         return height;
+    }
+
+    /** "⚒": track the recipe's result in the Craft Helper (the Recipe HUD), like /s2 recipe; again to stop. */
+    private static Action craftHelperAction(Ingredient result) {
+        String id = result.id().replace('-', ':');
+        return new Action(0, 0, CRAFT_HELPER, 0xFFFFAA00, null, () -> {
+            if (id.equals(com.epic60869.sky2m.price.Sky2MCraftHelper.selectedId())) {
+                com.epic60869.sky2m.price.Sky2MCraftHelper.clear();
+            } else {
+                com.epic60869.sky2m.price.Sky2MCraftHelper.select(id, 1, true);
+            }
+        });
+    }
+
+    private static final String CRAFT_HELPER = "⚒";
+
+    /** The tooltip of a card button whose text depends on the current state. */
+    private String tooltip(Action a) {
+        if (a.label().equals("❤")) return ItemListFavourites.isRecipe(recipe) ? "Remove from favourites" : "Add to favourites";
+        if (a.label().equals(CRAFT_HELPER)) {
+            String id = recipeResultId();
+            if (id != null && id.equals(com.epic60869.sky2m.price.Sky2MCraftHelper.selectedId())) return "Stop tracking in the Craft Helper";
+            var config = com.epic60869.sky2m.config.Sky2MConfig.current();
+            boolean hud = config != null && config.misc.recipeHud;
+            return "Track in the Craft Helper (/s2 recipe)" + (hud ? "" : " - turn on the Recipe HUD to see it");
+        }
+        return a.tooltip();
+    }
+
+    /** The SkyBlock id of what a crafting or Forge recipe makes, or null. */
+    private String recipeResultId() {
+        Ingredient result = switch (recipe) {
+            case ItemListData.Crafting c -> c.result();
+            case ItemListData.Forge f -> f.result();
+            default -> null;
+        };
+        return result == null ? null : result.id().replace('-', ':');
     }
 
     private void cell(int dx, int dy, Ingredient ingredient, List<Component> extra) {
@@ -232,12 +271,11 @@ final class ItemListCard {
             g.outline(bx, by, 13, 13, EDGE);
             boolean heart = a.label().equals("❤");
             boolean favourite = heart && ItemListFavourites.isRecipe(recipe);
-            int colour = heart ? (favourite ? 0xFFFF5555 : 0xFFFFFFFF) : a.colour();
+            boolean tracked = a.label().equals(CRAFT_HELPER) && recipeResultId() != null
+                && recipeResultId().equals(com.epic60869.sky2m.price.Sky2MCraftHelper.selectedId());
+            int colour = heart ? (favourite ? 0xFFFF5555 : 0xFFFFFFFF) : tracked ? 0xFF55FF55 : a.colour();
             g.text(font, a.label(), bx + 7 - font.width(a.label()) / 2, by + 3, colour, false);
-            if (over) {
-                String tip = heart ? (favourite ? "Remove from favourites" : "Add to favourites") : a.tooltip();
-                g.setTooltipForNextFrame(font, Component.literal(tip), mouseX, mouseY);
-            }
+            if (over) g.setTooltipForNextFrame(font, Component.literal(tooltip(a)), mouseX, mouseY);
         }
         return hoveredId;
     }

@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Add a Craft Helper button (⚒) to crafting and Forge recipes in the Item List: click it to track that item in the Craft Helper (Recipe HUD), like /s2 recipe, and again to stop. It turns green while the item is tracked.
 - Add Maniac Miner help to the Pickaxe Ability HUD (Inventory > Cooldowns, on by default): with Maniac Miner as your pickaxe ability the HUD always shows your mana and how many blocks it pays for (20 mana each), and a title warns when Maniac Miner is running and you're out of mana.
 - Show how long a timed pickaxe ability has left on the Pickaxe Ability HUD (Mining Speed Boost, Maniac Miner, Tunnel Vision, Gemstone Infusion, Sheer Force), with its cooldown next to it. It learns how long yours lasts the first time it expires.
 - Add Hide From Action Bar to the Drill Fuel HUD (Mining, on by default): while the HUD is on, the drill fuel part of the action bar is taken out.
