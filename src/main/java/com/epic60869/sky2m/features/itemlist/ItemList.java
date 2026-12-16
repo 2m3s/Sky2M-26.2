@@ -792,6 +792,9 @@ public final class ItemList {
     private static boolean scroll(double x, double y, double amount) {
         FeatureConfigs.ItemList c = config();
         if (c == null) return false;
+        // The Sack Display panel sits inside the list's side of the screen; scrolling over it is the panel's.
+        int[] sack = com.epic60869.sky2m.features.misc.items.SackDisplay.panelBox();
+        if (sack[2] > 0 && x >= sack[0] && x < sack[0] + sack[2] && y >= sack[1] && y < sack[1] + sack[3]) return false;
         boolean ctrl = Minecraft.getInstance().hasControlDown();
         if (mainRect != null && mainRect.contains(x, y) && (boxRect == null || y < boxRect.y())) {
             if (ctrl) c.itemSize = Math.clamp(c.itemSize + (amount > 0 ? 1 : -1), 9, 54);

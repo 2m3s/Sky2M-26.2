@@ -97,6 +97,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix scrolling the Sack Display panel: with Item List Favourites on, the favourites took every scroll on that side of the screen, so the panel never moved.
 - Fix Custom Stats not finding your health, defense and mana: Hypixel draws their icons with its own characters now, so the stats are matched by their numbers and words. The HUDs show them with the same icons and colours as the action bar.
 - Fix the Pickaxe Ability HUD jumping and stalling between tab list updates: it now counts down smoothly and only takes the tab list's time when that changes to a different number.
 - Fix the Craft Helper (Recipe HUD) not counting what's in your sacks: sack contents now count as owned, next to your inventory and storage, and the HUD updates as soon as you open a sack or a [Sacks] message comes in.
