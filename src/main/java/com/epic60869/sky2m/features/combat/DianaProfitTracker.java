@@ -193,7 +193,7 @@ public final class DianaProfitTracker {
                 Component.literal("Total Burrows: ").withStyle(ChatFormatting.YELLOW).append(Component.literal("512").withStyle(ChatFormatting.AQUA)),
                 Component.literal("Total Profit: ").withStyle(ChatFormatting.YELLOW).append(Component.literal("149.60M").withStyle(ChatFormatting.GOLD))
                     .append(Component.literal(" | ").withStyle(ChatFormatting.GRAY)).append(Component.literal("74.80M/h").withStyle(ChatFormatting.GOLD)),
-                Component.literal("Playtime: ").withStyle(ChatFormatting.YELLOW).append(Component.literal("2h 0m").withStyle(ChatFormatting.AQUA))),
+                com.epic60869.sky2m.features.core.Sky2MTime.line("Playtime", 7_200_000, false)),
             8, 120);
     }
 
@@ -395,8 +395,7 @@ public final class DianaProfitTracker {
                 .append(Component.literal(CombatFeatures.formatCoins(total / (data.activeMs / 3_600_000d)) + "/h").withStyle(ChatFormatting.GOLD));
         }
         lines.add(profit);
-        lines.add(Component.literal("Playtime: ").withStyle(ChatFormatting.YELLOW)
-            .append(Component.literal(duration(data.activeMs)).withStyle(ChatFormatting.AQUA)));
+        lines.add(com.epic60869.sky2m.features.core.Sky2MTime.line("Playtime", data.activeMs, false));
         return lines;
     }
 

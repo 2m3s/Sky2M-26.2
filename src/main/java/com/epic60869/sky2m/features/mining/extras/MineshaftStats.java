@@ -34,7 +34,7 @@ public final class MineshaftStats {
             MiningExtrasConfig.MineshaftStats c = config();
             if (enteredAt > 0 && c != null && c.chat && blocks > 0) {
                 Sky2MAlerts.chat(Component.literal("Mineshaft: ").withStyle(ChatFormatting.AQUA)
-                    .append(Component.literal(time(System.currentTimeMillis() - enteredAt) + ", " + String.format(Locale.US, "%,d", blocks)
+                    .append(Component.literal(com.epic60869.sky2m.features.core.Sky2MTime.duration(System.currentTimeMillis() - enteredAt) + ", " + String.format(Locale.US, "%,d", blocks)
                         + " blocks broken (" + String.format(Locale.US, "%,d", ores) + " ores)").withStyle(ChatFormatting.WHITE)));
             }
             enteredAt = area.equals("Mineshaft") ? System.currentTimeMillis() : 0;
@@ -48,20 +48,15 @@ public final class MineshaftStats {
         });
         Sky2MHuds.register("mineshaft_stats", "Mineshaft Stats", () -> config() != null && config().hud && enteredAt > 0 && Sky2MLocation.inMineshaft(),
             MineshaftStats::lines,
-            List.of(Component.literal("Time in shaft: ").withStyle(ChatFormatting.WHITE).append(Component.literal("4:12").withStyle(ChatFormatting.AQUA)),
+            List.of(com.epic60869.sky2m.features.core.Sky2MTime.line("Time in shaft", 252_000, false),
                 Component.literal("Blocks: ").withStyle(ChatFormatting.WHITE).append(Component.literal("1,204 (86 ores)").withStyle(ChatFormatting.GRAY))), 150, 470);
         Sky2MHuds.setting("mineshaft_stats", () -> config() != null && config().hud);
     }
 
     private static List<Component> lines() {
-        return List.of(Component.literal("Time in shaft: ").withStyle(ChatFormatting.WHITE)
-                .append(Component.literal(time(System.currentTimeMillis() - enteredAt)).withStyle(ChatFormatting.AQUA)),
+        return List.of(com.epic60869.sky2m.features.core.Sky2MTime.line("Time in shaft", System.currentTimeMillis() - enteredAt, false),
             Component.literal("Blocks: ").withStyle(ChatFormatting.WHITE)
                 .append(Component.literal(String.format(Locale.US, "%,d (%,d ores)", blocks, ores)).withStyle(ChatFormatting.GRAY)));
     }
 
-    private static String time(long millis) {
-        long s = Math.max(0, millis / 1000);
-        return String.format(Locale.US, "%d:%02d", s / 60, s % 60);
-    }
 }

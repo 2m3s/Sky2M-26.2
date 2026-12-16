@@ -99,7 +99,7 @@ public final class Sky2MCurrentChat {
                 long left = privateEnds - System.currentTimeMillis();
                 yield left <= 0
                     ? line.append(Component.literal("(EXPIRED)").withStyle(ChatFormatting.RED))
-                    : line.append(Component.literal(String.format(Locale.US, "%d:%02d", left / 60000, left / 1000 % 60)).withStyle(ChatFormatting.AQUA));
+                    : line.append(Component.literal(com.epic60869.sky2m.features.core.Sky2MTime.duration(left)).withStyle(ChatFormatting.AQUA));
             }
             default -> line.append(Component.literal("All").withStyle(ChatFormatting.YELLOW));
         };

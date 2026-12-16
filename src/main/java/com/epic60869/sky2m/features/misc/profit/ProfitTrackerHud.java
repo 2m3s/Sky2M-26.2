@@ -559,10 +559,6 @@ final class ProfitTrackerHud {
 
     /** "1h 2m 3s", "2m 3s" or "3s". */
     private static String uptime(long ms) {
-        long seconds = ms / 1000, hours = seconds / 3600, minutes = seconds / 60 % 60;
-        StringBuilder out = new StringBuilder();
-        if (hours > 0) out.append(hours).append("h ");
-        if (minutes > 0 || hours > 0) out.append(minutes).append("m ");
-        return out.append(seconds % 60).append("s").toString();
+        return com.epic60869.sky2m.features.core.Sky2MTime.duration(ms);
     }
 }

@@ -122,17 +122,16 @@ public final class Sky2MTimer {
 
     // ------------------------------------------------------------------------------------------------ text
 
-    /** What the clock says: a countdown rounds up, so it starts on 5:00 and its last second reads 0:01. */
+    /** What the clock says: a countdown rounds up, so it starts on 5m 0s and its last second reads 1s. */
     public static String clock(long now) {
         if (mode == Mode.STOPWATCH) return format(elapsed(now));
         long left = Math.max(0, durationMs - elapsed(now));
         return format((left + 999) / 1000 * 1000);
     }
 
-    /** "1:05" or, from an hour, "1:01:05". */
+    /** "1m 5s" or, from an hour, "1h 1m 5s", like the profit trackers. */
     public static String format(long ms) {
-        long s = ms / 1000, h = s / 3600, m = s % 3600 / 60;
-        return h > 0 ? String.format(Locale.ROOT, "%d:%02d:%02d", h, m, s % 60) : String.format(Locale.ROOT, "%d:%02d", m, s % 60);
+        return com.epic60869.sky2m.features.core.Sky2MTime.duration(ms);
     }
 
     private static boolean visible(long now) {

@@ -305,7 +305,6 @@ public final class MiningEventsHud {
     }
 
     private static String format(long ms) {
-        long seconds = Math.max(0, ms / 1000);
-        return String.format(Locale.US, "%d:%02d", seconds / 60, seconds % 60);
+        return com.epic60869.sky2m.features.core.Sky2MTime.duration(ms);
     }
 }

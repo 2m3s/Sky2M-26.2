@@ -243,7 +243,8 @@ public final class ZealotCounter {
         lines.add(title());
         lines.add(kv(showSession ? "Kills: " : "Total Kills: ", fmt(showSession ? sessionKills : totalKills)));
         lines.add(kv("Since last eye: ", fmt(sinceEye)));
-        lines.add(kv("Uptime: ", formatUptime(uptimeMillis())));
+        lines.add(com.epic60869.sky2m.features.core.Sky2MTime.line("Uptime", uptimeMillis(),
+            !uptimeRunning || System.currentTimeMillis() - uptimeLastKill >= UPTIME_IDLE_MS));
         lines.add(kv("Summoning Eyes: ", fmt(showSession ? sessionEyes : totalEyes)));
         if (withModeSwitch) lines.add(modeLine());
         return lines;
@@ -514,16 +515,6 @@ public final class ZealotCounter {
         updateUptime(now);
         if (!uptimeRunning) return uptimeAccumulated;
         return uptimeAccumulated + Math.max(0, Math.min(now, uptimeLastKill + UPTIME_IDLE_MS) - uptimeSegmentStart);
-    }
-
-    private static String formatUptime(long millis) {
-        long seconds = millis / 1000;
-        long hours = seconds / 3600;
-        long minutes = (seconds / 60) % 60;
-        long remainingSeconds = seconds % 60;
-        return hours > 0
-            ? String.format(Locale.US, "%d:%02d:%02d", hours, minutes, remainingSeconds)
-            : String.format(Locale.US, "%02d:%02d", seconds / 60, remainingSeconds);
     }
 
     // ----- Storage -----

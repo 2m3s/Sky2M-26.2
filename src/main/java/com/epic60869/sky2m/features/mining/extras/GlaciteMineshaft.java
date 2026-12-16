@@ -252,7 +252,7 @@ public final class GlaciteMineshaft {
         if (left <= 0) return List.of(Component.literal("Entrance caved in!").withStyle(ChatFormatting.RED));
         long s = (left + 999) / 1000;
         ChatFormatting colour = s > 30 ? ChatFormatting.GREEN : s > 10 ? ChatFormatting.YELLOW : ChatFormatting.RED;
-        return List.of(kv("Entrance caves in: ", String.format(Locale.US, "%d:%02d", s / 60, s % 60), colour));
+        return List.of(kv("Entrance caves in: ", com.epic60869.sky2m.features.core.Sky2MTime.seconds(s), colour));
     }
 
     private static Component kv(String key, String value, ChatFormatting colour) {

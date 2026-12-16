@@ -140,11 +140,11 @@ public final class MiningFeatures {
             double perSecond = (first[1] - last[1]) / Math.max(1.0, (last[0] - first[0]) / 1000.0); // cold goes negative
             if (perSecond > 0) {
                 long left = (long) ((100 + cold) / perSecond);
-                freeze = String.format(Locale.US, "~%d:%02d", left / 60, left % 60);
+                freeze = "~" + com.epic60869.sky2m.features.core.Sky2MTime.seconds(left);
             }
         }
         return List.of(
-            kv("Mineshaft: ", String.format(Locale.US, "%d:%02d", seconds / 60, seconds % 60)),
+            com.epic60869.sky2m.features.core.Sky2MTime.line("Mineshaft", seconds * 1000, false),
             kv("Cold: ", cold + "❄"),
             kv("Freeze in: ", freeze));
     }

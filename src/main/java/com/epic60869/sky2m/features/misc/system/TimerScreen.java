@@ -109,7 +109,7 @@ public class TimerScreen extends Screen {
         Sky2MGuiStyle.inset(g, x + 8, y + 44, x + w - 8, y + 72);
         long typed = Sky2MTimer.parseMs(timeText);
         String clock = on ? Sky2MTimer.clock(System.currentTimeMillis())
-            : shown == Sky2MTimer.Mode.STOPWATCH ? "0:00" : typed > 0 ? Sky2MTimer.format(typed) : "-:--";
+            : shown == Sky2MTimer.Mode.STOPWATCH ? "0s" : typed > 0 ? Sky2MTimer.format(typed) : "-";
         g.pose().pushMatrix();
         g.pose().translate((float) (x + w / 2), (float) (y + 50));
         g.pose().scale(2f, 2f);

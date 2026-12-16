@@ -341,7 +341,7 @@ public final class GemstoneTracker {
             out.add(kv("Pristine: ", String.format(Locale.US, "%,d procs (%,d Flawed)", session.pristineProcs, session.pristineGems), ChatFormatting.LIGHT_PURPLE));
         }
         boolean idle = now - lastGain >= IDLE_MS;
-        out.add(kv("Uptime: ", duration(session.activeMs) + (idle ? " (paused)" : ""), idle ? ChatFormatting.RED : ChatFormatting.AQUA));
+        out.add(com.epic60869.sky2m.features.core.Sky2MTime.line("Uptime", session.activeMs, idle));
         if (c.showAllTime) {
             double allFlawed = 0, allCoins = Math.max(0, ItemPriceResolver.value(GLOSSY_ID)) * total.glossy;
             for (TypeTotal t : byType(total)) {
@@ -368,7 +368,7 @@ public final class GemstoneTracker {
             kv("Total: ", "2,216.5 Flawed", ChatFormatting.WHITE).append(Component.literal(" (8.1M)").withStyle(ChatFormatting.GOLD)),
             kv("Per hour: ", "3,912 Flawed", ChatFormatting.WHITE).append(Component.literal(" (14.3M)").withStyle(ChatFormatting.GOLD)),
             kv("Pristine: ", "412 procs (1,104 Flawed)", ChatFormatting.LIGHT_PURPLE),
-            kv("Uptime: ", "34m 2s", ChatFormatting.AQUA));
+            com.epic60869.sky2m.features.core.Sky2MTime.line("Uptime", 2_042_000, false));
     }
 
     private static MutableComponent kv(String key, String value, ChatFormatting colour) {
@@ -386,9 +386,7 @@ public final class GemstoneTracker {
     }
 
     private static String duration(long ms) {
-        long seconds = ms / 1000;
-        long hours = seconds / 3600, minutes = seconds / 60 % 60;
-        return hours > 0 ? String.format(Locale.US, "%dh %dm", hours, minutes) : String.format(Locale.US, "%dm %ds", minutes, seconds % 60);
+        return com.epic60869.sky2m.features.core.Sky2MTime.duration(ms);
     }
 
     // ------------------------------------------------------------------------------------------------ saving

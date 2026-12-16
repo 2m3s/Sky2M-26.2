@@ -297,7 +297,7 @@ public final class PowderTrackerHud {
             long left = MiningEventsHud.hereLeftMs() / 1000;
             out.add(Component.literal("2x Powder: ").withStyle(ChatFormatting.AQUA)
                 .append(Component.literal("Active!").withStyle(ChatFormatting.GREEN))
-                .append(Component.literal(left > 0 ? String.format(Locale.US, " (%d:%02d)", left / 60, left % 60) : "").withStyle(ChatFormatting.GRAY)));
+                .append(Component.literal(left > 0 ? " (" + com.epic60869.sky2m.features.core.Sky2MTime.seconds(left) + ")" : "").withStyle(ChatFormatting.GRAY)));
         }
         int before = out.size();
         for (Type type : Type.values()) {
@@ -310,8 +310,8 @@ public final class PowderTrackerHud {
         if (c.showLoot) addLoot(out);
         if (out.size() == before) out.add(Component.literal("Nothing gained yet").withStyle(ChatFormatting.GRAY));
         else if (activeMs > 0) {
-            long s = activeMs / 1000;
-            out.add(Component.literal(String.format(Locale.US, "Time: %d:%02d", s / 60, s % 60)).withStyle(ChatFormatting.GRAY));
+            out.add(com.epic60869.sky2m.features.core.Sky2MTime.line("Uptime", activeMs,
+                lastGain <= 0 || System.currentTimeMillis() - lastGain >= PAUSE_MS));
         }
         return out;
     }
