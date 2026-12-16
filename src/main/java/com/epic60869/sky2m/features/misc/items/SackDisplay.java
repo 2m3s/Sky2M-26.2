@@ -379,8 +379,7 @@ public final class SackDisplay {
 
         int headerH = 4 + 10 + 2 + 10 + 2 + 10 + 4;
         int footerH = 6 + 10 + 4;
-        int maxRows = Math.max(1, (screen.height - 8 - headerH - footerH) / ROW_HEIGHT);
-        int shown = Math.min(maxRows, Math.max(1, v.rows().size()));
+        int shown = shownRows(v.rows().size(), (screen.height - 8 - headerH - footerH) / ROW_HEIGHT, c == null ? 7 : c.visibleRows);
         scroll = Math.max(0, Math.min(scroll, v.rows().size() - shown));
         int h = headerH + shown * ROW_HEIGHT + footerH;
 
@@ -542,9 +541,15 @@ public final class SackDisplay {
         return true;
     }
 
+    /** How many rows the panel shows: the Visible Rows setting, fewer if the screen or the sack has less room. Public for the game tests. */
+    public static int shownRows(int rows, int fit, int visible) {
+        return Math.max(1, Math.min(Math.min(Math.max(1, fit), Math.max(1, visible)), Math.max(1, rows)));
+    }
+
     private static boolean scroll(double mx, double my, double amount) {
         if (view == null || !enabled() || !inside(panelBox, mx, my)) return false;
-        scroll = Math.max(0, scroll - (int) Math.signum(amount) * 3);
+        // One row a notch, so a short panel doesn't jump past items.
+        scroll = Math.max(0, scroll - (int) Math.signum(amount));
         return true;
     }
 

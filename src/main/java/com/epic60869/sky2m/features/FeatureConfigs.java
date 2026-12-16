@@ -4841,6 +4841,11 @@ public final class FeatureConfigs {
         public boolean compactNumbers = true;
 
         @Expose
+        @ConfigOption(name = "Visible Rows", desc = "How many items the panel shows at once. Scroll over it for the rest; the item you hover in the menu scrolls into view.")
+        @ConfigEditorSlider(minValue = 3, maxValue = 30, minStep = 1)
+        public int visibleRows = 7;
+
+        @Expose
         @ConfigOption(name = "Panel Side", desc = "Which side of the sack menu the panel goes on. It moves to the other side when there's no room. The hovered item's Estimated Item Value moves out of its way.")
         @ConfigEditorDropdown
         public PanelSide side = PanelSide.LEFT;
