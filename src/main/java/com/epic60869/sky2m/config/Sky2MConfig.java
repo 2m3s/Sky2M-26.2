@@ -1073,12 +1073,6 @@ public final class Sky2MConfig extends Config {
         public boolean recipeHudHideCompleted = false;
 
         @Expose
-        @ConfigOption(name = "Recipe HUD Click To Get From Sacks", desc = "With a menu open, click a missing ingredient in the Recipe HUD to take what you still need from your sacks (Hypixel's /gfs).")
-        @ConfigEditorBoolean
-        @ConfigAccordionId(id = 2304)
-        public boolean recipeHudGfs = true;
-
-        @Expose
         @Accordion
         @ConfigOption(name = "Shopping List", desc = "What you still want to get, ticked off by what you pick up (/s2 shopping).")
         @ConfigAccordionId(id = 2303)
@@ -2019,7 +2013,7 @@ public final class Sky2MConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Style", desc = "The shape of the item rarity background.")
+        @ConfigOption(name = "Style", desc = "The shape of the item rarity background: Square, Circular, or Gradient (the whole slot, the colour rising from the bottom).")
         @ConfigEditorDropdown
         public Sky2MItemBackgrounds.Style style = Sky2MItemBackgrounds.Style.SQUARE;
 

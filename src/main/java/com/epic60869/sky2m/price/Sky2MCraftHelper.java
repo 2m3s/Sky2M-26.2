@@ -33,7 +33,7 @@ import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
  * /s2 recipe craft helper, ported from SkyOcean's CraftHelper (SkyOcean code is MIT licensed):
  * the selected item is expanded into a recipe tree (crafting and Forge recipes from the NEU repo,
  * with leftovers carried over between branches), and every node shows how many you have versus need,
- * counting your inventory and cached storage. Shown next to any inventory screen.
+ * counting your inventory, cached storage (Ender Chest, backpacks, chests) and your sacks. Shown next to any inventory screen.
  */
 public final class Sky2MCraftHelper {
     private static final int MAX_DEPTH = 10;
@@ -92,27 +92,26 @@ public final class Sky2MCraftHelper {
                 Component.literal("✔ 8/8 Necron's Handle").withStyle(ChatFormatting.GREEN),
                 Component.literal("✖ 120/350 Wither Catalyst").withStyle(ChatFormatting.RED)),
             8, 200);
-        // Click a missing ingredient (with a menu open, where the mouse is free) to /gfs what's still needed.
+        // With a menu open (where the mouse is free), click the "✖" title line to stop tracking the recipe and hide the HUD.
+        // Clicking an ingredient does nothing.
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
-                if (event.button() != 0) return true;
-                int line = hoveredLine(event.x(), event.y());
-                if (line < 0) return true;
-                String[] gfs = gfsLines.get(line);
-                var connection = Minecraft.getInstance().getConnection();
-                if (connection != null) connection.sendCommand("gfs " + gfs[0] + " " + gfs[1]);
+                if (event.button() != 0 || !overClose(event.x(), event.y())) return true;
+                Component name = Component.literal(Sky2MRecipeCommand.displayName(selectedId));
+                clear();
+                message(Component.literal("Stopped tracking ").withStyle(ChatFormatting.GRAY).append(name.copy().withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" in the Craft Helper.").withStyle(ChatFormatting.GRAY)));
                 return false;
             });
             net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> {
-                int line = hoveredLine(mouseX, mouseY);
-                if (line < 0) return;
-                String[] gfs = gfsLines.get(line);
+                if (!overClose(mouseX, mouseY)) return;
                 graphics.setTooltipForNextFrame(Minecraft.getInstance().font, List.of(
-                    Component.literal(Sky2MRecipeCommand.displayName(gfs[0])).withStyle(ChatFormatting.WHITE),
-                    Component.literal("Click to get " + gfs[1] + " from your sacks").withStyle(ChatFormatting.YELLOW)),
+                    Component.literal("Click to stop tracking this recipe").withStyle(ChatFormatting.YELLOW)),
                     Optional.empty(), mouseX, mouseY);
             });
         });
+        // Sack contents changed ("[Sacks]" message or a sack menu): count them on the next refresh, not 5 s later.
+        com.epic60869.sky2m.features.misc.items.SackTracker.onUpdate(() -> lastStorageRefresh = 0);
         file = configDir.resolve("sky2m-crafthelper.json");
         try {
             if (Files.exists(file)) {
@@ -175,28 +174,27 @@ public final class Sky2MCraftHelper {
         if (selectedId != null) select(selectedId, amount, true);
     }
 
-    /** Recipe HUD line index -> {item id, amount still needed} for the missing ingredients, for Click To Get From Sacks. */
-    private static Map<Integer, String[]> gfsLines = Map.of();
     private static List<Component> lastLines = List.of();
 
-    /** The Recipe HUD line under the mouse that can be fetched with /gfs, or -1. */
-    private static int hoveredLine(double mouseX, double mouseY) {
+    /** Whether the mouse is on the Recipe HUD's title line (the one with the "✖" that stops tracking). */
+    private static boolean overClose(double mouseX, double mouseY) {
         Sky2MConfig config = Sky2MConfig.current();
-        if (config == null || !config.misc.recipeHud || !config.misc.recipeHudGfs || selectedId == null || gfsLines.isEmpty()
-            || !Compat.isOnSkyblock()) return -1;
+        if (config == null || !config.misc.recipeHud || selectedId == null || lastLines.isEmpty() || !Compat.isOnSkyblock()) return false;
         var p = com.epic60869.sky2m.features.core.Sky2MHuds.placement("craft_helper");
-        if (p.scale <= 0) return -1;
+        if (p.scale <= 0) return false;
         List<Component> lines = lastLines;
         int w = com.epic60869.sky2m.features.core.Sky2MHuds.width(lines, p.scale);
         int h = com.epic60869.sky2m.features.core.Sky2MHuds.height(lines, p.scale);
         int x = com.epic60869.sky2m.features.core.Sky2MHuds.mapX(p.x, w), y = com.epic60869.sky2m.features.core.Sky2MHuds.mapY(p.y, h);
-        if (mouseX < x || mouseX >= x + w || mouseY < y || mouseY >= y + h) return -1;
+        if (mouseX < x || mouseX >= x + w || mouseY < y || mouseY >= y + h) return false;
         double localY = (mouseY - y) / p.scale - com.epic60869.sky2m.features.core.Sky2MHuds.PADDING;
-        int line = (int) Math.floor(localY / com.epic60869.sky2m.features.core.Sky2MHuds.LINE_HEIGHT);
-        return gfsLines.containsKey(line) ? line : -1;
+        return (int) Math.floor(localY / com.epic60869.sky2m.features.core.Sky2MHuds.LINE_HEIGHT) == 0;
     }
 
-    /** HUD lines: title and the merged base ingredients, like SkyOcean's raw formatter. */
+    /**
+     * HUD lines: the title (with a "✖" to stop tracking), then the recipe's own ingredients, and under each one you
+     * don't have enough of, what it's crafted from ("✖ 0/160 Enchanted Diamond" over "└ ✖ 0/25,600 Diamond").
+     */
     private static List<Component> hudLines() {
         List<Component> lines = buildHudLines();
         lastLines = lines;
@@ -206,11 +204,10 @@ public final class Sky2MCraftHelper {
     private static List<Component> buildHudLines() {
         refresh();
         List<Component> lines = new ArrayList<>();
-        Map<Integer, String[]> gfs = new HashMap<>();
-        gfsLines = gfs;
         if (selectedId == null) return lines;
         lines.add(Component.literal(selectedAmount + "x ").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(Sky2MRecipeCommand.displayName(selectedId)).withStyle(ChatFormatting.GOLD)));
+            .append(Component.literal(Sky2MRecipeCommand.displayName(selectedId)).withStyle(ChatFormatting.GOLD))
+            .append(Component.literal("  ✖").withStyle(ChatFormatting.RED)));
         if (building) {
             lines.add(Component.literal("Loading recipes...").withStyle(ChatFormatting.GRAY));
             return lines;
@@ -218,33 +215,36 @@ public final class Sky2MCraftHelper {
         if (ownedRoot > 0) {
             lines.add(Component.literal("You already have " + String.format(Locale.US, "%,d", ownedRoot)).withStyle(ChatFormatting.GRAY));
         }
-        java.util.LinkedHashMap<String, int[]> merged = new java.util.LinkedHashMap<>();
-        for (Row row : rows) {
-            if (row == rows.getFirst()) continue;
-            // Ingredients of an intermediate you already own need nothing ("0/0"): the owned intermediate is shown instead.
-            if (row.needed() <= 0) continue;
-            if (!row.leaf() && !row.done()) continue;
-            int[] totals = merged.computeIfAbsent(row.id(), k -> new int[2]);
-            totals[0] += row.available();
-            totals[1] += row.needed();
-        }
         Sky2MConfig config = Sky2MConfig.current();
         boolean hideDone = config != null && config.misc.recipeHudHideCompleted;
         int shown = 0;
-        for (var entry : merged.entrySet()) {
-            int have = entry.getValue()[0], need = entry.getValue()[1];
-            boolean done = have >= need;
-            if (done && hideDone) continue;
-            float progress = need <= 0 ? 1f : Math.min(1f, have / (float) need);
+        // Rows are the tree depth first. Under an ingredient you have enough of (or that needs nothing), nothing more is shown.
+        int skipBelow = Integer.MAX_VALUE;
+        for (int i = 1; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            int depth = depth(row.prefix());
+            if (depth > skipBelow) continue;
+            skipBelow = Integer.MAX_VALUE;
+            int have = row.available(), need = row.needed();
+            boolean done = need <= 0 || have >= need;
+            if (done) skipBelow = depth;
+            if (need <= 0 || (done && hideDone)) continue;
+            float progress = Math.min(1f, have / (float) need);
             int colour = ARGB.srgbLerp(progress, 0xFF5555, 0x55FF55);
-            if (!done) gfs.put(lines.size(), new String[]{entry.getKey(), String.valueOf(need - have)});
-            lines.add(Component.literal(done ? "✔ " : "✖ ").withStyle(done ? ChatFormatting.GREEN : ChatFormatting.RED)
+            String indent = depth <= 1 ? "" : "  ".repeat(depth - 2) + "└ ";
+            lines.add(Component.literal(indent).withStyle(ChatFormatting.DARK_GRAY)
+                .append(Component.literal(done ? "✔ " : "✖ ").withStyle(done ? ChatFormatting.GREEN : ChatFormatting.RED))
                 .append(Component.literal(String.format(Locale.US, "%,d/%,d ", Math.min(have, need), need)).withColor(colour))
-                .append(Component.literal(Sky2MRecipeCommand.displayName(entry.getKey())).withStyle(ChatFormatting.WHITE)));
+                .append(Component.literal(Sky2MRecipeCommand.displayName(row.id())).withStyle(depth <= 1 ? ChatFormatting.WHITE : ChatFormatting.GRAY)));
             if (++shown >= 20) break;
         }
         if (shown == 0) lines.add(Component.literal("You have everything!").withStyle(ChatFormatting.GREEN));
         return lines;
+    }
+
+    /** How deep a row is in the tree from its prefix: "" is the item itself, "├ " its ingredients (1), "│ └ " theirs (2). Public for the game test. */
+    public static int depth(String prefix) {
+        return prefix == null ? 0 : prefix.length() / 2;
     }
 
     private static void message(Component text) {
@@ -453,13 +453,42 @@ public final class Sky2MCraftHelper {
         lastRefresh = now;
         if (now - lastStorageRefresh > 5000) {
             lastStorageRefresh = now;
-            storageCounts = Sky2MStorageSearch.storedItemCounts();
+            Map<String, Integer> counts = new HashMap<>(Sky2MStorageSearch.storedItemCounts());
+            addSacks(tree, counts, new HashSet<>());
+            storageCounts = counts;
         }
         List<Row> out = new ArrayList<>();
         Tracker tracker = new Tracker(storageCounts);
         ownedRoot = tracker.inventory.getOrDefault(tree.id, 0) + tracker.storage.getOrDefault(tree.id, 0);
         evaluate(tree, null, 0, tracker, "", true, out);
         rows = out;
+    }
+
+    /**
+     * Adds what your sacks hold of every item in the tree (the sack tracker knows items by name, from the sack menus
+     * and the "[Sacks]" messages) to the storage counts, so sack contents count as owned like storage does.
+     */
+    private static void addSacks(Node node, Map<String, Integer> counts, Set<String> done) {
+        if (node == null) return;
+        if (done.add(node.id)) {
+            long inSacks = sackAmount(node.id);
+            if (inSacks > 0) counts.merge(node.id, (int) Math.min(Integer.MAX_VALUE, inSacks), (a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));
+        }
+        for (Node child : node.children) addSacks(child, counts, done);
+    }
+
+    /** How many of an item (SkyBlock id) are in your sacks, 0 when unknown. Public for the game test. */
+    public static long sackAmount(String id) {
+        String name = RepoItems.displayName(id);
+        if (name == null || name.isBlank()) return 0;
+        String plain = ChatFormatting.stripFormatting(name).trim();
+        long amount = com.epic60869.sky2m.features.misc.items.SackTracker.amount(plain);
+        if (amount < 0) {
+            // Gemstones and a few others have a symbol in front of their repo name ("❂ Rough Ruby Gemstone").
+            String bare = plain.replaceFirst("^[^\\p{L}\\p{N}]+", "").trim();
+            if (!bare.equals(plain)) amount = com.epic60869.sky2m.features.misc.items.SackTracker.amount(bare);
+        }
+        return Math.max(0, amount);
     }
 
     /** SkyOcean's CraftHelperContext.toState plus TreeFormatter, producing display rows depth first. */

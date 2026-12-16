@@ -37,6 +37,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Zombie Shootout lamp timer (Events > Carnival > Zombie Shootout, on with Zombie Shootout): a HUD with how long a lit Redstone Lamp stays lit, the lamp highlighted in red, and an optional line to it.
 
 ### Changed
+- The Craft Helper (Recipe HUD) lists the recipe's own ingredients first, with what each one is crafted from under it, instead of only the base items ("0/160 Enchanted Diamond" with "0/25,600 Diamond" under it). Clicking an ingredient no longer does anything, and the title line has a ✖: click it with a menu open to stop tracking the recipe and hide the HUD.
 - Make the Metal Detector Solver quicker and steadier: every reading narrows down the spots the earlier ones left, all spots that fit stay shown (with a line to the nearest), and readings taken mid-step are skipped instead of giving "No chests found".
 - The Crystal Hollows map shows every structure and NPC found this lobby in its own colour, including Wishing Compass finds, chat coordinates and NPCs from the Crystal Hollows waypoints.
 - Replace version numbers with build numbers: every update is a numbered build ("Build 1185"), released as soon as it's made. Update Notifications, /s2 log and /s2 whatsnew use them, and the new Update Channel setting (General) picks Every Build or only builds marked Stable.
@@ -80,6 +81,7 @@ All notable changes to Sky2M are listed here, newest first.
 - `/s2 greenhouse paste` shows the SkyMutations layout on your greenhouse plot instead of a screen, like Skyblocker's: each spot still to plant gets a box in the crop's colour with its name, a wrong crop a red box and a mutation spot a green outline, and spots planted right show nothing. `/s2 greenhouse rotate left|right`, `mirror` and `clear`; `/s2 greenhouse` still opens the grid. Turn off Greenhouse Paste In World (Garden) for the screen as before.
 
 ### Removed
+- Remove Recipe HUD Click To Get From Sacks (clicking a Craft Helper ingredient ran /gfs).
 - Remove the Metal Detector Solver's "You found the treasure in N seconds" message and its Show Time Taken setting.
 - Remove Revert Master Stars and Pack Disabler. Its item table still provides profile viewer icons for new items.
 - Remove Rival Alerts and the Weekly Rival Recap. The Rival HUD stays.
@@ -88,6 +90,7 @@ All notable changes to Sky2M are listed here, newest first.
 
 ### Fixed
 - Fix the Pickaxe Ability HUD jumping and stalling between tab list updates: it now counts down smoothly and only takes the tab list's time when that changes to a different number.
+- Fix the Craft Helper (Recipe HUD) not counting what's in your sacks: sack contents now count as owned, next to your inventory and storage, and the HUD updates as soon as you open a sack or a [Sacks] message comes in.
 - Fix the Powder Tracker counting your whole powder balance as gained when a sidebar line like "Tasty Mithril: 271" (Mithril Gourmand) or a commission line showed up: only the real powder lines are read now.
 - Fix Mining > Powder Chests (Compact Powder, Hide Other Loot) and the Powder Mining chat filter hiding mining event messages and their rewards: only treasure chest messages are changed now.
 - Fix the Mines of Divan Tools Alert only going off for your first set of four tools: it goes off again for each new set once you've put the old one away.
