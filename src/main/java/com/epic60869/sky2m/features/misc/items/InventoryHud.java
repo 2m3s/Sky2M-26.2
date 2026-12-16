@@ -8,18 +8,21 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Inventory HUD: your 27 inventory slots (not the hotbar) as a HUD, moved and sized in /s2 gui, shown always, while a
- * key is held, or toggled with a key. Horizontal or vertical, normal or mini (half size).
+ * Inventory HUD: your 27 inventory slots as a HUD, moved and sized in /s2 gui, shown always, while a key is held, or
+ * toggled with a key.
  * <p>
- * Looks and behaves like Inventory HUD+ (dmitrylovin): an inventory panel and sunken slots (dark, or vanilla's
- * light gray) with a see-through background, and items that bounce when picked up. Written from scratch, since Inventory HUD+ is All Rights Reserved.
+ * A dark rounded panel: your character (wearing your armor) on the left, then the inventory as flat slots with thin
+ * gaps, and optionally the hotbar a little below it with the held slot outlined in orange. The panel and slots fade
+ * with Background Opacity; the items and the character stay solid. Mini draws it all at half size.
  */
 public final class InventoryHud {
     private static final int FIRST = 9, ROWS = 3, COLS = 9;
+    private static final int PAD = 5, CELL = 18, STEP = 19, GAP = 4, CHARACTER = 38;
     private static boolean toggledOn = true;
     private static boolean keyWasDown;
 
@@ -71,65 +74,103 @@ public final class InventoryHud {
         }, 4, 60);
     }
 
-    private static int cell(FeatureConfigs.InventoryHud c) {
-        return c != null && c.mini ? 9 : 18;
-    }
-
-    private static int padding(FeatureConfigs.InventoryHud c) {
-        return c != null && c.mini ? 3 : 4;
-    }
-
-    private static int size(FeatureConfigs.InventoryHud c, boolean width) {
-        boolean vertical = c != null && c.vertical;
-        int cells = width == vertical ? ROWS : COLS;
-        return cells * cell(c) + padding(c) * 2;
-    }
-
     private static boolean empty(Inventory inventory) {
         for (int i = FIRST; i < FIRST + ROWS * COLS; i++) if (!inventory.getItem(i).isEmpty()) return false;
         return true;
     }
 
+    private static int gridLeft(FeatureConfigs.InventoryHud c) {
+        return PAD + (c.showCharacter ? CHARACTER + GAP : 0);
+    }
+
+    private static int hotbarY() {
+        return PAD + ROWS * STEP - 1 + GAP;
+    }
+
+    /** The full-size panel; Mini halves it. */
+    private static int fullSize(FeatureConfigs.InventoryHud c, boolean width) {
+        if (width) return gridLeft(c) + COLS * STEP - 1 + PAD;
+        return PAD + ROWS * STEP - 1 + (c.showHotbar ? GAP + CELL : 0) + PAD;
+    }
+
+    private static int size(FeatureConfigs.InventoryHud c, boolean width) {
+        if (c == null) c = new FeatureConfigs.InventoryHud();
+        int full = fullSize(c, width);
+        return c.mini ? (full + 1) / 2 : full;
+    }
+
+    /** {@code rgb} at {@code alpha} (0 to 255). */
+    private static int argb(int alpha, int rgb) {
+        return Math.max(0, Math.min(255, alpha)) << 24 | rgb;
+    }
+
     private static void draw(GuiGraphicsExtractor graphics, FeatureConfigs.InventoryHud c) {
-        int w = size(c, true), h = size(c, false);
-        int cell = cell(c), pad = padding(c);
-        int alpha = Math.round(c.opacity * 255) << 24;
-        if (c.background != FeatureConfigs.InventoryHud.Background.NONE && alpha != 0) {
-            boolean dark = c.style == FeatureConfigs.InventoryHud.Style.DARK;
-            panel(graphics, w, h, c.mini ? 1 : 2, alpha, dark);
-            if (c.background == FeatureConfigs.InventoryHud.Background.SLOTS) {
-                for (int row = 0; row < ROWS; row++) {
-                    for (int col = 0; col < COLS; col++) {
-                        slot(graphics, pad + (c.vertical ? row : col) * cell, pad + (c.vertical ? col : row) * cell, cell, alpha, dark);
-                    }
-                }
-            }
-        }
+        graphics.pose().pushMatrix();
+        if (c.mini) graphics.pose().scale(0.5f, 0.5f);
+        int w = fullSize(c, true), h = fullSize(c, false);
+        float opacity = Math.max(0, Math.min(1, c.opacity));
+        int alpha = Math.round(opacity * 255);
+        boolean back = c.background != FeatureConfigs.InventoryHud.Background.NONE && alpha > 0;
+        if (back) panel(graphics, w, h, argb(alpha, 0x0B1113), argb(Math.round(alpha * 1.15f), 0x26302F));
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
-        Inventory inventory = mc.player.getInventory();
-        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        for (int row = 0; row < ROWS; row++) {
-            for (int col = 0; col < COLS; col++) {
-                ItemStack stack = inventory.getItem(FIRST + row * COLS + col);
-                if (stack.isEmpty()) continue;
-                int x = pad + (c.vertical ? row : col) * cell + 1, y = pad + (c.vertical ? col : row) * cell + 1;
-                graphics.pose().pushMatrix();
-                if (c.mini) {
-                    graphics.pose().translate(x - 0.5f, y - 0.5f);
-                    graphics.pose().scale(0.5f, 0.5f);
-                    x = y = 0;
-                }
-                if (c.rarityBackground) com.epic60869.sky2m.features.misc.items.Sky2MItemBackgrounds.drawRarity(graphics, stack, x, y);
-                item(graphics, stack, x, y, c.animation ? stack.getPopTime() - partial : 0);
-                if (c.showCounts) graphics.itemDecorations(mc.font, stack, x, y);
-                graphics.pose().popMatrix();
-            }
+        int gx = gridLeft(c), hy = hotbarY();
+        if (back && c.background == FeatureConfigs.InventoryHud.Background.SLOTS) {
+            int slot = argb(Math.round(alpha * 0.9f), 0x18221F);
+            for (int row = 0; row < ROWS; row++) for (int col = 0; col < COLS; col++) slot(graphics, gx + col * STEP, PAD + row * STEP, slot);
+            if (c.showHotbar) for (int col = 0; col < COLS; col++) slot(graphics, gx + col * STEP, hy, slot);
         }
+        int selected = mc.player == null ? -1 : mc.player.getInventory().getSelectedSlot();
+        if (c.showHotbar && selected >= 0 && selected < COLS) {
+            // The held slot: a tint that fades with the background, and an outline that always shows.
+            int sx = gx + selected * STEP;
+            graphics.fill(sx + 1, hy + 1, sx + CELL - 1, hy + CELL - 1, argb(Math.round(0x55 * opacity), 0xB0643A));
+            graphics.outline(sx, hy, CELL, CELL, 0xFFC0703A);
+        }
+        if (mc.player != null) {
+            Inventory inventory = mc.player.getInventory();
+            float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+            for (int row = 0; row < ROWS; row++) {
+                for (int col = 0; col < COLS; col++) {
+                    item(graphics, c, mc, inventory.getItem(FIRST + row * COLS + col), gx + col * STEP + 1, PAD + row * STEP + 1, partial);
+                }
+            }
+            if (c.showHotbar) for (int col = 0; col < COLS; col++) item(graphics, c, mc, inventory.getItem(col), gx + col * STEP + 1, hy + 1, partial);
+            if (c.showCharacter) character(graphics, mc, PAD, PAD, CHARACTER, h - PAD * 2);
+        }
+        graphics.pose().popMatrix();
+    }
+
+    /** The panel: corners cut by two pixels, a thin lighter outline and the dark middle. Nothing overlaps, so it fades evenly. */
+    private static void panel(GuiGraphicsExtractor graphics, int w, int h, int base, int edge) {
+        graphics.fill(2, 0, w - 2, 1, edge);
+        graphics.fill(2, h - 1, w - 2, h, edge);
+        graphics.fill(0, 2, 1, h - 2, edge);
+        graphics.fill(w - 1, 2, w, h - 2, edge);
+        graphics.fill(1, 1, 2, 2, edge);
+        graphics.fill(w - 2, 1, w - 1, 2, edge);
+        graphics.fill(1, h - 2, 2, h - 1, edge);
+        graphics.fill(w - 2, h - 2, w - 1, h - 1, edge);
+        graphics.fill(2, 1, w - 2, h - 1, base);
+        graphics.fill(1, 2, 2, h - 2, base);
+        graphics.fill(w - 2, 2, w - 1, h - 2, base);
+    }
+
+    /** A flat slot with its corner pixels left out, so it reads as slightly rounded. */
+    private static void slot(GuiGraphicsExtractor graphics, int x, int y, int colour) {
+        graphics.fill(x + 1, y, x + CELL - 1, y + CELL, colour);
+        graphics.fill(x, y + 1, x + 1, y + CELL - 1, colour);
+        graphics.fill(x + CELL - 1, y + 1, x + CELL, y + CELL - 1, colour);
+    }
+
+    private static void item(GuiGraphicsExtractor graphics, FeatureConfigs.InventoryHud c, Minecraft mc, ItemStack stack, int x, int y, float partial) {
+        if (stack.isEmpty()) return;
+        if (c.rarityBackground) Sky2MItemBackgrounds.drawRarity(graphics, stack, x, y);
+        bounce(graphics, stack, x, y, c.animation ? stack.getPopTime() - partial : 0);
+        if (c.showCounts) graphics.itemDecorations(mc.font, stack, x, y);
     }
 
     /** The hotbar's pickup bounce: squashed and stretched from the bottom middle while the pop time runs down. */
-    private static void item(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, float pop) {
+    private static void bounce(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, float pop) {
         if (pop <= 0) {
             graphics.item(stack, x, y);
             return;
@@ -144,38 +185,17 @@ public final class InventoryHud {
     }
 
     /**
-     * The container panel: a black outline with cut corners, a lit top-left bevel, a shaded bottom-right one and the
-     * middle. Vanilla's light gray, or a near-black dark version. The pieces don't overlap, so a see-through panel
-     * shades evenly.
+     * Your character, as in the inventory screen, facing a little to the side. The model is drawn as its own picture
+     * at screen coordinates, so the HUD's position and scale are worked out from the current pose.
      */
-    private static void panel(GuiGraphicsExtractor graphics, int w, int h, int bevel, int alpha, boolean dark) {
-        int outline = alpha, light = alpha | (dark ? 0x2E2E2E : 0xFFFFFF), shadow = alpha | (dark ? 0x050505 : 0x555555),
-            base = alpha | (dark ? 0x141414 : 0xC6C6C6);
-        graphics.fill(1, 0, w - 1, 1, outline);
-        graphics.fill(1, h - 1, w - 1, h, outline);
-        graphics.fill(0, 1, 1, h - 1, outline);
-        graphics.fill(w - 1, 1, w, h - 1, outline);
-        int in = 1 + bevel;
-        graphics.fill(1, 1, w - in, in, light);
-        graphics.fill(1, in, in, h - in, light);
-        graphics.fill(in, h - in, w - 1, h - 1, shadow);
-        graphics.fill(w - in, in, w - 1, h - in, shadow);
-        graphics.fill(w - in, 1, w - 1, in, base);
-        graphics.fill(1, h - in, in, h - 1, base);
-        graphics.fill(in, in, w - in, h - in, base);
-    }
-
-    /** An inventory slot, sunk into the panel: shaded top-left edge, lit bottom-right edge, darker inside. */
-    private static void slot(GuiGraphicsExtractor graphics, int x, int y, int size, int alpha, boolean darkStyle) {
-        int dark = alpha | (darkStyle ? 0x000000 : 0x373737), light = alpha | (darkStyle ? 0x2A2A2A : 0xFFFFFF),
-            mid = alpha | (darkStyle ? 0x0A0A0A : 0x8B8B8B);
-        int end = size - 1;
-        graphics.fill(x, y, x + end, y + 1, dark);
-        graphics.fill(x, y + 1, x + 1, y + end, dark);
-        graphics.fill(x + 1, y + end, x + size, y + size, light);
-        graphics.fill(x + end, y + 1, x + size, y + end, light);
-        graphics.fill(x + end, y, x + size, y + 1, mid);
-        graphics.fill(x, y + end, x + 1, y + size, mid);
-        graphics.fill(x + 1, y + 1, x + end, y + end, mid);
+    private static void character(GuiGraphicsExtractor graphics, Minecraft mc, int x, int y, int w, int h) {
+        org.joml.Vector2f a = graphics.pose().transformPosition(x, y, new org.joml.Vector2f());
+        org.joml.Vector2f b = graphics.pose().transformPosition(x + w, y + h, new org.joml.Vector2f());
+        int x0 = Math.round(a.x), y0 = Math.round(a.y), x1 = Math.round(b.x), y1 = Math.round(b.y);
+        if (x1 - x0 < 4 || y1 - y0 < 4) return;
+        int size = Math.max(1, Math.round((y1 - y0) * 0.45f));
+        // Looking at a point up and to the right of the middle, so it faces a little to the side.
+        float lookX = (x0 + x1) / 2f + (x1 - x0) * 0.9f, lookY = y0 + (y1 - y0) * 0.3f;
+        InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x0, y0, x1, y1, size, 0.0625f, lookX, lookY, mc.player);
     }
 }

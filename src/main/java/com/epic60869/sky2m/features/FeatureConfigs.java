@@ -4118,21 +4118,13 @@ public final class FeatureConfigs {
         public Runnable applyPreset = CustomCrosshair::applyPreset;
     }
 
-    /** Inventory HUD, styled after Inventory HUD+. */
+    /** Inventory HUD: a dark rounded panel with your character and inventory. */
     public static final class InventoryHud {
         public enum Show {
             ALWAYS("Always"), HOLD_KEY("Hold Key"), TOGGLE_KEY("Toggle Key");
 
             private final String label;
             Show(String label) { this.label = label; }
-            @Override public String toString() { return label; }
-        }
-
-        public enum Style {
-            DARK("Dark"), VANILLA("Vanilla");
-
-            private final String label;
-            Style(String label) { this.label = label; }
             @Override public String toString() { return label; }
         }
 
@@ -4145,7 +4137,7 @@ public final class FeatureConfigs {
         }
 
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Show your 27 inventory slots (not the hotbar) as a HUD. Move and resize it in /s2 gui.")
+        @ConfigOption(name = "Enabled", desc = "Show your 27 inventory slots as a HUD: a dark rounded panel with your character, in its armor, on the left. Move and resize it in /s2 gui.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
@@ -4160,27 +4152,27 @@ public final class FeatureConfigs {
         public int key = -1;
 
         @Expose
-        @ConfigOption(name = "Vertical", desc = "Three columns of nine instead of three rows of nine.")
-        @ConfigEditorBoolean
-        public boolean vertical = false;
-
-        @Expose
-        @ConfigOption(name = "Mini", desc = "Half-size slots.")
+        @ConfigOption(name = "Mini", desc = "The whole HUD at half size.")
         @ConfigEditorBoolean
         public boolean mini = false;
 
         @Expose
-        @ConfigOption(name = "Style", desc = "Dark, or the light gray of vanilla inventories.")
-        @ConfigEditorDropdown
-        public Style style = Style.DARK;
+        @ConfigOption(name = "Show Hotbar", desc = "Your hotbar under the inventory, with the held slot outlined.")
+        @ConfigEditorBoolean
+        public boolean showHotbar = false;
 
         @Expose
-        @ConfigOption(name = "Background", desc = "What's drawn behind the items.")
+        @ConfigOption(name = "Show Character", desc = "Your character, wearing your armor, on the left.")
+        @ConfigEditorBoolean
+        public boolean showCharacter = true;
+
+        @Expose
+        @ConfigOption(name = "Background", desc = "What's drawn behind the items: nothing, the panel, or the panel and the slots.")
         @ConfigEditorDropdown
         public Background background = Background.SLOTS;
 
         @Expose
-        @ConfigOption(name = "Background Opacity", desc = "How see-through the background is. The items always stay solid.")
+        @ConfigOption(name = "Background Opacity", desc = "How see-through the panel and slots are: 0 hides them, 1 is solid. The items, your character and the held-slot outline always stay solid.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 1f, minStep = 0.05f)
         public float opacity = 0.8f;
 
