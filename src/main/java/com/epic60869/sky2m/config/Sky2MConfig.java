@@ -172,6 +172,11 @@ public final class Sky2MConfig extends Config {
         @ConfigEditorDropdown
         public com.epic60869.sky2m.features.core.Sky2MTheme.HudTheme hudTheme = com.epic60869.sky2m.features.core.Sky2MTheme.HudTheme.DEFAULT;
 
+        @Expose
+        @ConfigOption(name = "Menu Style", desc = "How Sky2M's own menus look (not the /s2 settings). Cards (the default) has a top bar, tabs, stat tiles and cards with charts; Classic matches the /s2 settings. So far /s2 session, /s2 tracker, /s2 portfolio, /s2 hour and /s2 chesthistory have it.")
+        @ConfigEditorDropdown
+        public com.epic60869.sky2m.gui.Sky2MCards.Style menuStyle = com.epic60869.sky2m.gui.Sky2MCards.Style.CARDS;
+
         @ConfigOption(name = "HUDs", desc = "The HUD overview and the HUD editor (/s2 gui).")
         @ConfigEditorAccordion(id = 102)
         public boolean hudsGroup = false;
