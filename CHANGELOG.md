@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Add an Experimentation Table Ready Reminder (Inventory > Experimental Table, on by default): Sky2M remembers when you claim Superpairs, and once that charge is back 24 hours later it shows a title that your experiments are ready, also when you join SkyBlock after it came back. Kept per profile.
 - Add a Craft Helper button (⚒) to crafting and Forge recipes in the Item List: click it to track that item in the Craft Helper (Recipe HUD), like /s2 recipe, and again to stop. It turns green while the item is tracked.
 - Add Maniac Miner help to the Pickaxe Ability HUD (Inventory > Cooldowns, on by default): with Maniac Miner as your pickaxe ability the HUD always shows your mana and how many blocks it pays for (20 mana each), and a title warns when Maniac Miner is running and you're out of mana.
 - Show how long a timed pickaxe ability has left on the Pickaxe Ability HUD (Mining Speed Boost, Maniac Miner, Tunnel Vision, Gemstone Infusion, Sheer Force), with its cooldown next to it. It learns how long yours lasts the first time it expires.

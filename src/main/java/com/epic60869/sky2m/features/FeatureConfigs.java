@@ -2487,6 +2487,11 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Prevent Misclicks", desc = "Block incorrect Chronomatron and Ultrasequencer clicks, including clicks before the pattern is ready.")
         @ConfigEditorBoolean
         public boolean preventMisclicks = true;
+
+        @Expose
+        @ConfigOption(name = "Ready Reminder", desc = "Each Superpairs you claim uses a charge, which comes back 24 hours later. Show a title when a charge is back and your experiments are ready, also when you join SkyBlock after it came back. Remembered per profile.")
+        @ConfigEditorBoolean
+        public boolean readyReminder = true;
     }
 
     /** SkyHanni's LoadoutHighlightingConfig (LGPL-2.1), without favourites. */

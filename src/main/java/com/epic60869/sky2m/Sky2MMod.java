@@ -272,6 +272,7 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.misc.items.MissingAccessories.init(configDir); lap("MissingAccessories.init");
         com.epic60869.sky2m.features.misc.items.EnchantParser.init(); lap("EnchantParser.init");
         com.epic60869.sky2m.features.misc.items.SackTracker.init(configDir); lap("SackTracker.init");
+        com.epic60869.sky2m.features.misc.tools.ExperimentTableReminder.init(configDir); lap("ExperimentTableReminder.init");
         // Sacks Value HUD (after SackTracker, whose sack contents it prices).
         com.epic60869.sky2m.features.misc.items.SacksValue.init(); lap("SacksValue.init");
         // Sack Display: the panel beside an open sack menu, with a price source per sack.
