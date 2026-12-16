@@ -210,8 +210,8 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Status Bars", desc = "Health, mana, defense, XP and speed as movable bars.")
-        public com.epic60869.sky2m.features.qol.QolConfigs.StatusBars statusBars = new com.epic60869.sky2m.features.qol.QolConfigs.StatusBars();
+        @ConfigOption(name = "Custom Stats", desc = "Health, defense, mana and speed on their own HUDs you can move anywhere. Health, defense and mana leave the action bar while they're on.")
+        public com.epic60869.sky2m.features.qol.QolConfigs.CustomStats statusBars = new com.epic60869.sky2m.features.qol.QolConfigs.CustomStats();
 
         @Expose
         @Accordion

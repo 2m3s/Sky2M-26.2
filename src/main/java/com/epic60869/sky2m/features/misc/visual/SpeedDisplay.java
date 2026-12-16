@@ -24,7 +24,7 @@ public final class SpeedDisplay {
 
     public static void init() {
         Sky2MHuds.setting(ID, SpeedDisplay::turnedOn);
-        Sky2MHuds.setSettingsSearch(ID, "Speed Number");
+        Sky2MHuds.setSettingsSearch(ID, "Custom Stats");
         Sky2MHuds.register(ID, "Speed Display", () -> turnedOn() && Compat.isOnSkyblock(), SpeedDisplay::lines,
             List.of(Component.literal("123%")), 20, 100);
     }

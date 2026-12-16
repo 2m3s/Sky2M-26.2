@@ -10,56 +10,26 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 public final class QolConfigs {
     private QolConfigs() {}
 
-    public static final class StatusBars {
+    public static final class CustomStats {
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Show your health, mana, defense, XP and speed as bars on movable HUDs. Each bar is moved in /s2 gui.")
+        @ConfigOption(name = "Health", desc = "Your health on its own HUD, taken out of the action bar. Move it in /s2 gui.")
         @ConfigEditorBoolean
-        public boolean enabled = false;
+        public boolean healthStat = false;
 
         @Expose
-        @ConfigOption(name = "Hide Action Bar Stats", desc = "Remove the health, defense and mana from the action bar while the bars are shown. Other action bar text stays.")
+        @ConfigOption(name = "Defense", desc = "Your defense on its own HUD, taken out of the action bar. Move it in /s2 gui.")
         @ConfigEditorBoolean
-        public boolean hideActionBar = true;
+        public boolean defenseStat = false;
 
         @Expose
-        @ConfigOption(name = "Health Bar", desc = "Show the health bar.")
+        @ConfigOption(name = "Mana", desc = "Your mana (and overflow mana) on its own HUD, taken out of the action bar. Move it in /s2 gui.")
         @ConfigEditorBoolean
-        public boolean health = true;
+        public boolean manaStat = false;
 
         @Expose
-        @ConfigOption(name = "Mana Bar", desc = "Show the mana bar (overflow mana adds to it).")
-        @ConfigEditorBoolean
-        public boolean mana = true;
-
-        @Expose
-        @ConfigOption(name = "Defense Bar", desc = "Show the defense bar. It fills with the damage you take less of (defense / (defense + 100)).")
-        @ConfigEditorBoolean
-        public boolean defense = true;
-
-        @Expose
-        @ConfigOption(name = "XP Bar", desc = "Show the XP level bar (your SkyBlock level progress).")
-        @ConfigEditorBoolean
-        public boolean xp = false;
-
-        @Expose
-        @ConfigOption(name = "Speed Bar", desc = "Show the speed bar (full at the 400% cap).")
-        @ConfigEditorBoolean
-        public boolean speed = false;
-
-        @Expose
-        @ConfigOption(name = "Speed Number", desc = "Your speed as a number on its own HUD (100% is normal walking speed, 400% the cap). Works without Enabled. Move it in /s2 gui.")
+        @ConfigOption(name = "Speed", desc = "Your speed as a number on its own HUD (100% is normal walking speed, 400% the cap). Move it in /s2 gui.")
         @ConfigEditorBoolean
         public boolean speedNumber = false;
-
-        @Expose
-        @ConfigOption(name = "Bar Width", desc = "How wide each bar is, in pixels.")
-        @ConfigEditorSlider(minValue = 40, maxValue = 200, minStep = 5)
-        public int width = 90;
-
-        @Expose
-        @ConfigOption(name = "Show Numbers", desc = "Write the value on each bar.")
-        @ConfigEditorBoolean
-        public boolean numbers = true;
     }
 
     public static final class TabListExtras {

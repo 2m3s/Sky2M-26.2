@@ -224,7 +224,7 @@ public final class Sky2MMod implements ClientModInitializer {
         com.epic60869.sky2m.features.misc.items.InventoryButtons.init(); lap("InventoryButtons.init");
         com.epic60869.sky2m.features.misc.visual.SpeedDisplay.init(); lap("SpeedDisplay.init");
         com.epic60869.sky2m.features.economy.CoinsChart.init(); lap("CoinsChart.init");
-        com.epic60869.sky2m.features.qol.StatusBars.init(); lap("StatusBars.init");
+        com.epic60869.sky2m.features.qol.CustomStats.init(); lap("CustomStats.init");
         com.epic60869.sky2m.features.qol.TabListExtras.init(); lap("TabListExtras.init");
         com.epic60869.sky2m.features.qol.RadialMenu.init(); lap("RadialMenu.init");
         com.epic60869.sky2m.features.dungeons.SecretsDisplay.init(); lap("SecretsDisplay.init");
