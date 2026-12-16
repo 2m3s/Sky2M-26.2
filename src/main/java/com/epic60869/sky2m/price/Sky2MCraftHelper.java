@@ -225,7 +225,10 @@ public final class Sky2MCraftHelper {
             int depth = depth(row.prefix());
             if (depth > skipBelow) continue;
             skipBelow = Integer.MAX_VALUE;
-            int have = row.available(), need = row.needed();
+            // Under an ingredient, count what you own of it in these items too (1 Enchanted Diamond = 160 Diamond),
+            // against the full amount, instead of taking it off what's needed.
+            int have = row.available() + (depth > 1 ? row.throughParents() : 0);
+            int need = row.needed() + (depth > 1 ? row.throughParents() : 0);
             boolean done = need <= 0 || have >= need;
             if (done) skipBelow = depth;
             if (need <= 0 || (done && hideDone)) continue;
