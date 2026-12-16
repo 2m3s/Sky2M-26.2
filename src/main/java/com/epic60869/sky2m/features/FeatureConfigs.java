@@ -2171,6 +2171,7 @@ public final class FeatureConfigs {
         @ConfigEditorBoolean
         public boolean drillFuelOnlyWhenHolding = false;
 
+
         @Expose
         @ConfigOption(name = "Display", desc = "Show the drill fuel as an amount, a percentage or both.")
         @ConfigEditorDropdown
@@ -5163,6 +5164,21 @@ public final class FeatureConfigs {
         @ConfigOption(name = "Pickaxe Ability Ready Title", desc = "Show a title when your pickaxe ability is ready again.")
         @ConfigEditorBoolean
         public boolean pickaxeTitle = true;
+
+        @Expose
+        @ConfigOption(name = "Pickaxe Ability Active Time", desc = "While a timed pickaxe ability (Mining Speed Boost, Maniac Miner, Tunnel Vision, Gemstone Infusion, Sheer Force) is running, the Pickaxe Ability HUD shows how long it has left, with the cooldown next to it. It learns how long yours lasts the first time it expires.")
+        @ConfigEditorBoolean
+        public boolean pickaxeActiveTimer = true;
+
+        @Expose
+        @ConfigOption(name = "Maniac Miner Mana", desc = "With Maniac Miner as your pickaxe ability, the Pickaxe Ability HUD always shows your mana and how many blocks it pays for (20 mana each). Grey when the action bar isn't showing your mana right now.")
+        @ConfigEditorBoolean
+        public boolean maniacMinerMana = true;
+
+        @Expose
+        @ConfigOption(name = "Maniac Miner Out of Mana", desc = "Show a title when Maniac Miner is running and you don't have the 20 mana for another block.")
+        @ConfigEditorBoolean
+        public boolean maniacMinerOutOfMana = true;
 
         @Expose
         @Accordion

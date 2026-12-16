@@ -5,6 +5,8 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Add Maniac Miner help to the Pickaxe Ability HUD (Inventory > Cooldowns, on by default): with Maniac Miner as your pickaxe ability the HUD always shows your mana and how many blocks it pays for (20 mana each), and a title warns when Maniac Miner is running and you're out of mana.
+- Show how long a timed pickaxe ability has left on the Pickaxe Ability HUD (Mining Speed Boost, Maniac Miner, Tunnel Vision, Gemstone Infusion, Sheer Force), with its cooldown next to it. It learns how long yours lasts the first time it expires.
 - Add a Gradient style to Item Rarity backgrounds (Inventory > Items & Tooltips > Item Rarity > Style): the whole slot, with the rarity colour rising from the bottom.
 - Add Line to Waypoint for Diana burrows and guesses (Events > Diana > Burrows): a line from your crosshair to the nearest waypoint or to all of them, in the waypoint's colour. Off by default.
 - Show how to get items that have no recipe in the Item List's Where to get it box: the mob to hunt and what fuses into each shard, the Fire Sale, bundle or event a skin came from, trophy fish catch conditions, enchanted book sources per level, potion brewing steps and more, for over 3,300 items from the SkyBlock wiki, plus shard fusion recipes (every Chameleon fusion and the cheapest ID and Special fusions, with how many combinations there are). Long lines now wrap instead of being cut off.
@@ -84,6 +86,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix the Pickaxe Ability HUD jumping and stalling between tab list updates: it now counts down smoothly and only takes the tab list's time when that changes to a different number.
 - Fix the Powder Tracker counting your whole powder balance as gained when a sidebar line like "Tasty Mithril: 271" (Mithril Gourmand) or a commission line showed up: only the real powder lines are read now.
 - Fix Mining > Powder Chests (Compact Powder, Hide Other Loot) and the Powder Mining chat filter hiding mining event messages and their rewards: only treasure chest messages are changed now.
 - Fix the Mines of Divan Tools Alert only going off for your first set of four tools: it goes off again for each new set once you've put the old one away.
