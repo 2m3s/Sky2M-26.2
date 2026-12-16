@@ -31,7 +31,12 @@ import java.util.regex.Matcher;
  * after {@link #PAUSE_MS} without either.
  */
 public final class PowderTrackerHud {
-    private static final RepoPattern POWDER = RepoPattern.of("mining.extras.PowderTrackerHud.POWDER", "(Mithril|Gemstone|Glacite)(?: Powder)?: ([\\d,]+)");
+    /**
+     * A powder line ("᠅ Mithril: 851,128", "- Mithril Powder: 851,128"): only padding symbols before the name, so event
+     * and commission lines like "Tasty Mithril: 271" or "Royal Mines Mithril: 45%" never read as the powder balance.
+     */
+    private static final RepoPattern POWDER = RepoPattern.of("mining.extras.PowderTrackerHud.POWDER",
+        "^[^\\p{L}\\p{N}]*(Mithril|Gemstone|Glacite)(?: Powder)?: ([\\d,]+)(?![\\d,/%.])");
     private static final RepoPattern PICKED = RepoPattern.of("mining.extras.PowderTrackerHud.PICKED", "^\\s*CHEST LOCKPICKED\\s*$");
     private static final RepoPattern COMPACTED = RepoPattern.of("mining.extras.PowderTrackerHud.COMPACTED", "^\\s*COMPACT! You found an Enchanted Hard Stone!\\s*$");
     /** A chest reward line: four spaces, an optional icon (gemstones have one), the item and an optional " x3". */

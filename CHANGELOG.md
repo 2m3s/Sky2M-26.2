@@ -84,6 +84,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix the Powder Tracker counting your whole powder balance as gained when a sidebar line like "Tasty Mithril: 271" (Mithril Gourmand) or a commission line showed up: only the real powder lines are read now.
 - Fix Mining > Powder Chests (Compact Powder, Hide Other Loot) and the Powder Mining chat filter hiding mining event messages and their rewards: only treasure chest messages are changed now.
 - Fix the Mines of Divan Tools Alert only going off for your first set of four tools: it goes off again for each new set once you've put the old one away.
 - Fix the location reading as "Mines of §yDivan" (Hypixel puts odd codes inside sidebar names), which kept the Metal Detector Solver off, made Powder Chests count the Metal Detector's chest and left structures off the Crystal Hollows map.
@@ -108,6 +109,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Fix Compact Bestiary dropping the first digit of a two-digit milestone ("BESTIARY MILESTONE 6➡27" instead of 26➡27).
 - Fix the Item Pickup Log showing Prehistoric Eggs, hatched Armadillos and other items that change rarity in the wrong colour (eggs in Legendary gold): items use the rarity in their own lore, found anywhere in an egg's lore, and a hatching egg and its Armadillo the rarity from the hatch message.
 - Fix Compact Powder showing every rare reward in Epic purple: a Common Prehistoric Egg (and the rest) now keeps the rarity colour from the chest message.
+- Fix the Powder Tracker counting chat lines that weren't chest loot (like recipes): only the chest's own reward message counts now.
 - Fix pets the NEU repo doesn't have yet (like the Gold Golem) showing as a bone in the Profile Viewer: a pet missing at its rarity uses its head from another rarity, and the heads of your pets are learned when you open /pets (or see a pet item), so they show from then on.
 - Fix the Item List showing the old pet drops from before 0.28: Bal, Enderman, Flying Fish, Ghoul, Magma Cube, Megalodon, Scatha, Slug, Squid and Tarantula pets now drop as Common (e.g. Scatha 0.75%, Loch Emperor 5%, Magma Boss 2.5%, Great White Shark 2.5%, Inkling 0.5%), the missing Common / Uncommon / Rare pets are in the Item List, and every pet's Kat upgrades up to Legendary use the new costs (Hound too). The Scatha Tracker counts Common pet drops and shows the older Rare / Epic / Legendary counts only when you have any.
 - Fix Click to Translate (Chat > Translator) doing nothing: clicking a player's message text now translates it even where Hypixel put its own click on the whole line (the name still opens their profile), the click no longer breaks on symbols in the message, public chat with a symbol after the name (♲) can be translated, MyMemory is tried when Google Translate fails, and a failed translation now says so in chat. The [T] button after each message (Translate Button) is now off, also for existing settings.
