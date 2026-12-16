@@ -36,14 +36,16 @@ public final class Sky2MItemBackgrounds {
 
     public enum Style {
         SQUARE("Square", "item_background_square"),
-        CIRCULAR("Circular", "item_background_circular");
+        CIRCULAR("Circular", "item_background_circular"),
+        /** The whole slot, the rarity colour rising from the bottom and fading out towards the top. */
+        GRADIENT("Gradient", null);
 
         private final String displayName;
         public final Identifier sprite;
 
         Style(String displayName, String sprite) {
             this.displayName = displayName;
-            this.sprite = Identifier.fromNamespaceAndPath("sky2m", sprite);
+            this.sprite = sprite == null ? null : Identifier.fromNamespaceAndPath("sky2m", sprite);
         }
 
         @Override
@@ -85,6 +87,11 @@ public final class Sky2MItemBackgrounds {
         if (rarity == Sky2MItemRarity.UNKNOWN) return;
 
         Style style = config.inventory.itemRarity.style == null ? Style.SQUARE : config.inventory.itemRarity.style;
+        if (style.sprite == null) {
+            int bottom = ARGB.color(config.inventory.itemRarity.opacity, rarity.color);
+            graphics.fillGradient(x, y, x + 16, y + 16, ARGB.color(0f, rarity.color), bottom);
+            return;
+        }
         var sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.GUI).getSprite(style.sprite);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16,
             ARGB.color(config.inventory.itemRarity.opacity, rarity.color));

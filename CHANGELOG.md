@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Add a Gradient style to Item Rarity backgrounds (Inventory > Items & Tooltips > Item Rarity > Style): the whole slot, with the rarity colour rising from the bottom.
 - Add Line to Waypoint for Diana burrows and guesses (Events > Diana > Burrows): a line from your crosshair to the nearest waypoint or to all of them, in the waypoint's colour. Off by default.
 - Show how to get items that have no recipe in the Item List's Where to get it box: the mob to hunt and what fuses into each shard, the Fire Sale, bundle or event a skin came from, trophy fish catch conditions, enchanted book sources per level, potion brewing steps and more, for over 3,300 items from the SkyBlock wiki, plus shard fusion recipes (every Chameleon fusion and the cheapest ID and Special fusions, with how many combinations there are). Long lines now wrap instead of being cut off.
 - Add /s2 trackers: every tracker (slayer, Diana, mining, combat, fishing, foraging, farming, hunting, events, the profit tracker presets and the Drop Tracker) in one list grouped by activity, each with a Reset button, plus Reset all. Every reset asks first.
