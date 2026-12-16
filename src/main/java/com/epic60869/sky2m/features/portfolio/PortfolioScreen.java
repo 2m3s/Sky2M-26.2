@@ -65,6 +65,17 @@ public final class PortfolioScreen extends Screen {
     private void rebuild() {
         String addText = addBox == null ? "" : addBox.getValue();
         clearWidgets();
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            addBox = null;
+            if (tab == Tab.SHEET) {
+                addBox = new EditBox(font, 0, 0, 220, 16, Component.literal("Item name or ID"));
+                addBox.setHint(Component.literal("Item name or ID (e.g. Enderman Skin)").withStyle(ChatFormatting.DARK_GRAY));
+                addBox.setMaxLength(80);
+                addBox.setValue(addText);
+                addRenderableWidget(addBox);
+            }
+            return;
+        }
         int x = left() + 8, y = top() + 24;
 
         for (Tab t : Tab.values()) {
@@ -148,6 +159,10 @@ public final class PortfolioScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            renderCards(g, mouseX, mouseY, delta);
+            return;
+        }
         g.fill(0, 0, width, height, 0xFF07090D);
         g.fill(left(), top(), left() + panelWidth(), top() + panelHeight(), 0xFF181B21);
         g.fill(left(), top(), left() + panelWidth(), top() + 2, 0xFFFFAA00);
@@ -367,6 +382,11 @@ public final class PortfolioScreen extends Screen {
     // ----- Graph -----
 
     private void drawGraph(GuiGraphicsExtractor g) {
+        drawGraph(g, left() + 8, tableTop(), left() + 70, tableTop() + 14, panelWidth() - 90, tableBottom() - (tableTop() + 14) - 20);
+    }
+
+    /** The graph in gx, gy, gw, gh, with its label at labelX, labelY (none when labelX < 0). */
+    private void drawGraph(GuiGraphicsExtractor g, int labelX, int labelY, int gx, int gy, int gw, int gh) {
         List<long[]> points = new ArrayList<>(); // time, value
         String label;
         if (selected != null && Portfolio.entries().contains(selected)) {
@@ -383,8 +403,7 @@ public final class PortfolioScreen extends Screen {
             if (!Portfolio.entries().isEmpty() && Portfolio.pricesLoaded()) points.add(new long[]{System.currentTimeMillis(), Math.round(Portfolio.totalValue())});
         }
 
-        int gx = left() + 70, gy = tableTop() + 14, gw = panelWidth() - 90, gh = tableBottom() - gy - 20;
-        g.text(font, label, left() + 8, tableTop(), 0xFFFFAA00, false);
+        if (labelX >= 0) g.text(font, label, labelX, labelY, 0xFFFFAA00, false);
         g.fill(gx, gy, gx + gw, gy + gh, 0xFF101318);
         g.outline(gx, gy, gw, gh, 0xFF3A3F48);
         if (points.size() < 2) {
@@ -432,10 +451,251 @@ public final class PortfolioScreen extends Screen {
         }
     }
 
+    // ----- Cards style (GUI > Menu Style) -----
+
+    private final com.epic60869.sky2m.gui.Sky2MCardsPage page = new com.epic60869.sky2m.gui.Sky2MCardsPage();
+
+    private static com.epic60869.sky2m.gui.Sky2MCardsPage.Tile tile(String label, String value, int colour) {
+        return new com.epic60869.sky2m.gui.Sky2MCardsPage.Tile(label, value, colour);
+    }
+
+    private static String signed(double value) {
+        return (value >= 0 ? "§a+" : "§c-") + Portfolio.coins(Math.abs(value));
+    }
+
+    /** Column x's from x0 across {@code available}, sized like {@link #columns}. */
+    private int[] columnsIn(String[] headers, List<String[]> cells, int x0, int available) {
+        int[] widths = new int[headers.length];
+        for (int i = 0; i < headers.length; i++) widths[i] = font.width(headers[i] + " ▲") + 10;
+        for (String[] row : cells) for (int i = 1; i < row.length; i++) widths[i] = Math.max(widths[i], font.width(row[i]) + 10);
+        int others = 0;
+        for (int i = 1; i < widths.length; i++) others += widths[i];
+        int[] c = new int[headers.length];
+        c[0] = x0;
+        c[1] = x0 + Math.max(90, available - others);
+        for (int i = 2; i < c.length; i++) c[i] = c[i - 1] + widths[i - 1];
+        return c;
+    }
+
+    /** Clickable column headings: click to sort by one, again to reverse. */
+    private void cardHeaders(GuiGraphicsExtractor g, String[] headers, int[] c, int y, int right, int sorted, boolean asc, boolean sold) {
+        for (int i = 0; i < headers.length; i++) {
+            int column = i, end = i + 1 < c.length ? c[i + 1] - 4 : right;
+            var hit = page.hit(c[i] - 2, y - 2, end, y + 10, () -> {
+                if (sold) {
+                    soldAscending = column != soldSortColumn || !soldAscending;
+                    soldSortColumn = column;
+                } else {
+                    ascending = column != sortColumn || !ascending;
+                    sortColumn = column;
+                }
+            });
+            String text = headers[i] + (i == sorted ? (asc ? " ▲" : " ▼") : "");
+            g.text(font, text, c[i], y, i == sorted || page.hover(hit) ? com.epic60869.sky2m.gui.Sky2MCards.WHITE : com.epic60869.sky2m.gui.Sky2MCards.DIM, false);
+        }
+    }
+
+    private void renderCards(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        page.begin(g, font, width, height, 760, mouseX, mouseY);
+        page.title(g, "Portfolio");
+        page.close(g, this::onClose);
+        page.copyButton(g, null);
+        page.barRightButton(g, "Export CSV", false, () -> {
+            try {
+                Path out = Portfolio.exportCsv();
+                Util.getPlatform().openPath(out);
+                status = "Exported to " + out;
+            } catch (Exception e) {
+                status = "Export failed: " + e.getMessage();
+            }
+        });
+        page.barRightButton(g, "Refresh", false, () -> {
+            Portfolio.refreshPrices(true);
+            Portfolio.recount();
+            status = "Refreshing prices...";
+        });
+        page.barText(g, Portfolio.pricesLoaded() ? "prices " + (System.currentTimeMillis() - Portfolio.lastPriceRefresh()) / 1000 + "s old" : "loading prices...",
+            com.epic60869.sky2m.gui.Sky2MCards.FAINT);
+
+        int x = page.pageX(), w = page.pageW();
+        int rowY = page.y + com.epic60869.sky2m.gui.Sky2MCards.BAR_H + 7;
+        List<String> labels = List.of("Portfolio", "Sold", "Graph");
+        int ty = page.tabs(g, x, rowY, x + w / 2, labels, tab.ordinal(), null, i -> {
+            tab = Tab.values()[i];
+            scroll = 0;
+            rebuild();
+        });
+        // Where prices come from and what a sale does, on the right of the tabs.
+        int bx = x + w;
+        String[] buttons = {"AH: " + Portfolio.ahMode().label(), "BZ: " + Portfolio.bzMode().label(), Portfolio.autoRemove() ? "On sale: Auto-log" : "On sale: Ask"};
+        Runnable[] actions = {Portfolio::toggleAhMode, Portfolio::toggleBzMode, Portfolio::toggleAutoRemove};
+        for (int i = buttons.length - 1; i >= 0; i--) {
+            int bw = com.epic60869.sky2m.gui.Sky2MCards.buttonWidth(font, buttons[i]);
+            bx -= bw;
+            page.button(g, buttons[i], bx, rowY, bw, 16, false, actions[i]);
+            bx -= 4;
+        }
+        if (tab == Tab.SHEET && addBox != null) {
+            int ay = ty + 6;
+            page.field(g, addBox, x, ay, 220);
+            int ax = x + 226;
+            page.button(g, "Add", ax, ay, 40, 16, false, () -> {
+                Portfolio.Entry e = Portfolio.add(addBox.getValue());
+                status = e == null ? (Portfolio.pricesLoaded() ? "Couldn't find \"" + addBox.getValue() + "\". Try its SkyBlock ID." : "Item list is still loading, try again in a moment.") : "Added " + e.name + ".";
+                if (e != null) {
+                    addBox.setValue("");
+                    selected = e;
+                }
+            });
+            ax += 44;
+            int hw = com.epic60869.sky2m.gui.Sky2MCards.buttonWidth(font, "Add held item");
+            page.button(g, "Add held item", ax, ay, hw, 16, false, () -> {
+                Portfolio.Entry e = Portfolio.addHeld();
+                status = e == null ? "Hold a SkyBlock item first." : "Added " + e.name + ".";
+                if (e != null) selected = e;
+            });
+            if (!status.isEmpty()) g.text(font, font.plainSubstrByWidth(status, Math.max(0, x + w - ax - hw - 10)), ax + hw + 8, ay + 4, com.epic60869.sky2m.gui.Sky2MCards.DIM, false);
+            ty = ay + 18;
+        } else if (!status.isEmpty()) {
+            g.text(font, font.plainSubstrByWidth(status, w), x, ty + 4, com.epic60869.sky2m.gui.Sky2MCards.DIM, false);
+            ty += 14;
+        }
+
+        int y = page.pageStart(g, ty + 8);
+        int end = switch (tab) {
+            case SHEET -> cardsSheet(g, x, y, w);
+            case SOLD -> cardsSold(g, x, y, w);
+            case GRAPH -> cardsGraph(g, x, y, w);
+        };
+        page.pageEnd(g, end);
+        super.extractRenderState(g, mouseX, mouseY, delta);
+        page.finish(g);
+    }
+
+    private int cardsSheet(GuiGraphicsExtractor g, int x, int y, int w) {
+        int gold = com.epic60869.sky2m.gui.Sky2MCards.GOLD;
+        List<Portfolio.Entry> entries = sortedEntries();
+        y = page.tiles(g, x, y, w, List.of(
+            tile("Value", Portfolio.coins(Portfolio.totalValue()), gold),
+            tile("Unrealised P/L", signed(Portfolio.totalProfit()), gold),
+            tile("P/L per hour", signed(Portfolio.profitPerHour()) + "§f/h", gold),
+            tile("Realised", signed(Portfolio.realisedProfit()), com.epic60869.sky2m.gui.Sky2MCards.YELLOW),
+            tile("Items", String.valueOf(entries.size()), com.epic60869.sky2m.gui.Sky2MCards.PINK)));
+        if (entries.isEmpty()) {
+            return page.message(g, x, y, w, "Add an item above, or hold one and click Add held item. Quantities update from your inventory and every Ender Chest / backpack page you have opened.");
+        }
+        List<com.epic60869.sky2m.gui.Sky2MCardsPage.Slice> slices = new ArrayList<>();
+        for (Portfolio.Entry e : entries) slices.add(new com.epic60869.sky2m.gui.Sky2MCardsPage.Slice(e.name, Portfolio.value(e), 0));
+        y = page.donutCard(g, x, y, w, "Where your money is", com.epic60869.sky2m.gui.Sky2MCardsPage.top(slices, 15),
+            "Value", Portfolio.coins(Portfolio.totalValue()), Portfolio::coins);
+
+        List<String[]> cells = new ArrayList<>();
+        for (Portfolio.Entry e : entries) cells.add(sheetCells(e));
+        int[] c = columnsIn(SHEET_HEADERS, cells, x + 10, w - 20);
+        int cardH = com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 16 + entries.size() * ROW + 4;
+        page.card(g, x, y, w, cardH, "Items", "Click one for its purchases · click a heading to sort");
+        int hy = y + com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 4;
+        cardHeaders(g, SHEET_HEADERS, c, hy, x + w - 8, sortColumn, ascending, false);
+        int ry = hy + 14;
+        for (int i = 0; i < entries.size(); i++, ry += ROW) {
+            if (!page.visible(ry - 3, ry + ROW)) continue;
+            Portfolio.Entry e = entries.get(i);
+            String[] row = cells.get(i);
+            var hit = page.hit(x + 4, ry - 3, x + w - 4, ry + ROW - 3, () -> {
+                selected = e;
+                net.minecraft.client.Minecraft.getInstance().gui.setScreen(new PortfolioItemScreen(this, e));
+            });
+            page.rowBackground(g, x + 4, ry - 3, x + w - 4, ry + ROW - 3, i, page.hover(hit), e == selected);
+            ItemStack icon = Portfolio.icon(e);
+            int nameX = c[0];
+            if (icon != null) {
+                g.pose().pushMatrix();
+                g.pose().translate(c[0], ry - 2);
+                g.pose().scale(ICON / 16f, ICON / 16f);
+                g.item(icon, 0, 0);
+                g.pose().popMatrix();
+                nameX += ICON + 3;
+            }
+            g.text(font, font.plainSubstrByWidth(row[0], c[1] - nameX - 6), nameX, ry, 0xFFFFFFFF, false);
+            g.text(font, row[1], c[1], ry, Portfolio.count(e).total() > 0 ? 0xFFFFFFFF : com.epic60869.sky2m.gui.Sky2MCards.FAINT, false);
+            g.text(font, row[2], c[2], ry, com.epic60869.sky2m.gui.Sky2MCards.DIM, false);
+            g.text(font, row[3], c[3], ry, 0xFFFFFFFF, false);
+            g.text(font, row[4], c[4], ry, gold, false);
+            double pl = profitOf(e);
+            g.text(font, row[5], c[5], ry, row[5].equals("-") ? com.epic60869.sky2m.gui.Sky2MCards.FAINT : pl >= 0 ? 0xFF55FF55 : 0xFFFF5555, false);
+        }
+        return y + cardH;
+    }
+
+    private int cardsSold(GuiGraphicsExtractor g, int x, int y, int w) {
+        List<Portfolio.Sale> sold = sortedSales();
+        double soldFor = 0, boughtFor = 0;
+        for (Portfolio.Sale s : sold) {
+            soldFor += Math.max(0, s.price);
+            boughtFor += Math.max(0, s.buyPrice * s.amount);
+        }
+        y = page.tiles(g, x, y, w, List.of(
+            tile("Sales", String.valueOf(sold.size()), com.epic60869.sky2m.gui.Sky2MCards.PINK),
+            tile("Sold for", Portfolio.coins(soldFor), com.epic60869.sky2m.gui.Sky2MCards.GOLD),
+            tile("Bought for", Portfolio.coins(boughtFor), com.epic60869.sky2m.gui.Sky2MCards.YELLOW),
+            tile("Realised", signed(Portfolio.realisedProfit()), com.epic60869.sky2m.gui.Sky2MCards.GOLD)));
+        if (sold.isEmpty()) return page.message(g, x, y, w, "No sales yet. Auction and bazaar sales of tracked items show up here.");
+
+        List<String[]> cells = new ArrayList<>();
+        for (Portfolio.Sale s : sold) cells.add(soldCells(s));
+        int[] c = columnsIn(SOLD_HEADERS, cells, x + 10, w - 20);
+        int cardH = com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 16 + sold.size() * ROW + 4;
+        boolean picked = selectedSale != null && Portfolio.sold().contains(selectedSale);
+        page.card(g, x, y, w, cardH, "Sales", picked ? null : "Click a sale to select it");
+        if (picked && page.visible(y, y + 18)) {
+            int bw = com.epic60869.sky2m.gui.Sky2MCards.buttonWidth(font, "Remove sale");
+            page.button(g, "Remove sale", x + w - 8 - bw, y + 2, bw, 14, false, () -> {
+                Portfolio.removeSale(selectedSale);
+                status = "Removed " + selectedSale.name + " from the sold list.";
+                selectedSale = null;
+            });
+        }
+        int hy = y + com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 4;
+        cardHeaders(g, SOLD_HEADERS, c, hy, x + w - 8, soldSortColumn, soldAscending, true);
+        int ry = hy + 14;
+        for (int i = 0; i < sold.size(); i++, ry += ROW) {
+            if (!page.visible(ry - 3, ry + ROW)) continue;
+            Portfolio.Sale s = sold.get(i);
+            String[] row = cells.get(i);
+            var hit = page.hit(x + 4, ry - 3, x + w - 4, ry + ROW - 3, () -> selectedSale = s == selectedSale ? null : s);
+            page.rowBackground(g, x + 4, ry - 3, x + w - 4, ry + ROW - 3, i, page.hover(hit), s == selectedSale);
+            g.text(font, font.plainSubstrByWidth(row[0], c[1] - c[0] - 6), c[0], ry, 0xFFFFFFFF, false);
+            g.text(font, row[1], c[1], ry, com.epic60869.sky2m.gui.Sky2MCards.DIM, false);
+            g.text(font, row[2], c[2], ry, 0xFFFFFFFF, false);
+            g.text(font, row[3], c[3], ry, com.epic60869.sky2m.gui.Sky2MCards.GOLD, false);
+            g.text(font, row[4], c[4], ry, com.epic60869.sky2m.gui.Sky2MCards.DIM, false);
+            if (!row[5].isEmpty()) g.text(font, row[5], c[5], ry, s.price - s.buyPrice * s.amount >= 0 ? 0xFF55FF55 : 0xFFFF5555, false);
+        }
+        return y + cardH;
+    }
+
+    private int cardsGraph(GuiGraphicsExtractor g, int x, int y, int w) {
+        int cardH = Math.max(140, page.y + page.h - 10 - y);
+        boolean item = selected != null && Portfolio.entries().contains(selected);
+        page.card(g, x, y, w, cardH, item ? selected.name + " price" : "Total portfolio value", item ? "Select nothing to see the total" : null);
+        int top = y + com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 8;
+        drawGraph(g, -1, -1, x + 66, top, w - 84, cardH - (top - y) - 22);
+        return y + cardH;
+    }
+
     // ----- Input -----
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            if (addBox != null && com.epic60869.sky2m.gui.Sky2MCardsPage.inField(addBox, event.x(), event.y())) {
+                setFocused(addBox);
+                return super.mouseClicked(event, doubleClick) || true;
+            }
+            if (page.click(event)) return true;
+            setFocused(null);
+            return super.mouseClicked(event, doubleClick);
+        }
         if (super.mouseClicked(event, doubleClick)) return true;
         if (event.button() != InputConstants.MOUSE_BUTTON_LEFT || tab == Tab.GRAPH) return false;
         int y = tableTop();
@@ -478,6 +738,10 @@ public final class PortfolioScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            page.scroll(scrollY);
+            return true;
+        }
         scroll = Math.max(0, scroll - (int) Math.signum(scrollY));
         return true;
     }

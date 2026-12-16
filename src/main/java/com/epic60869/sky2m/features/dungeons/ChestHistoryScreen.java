@@ -140,6 +140,10 @@ public final class ChestHistoryScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            renderCards(g, mouseX, mouseY, delta);
+            return;
+        }
         super.extractRenderState(g, mouseX, mouseY, delta);
         buttons.clear();
         actions.clear();
@@ -251,6 +255,134 @@ public final class ChestHistoryScreen extends Screen {
         }
     }
 
+    // ----- Cards style (GUI > Menu Style) -----
+
+    private final com.epic60869.sky2m.gui.Sky2MCardsPage page = new com.epic60869.sky2m.gui.Sky2MCardsPage();
+
+    private static com.epic60869.sky2m.gui.Sky2MCardsPage.Tile tile(String label, String value, int colour) {
+        return new com.epic60869.sky2m.gui.Sky2MCardsPage.Tile(label, value, colour);
+    }
+
+    private static String coloured(double value) {
+        return (value >= 0 ? "§a" : "§c") + signed(value);
+    }
+
+    private void renderCards(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        page.begin(g, font, width, height, 640, mouseX, mouseY);
+        page.title(g, "Chest History");
+        page.close(g, this::onClose);
+        page.copyButton(g, null);
+
+        int x = page.pageX(), w = page.pageW(), rowY = page.y + com.epic60869.sky2m.gui.Sky2MCards.BAR_H + 7;
+        int ty = page.tabs(g, x, rowY, x + w / 2, List.of(VIEWS), view, null, i -> view = i);
+        // The filters, each cycling through its options, right of the views.
+        String[] labels = {"Floor: " + FLOORS[floor], "Chest: " + TYPES[type], "From: " + SOURCES[source], SORTS[sort]};
+        boolean[] set = {floor != 0, type != 0, source != 0, sort != 0};
+        Runnable[] actions = {
+            () -> { floor = (floor + 1) % FLOORS.length; refresh(); },
+            () -> { type = (type + 1) % TYPES.length; refresh(); },
+            () -> { source = (source + 1) % SOURCES.length; refresh(); },
+            () -> { sort = (sort + 1) % SORTS.length; refresh(); }};
+        int bx = x + w;
+        for (int i = labels.length - 1; i >= 0; i--) {
+            int bw = com.epic60869.sky2m.gui.Sky2MCards.buttonWidth(font, labels[i]);
+            bx -= bw;
+            page.button(g, labels[i], bx, rowY, bw, 16, set[i], actions[i]);
+            bx -= 4;
+        }
+
+        int y = page.pageStart(g, ty + 8);
+        if (shown.isEmpty()) {
+            boolean on = ChestHistory.enabled();
+            y = page.message(g, x, y, w, ChestHistory.chests().isEmpty()
+                ? on ? "No reward chests recorded yet. Open one at the end of a run or at Croesus!" : "Turn on Chest Spending History (Dungeon > Chest Profit)."
+                : "No chests match these filters.");
+            page.pageEnd(g, y);
+            super.extractRenderState(g, mouseX, mouseY, delta);
+            page.finish(g);
+            return;
+        }
+        double average = total.profit / total.opened;
+        y = page.tiles(g, x, y, w, List.of(
+            tile("Opened", String.format(java.util.Locale.US, "%,d", total.opened), com.epic60869.sky2m.gui.Sky2MCards.YELLOW),
+            tile("Spent", "§c" + CombatFeatures.formatCoins(total.spent), com.epic60869.sky2m.gui.Sky2MCards.RED),
+            tile("Value", CombatFeatures.formatCoins(total.value), com.epic60869.sky2m.gui.Sky2MCards.GOLD),
+            tile("Profit", coloured(total.profit), com.epic60869.sky2m.gui.Sky2MCards.GOLD),
+            tile("Per chest", coloured(average), com.epic60869.sky2m.gui.Sky2MCards.PINK)));
+
+        // What the chests were worth, by floor (or by chest type when one floor is picked).
+        Map<String, Totals> split = floor != 0 ? byType : byFloor;
+        List<com.epic60869.sky2m.gui.Sky2MCardsPage.Slice> slices = new ArrayList<>();
+        for (Map.Entry<String, Totals> e : split.entrySet()) {
+            String name = floor != 0 ? e.getKey() + " Chest" : e.getKey();
+            slices.add(new com.epic60869.sky2m.gui.Sky2MCardsPage.Slice(name + " §7" + e.getValue().opened, e.getValue().value, 0));
+        }
+        y = page.donutCard(g, x, y, w, floor != 0 ? "Value by chest" : "Value by floor", com.epic60869.sky2m.gui.Sky2MCardsPage.top(slices, 15),
+            "Value", CombatFeatures.formatCoins(total.value), CombatFeatures::formatCoins);
+
+        if (view != 0) {
+            y = cardsTable(g, x, y, w, view == 1 ? byFloor : byType, view == 1 ? "Floor" : "Chest");
+        } else {
+            int rowH = ROW, cardH = com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 16 + shown.size() * rowH + 4;
+            page.card(g, x, y, w, cardH, "Chests", "Hover a chest for what was in it");
+            int inner = w - 40, c0 = x + 30;
+            int[] cols = {c0, c0 + inner * 18 / 100, c0 + inner * 30 / 100, c0 + inner * 50 / 100, c0 + inner * 66 / 100, c0 + inner * 82 / 100};
+            String[] heads = {"When", "Floor", "Chest", "Cost", "Value", "Profit"};
+            int hy = y + com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 4;
+            if (page.visible(hy, hy + 10)) for (int i = 0; i < heads.length; i++) g.text(font, heads[i], cols[i], hy, com.epic60869.sky2m.gui.Sky2MCards.DIM, false);
+            int ry = hy + 12;
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < shown.size(); i++, ry += rowH) {
+                if (!page.visible(ry, ry + rowH)) continue;
+                Chest chest = shown.get(i);
+                boolean over = page.hover(x + 4, ry, x + w - 4, ry + rowH);
+                page.rowBackground(g, x + 4, ry, x + w - 4, ry + rowH, i, over, false);
+                ItemStack icon = icon(chest);
+                if (!icon.isEmpty()) g.item(icon, x + 8, ry + 2);
+                int ty2 = ry + 6;
+                g.text(font, ago(now - chest.time), cols[0], ty2, com.epic60869.sky2m.gui.Sky2MCards.DIM, false);
+                g.text(font, chest.floor == null ? "?" : chest.floor, cols[1], ty2, chest.floor != null && chest.floor.startsWith("M") ? RED : GREEN, false);
+                g.text(font, chest.type + (chest.key ? " §bK" : "") + (chest.kismet ? " §dR" : ""), cols[2], ty2, 0xFFFFFFFF, false);
+                g.text(font, CombatFeatures.formatCoins(chest.cost), cols[3], ty2, RED, false);
+                g.text(font, CombatFeatures.formatCoins(chest.value), cols[4], ty2, com.epic60869.sky2m.gui.Sky2MCards.GOLD, false);
+                g.text(font, signed(chest.profit), cols[5], ty2, chest.profit >= 0 ? GREEN : RED, false);
+                if (over) page.tooltip(tooltip(chest));
+            }
+            y += cardH;
+        }
+        page.pageEnd(g, y);
+        super.extractRenderState(g, mouseX, mouseY, delta);
+        page.finish(g);
+    }
+
+    /** One row per floor or chest type: opened, spent, value, profit and average profit, in a card. */
+    private int cardsTable(GuiGraphicsExtractor g, int x, int y, int w, Map<String, Totals> rows, String label) {
+        int rowH = 12, cardH = com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 16 + rows.size() * rowH + 4;
+        page.card(g, x, y, w, cardH, view == 1 ? "Per floor" : "Per chest", null);
+        int inner = w - 20, c0 = x + 10;
+        int[] cols = {c0, c0 + inner * 18 / 100, c0 + inner * 34 / 100, c0 + inner * 51 / 100, c0 + inner * 68 / 100, c0 + inner * 85 / 100};
+        String[] heads = {label, "Opened", "Spent", "Value", "Profit", "Avg"};
+        int hy = y + com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 4;
+        if (page.visible(hy, hy + 10)) for (int i = 0; i < heads.length; i++) g.text(font, heads[i], cols[i], hy, com.epic60869.sky2m.gui.Sky2MCards.DIM, false);
+        int ry = hy + 14, i = 0;
+        for (Map.Entry<String, Totals> e : rows.entrySet()) {
+            Totals t = e.getValue();
+            double avg = t.profit / t.opened;
+            if (page.visible(ry - 2, ry + rowH)) {
+                page.rowBackground(g, x + 4, ry - 2, x + w - 4, ry + rowH - 2, i, false, false);
+                g.text(font, e.getKey(), cols[0], ry, com.epic60869.sky2m.gui.Sky2MCards.YELLOW, false);
+                g.text(font, String.valueOf(t.opened), cols[1], ry, 0xFFFFFFFF, false);
+                g.text(font, CombatFeatures.formatCoins(t.spent), cols[2], ry, RED, false);
+                g.text(font, CombatFeatures.formatCoins(t.value), cols[3], ry, com.epic60869.sky2m.gui.Sky2MCards.GOLD, false);
+                g.text(font, signed(t.profit), cols[4], ry, t.profit >= 0 ? GREEN : RED, false);
+                g.text(font, signed(avg), cols[5], ry, avg >= 0 ? GREEN : RED, false);
+            }
+            ry += rowH;
+            i++;
+        }
+        return y + cardH;
+    }
+
     private int stat(GuiGraphicsExtractor g, int x, int y, String label, String value, int colour) {
         g.text(font, label, x, y, TEXT, true);
         x += font.width(label);
@@ -272,6 +404,7 @@ public final class ChestHistoryScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) return page.click(event) || super.mouseClicked(event, doubleClick);
         for (int i = 0; i < buttons.size(); i++) {
             int[] b = buttons.get(i);
             if (event.x() >= b[0] && event.x() < b[0] + b[2] && event.y() >= b[1] && event.y() < b[1] + b[3]) {
@@ -284,6 +417,10 @@ public final class ChestHistoryScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            page.scroll(scrollY);
+            return true;
+        }
         scroll = Math.max(0, scroll - (int) Math.signum(scrollY) * 3);
         return true;
     }

@@ -121,6 +121,7 @@ public class DungeonDropScreen extends Screen {
         searchBox.setResponder(s -> {
             search = s;
             listScroll = 0;
+            page.scroll = 0;
         });
         addRenderableWidget(searchBox);
     }
@@ -146,6 +147,10 @@ public class DungeonDropScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         hits.clear();
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            renderCards(g, mouseX, mouseY, delta);
+            return;
+        }
         Sky2MGuiStyle.backdrop(g, width, height);
         int x = panelX(), y = panelY(), w = panelW(), h = panelH();
         Sky2MGuiStyle.panel(g, x, y, w, h, true);
@@ -200,24 +205,7 @@ public class DungeonDropScreen extends Screen {
         Sky2MGuiStyle.heading(g, font, today ? "Activities" : dungeons ? "Floors" : category.equals("Slayer") ? "Bosses" : category, x0, top + 5, LEFT_W);
         int viewTop = top + 17, viewBottom = bottom - 2;
 
-        // {label, key, count}
-        List<Object[]> entries = new ArrayList<>();
-        if (today) {
-            double profit = 0;
-            for (TrackerDrops.Day day : days) profit += day.profit();
-            entries.add(new Object[]{"All", null, DungeonProfitHour.coins(profit)});
-            for (TrackerDrops.Day day : days) entries.add(new Object[]{day.name(), day.name(), DungeonProfitHour.coins(day.profit())});
-        } else if (dungeons) {
-            List<DungeonDropTracker.Cost> chests = DungeonDropTracker.costs();
-            entries.add(new Object[]{"All floors", null, chests.size() + " chests"});
-            for (String f : DungeonDropTracker.floors(chests)) {
-                String label = f.equals("?") ? "Unknown floor" : f.startsWith("M") ? "Master " + f.substring(1) : f.equals("E") ? "Entrance" : "Floor " + f.substring(1);
-                entries.add(new Object[]{label, f, String.valueOf(DungeonDropTracker.chests(chests, f))});
-            }
-        } else {
-            entries.add(new Object[]{"All", null, ""});
-            if (parts.size() > 1) for (TrackerDrops.Part p : parts) entries.add(new Object[]{p.name(), p.name(), ""});
-        }
+        List<Object[]> entries = entries();
         if (part != null && entries.stream().noneMatch(e -> part.equals(e[1]))) part = null;
 
         int content = entries.size() * HEAD + 4;
@@ -388,10 +376,183 @@ public class DungeonDropScreen extends Screen {
         return lines;
     }
 
+    /** The left box's entries, {label, key (null = all), count}: Today's activities, Dungeons' floors or Slayer's bosses. */
+    private List<Object[]> entries() {
+        boolean dungeons = category.equals(DUNGEONS);
+        boolean today = category.equals(TODAY);
+        List<Object[]> entries = new ArrayList<>();
+        if (today) {
+            double profit = 0;
+            for (TrackerDrops.Day day : days) profit += day.profit();
+            entries.add(new Object[]{"All", null, DungeonProfitHour.coins(profit)});
+            for (TrackerDrops.Day day : days) entries.add(new Object[]{day.name(), day.name(), DungeonProfitHour.coins(day.profit())});
+        } else if (dungeons) {
+            List<DungeonDropTracker.Cost> chests = DungeonDropTracker.costs();
+            entries.add(new Object[]{"All floors", null, chests.size() + " chests"});
+            for (String f : DungeonDropTracker.floors(chests)) {
+                String label = f.equals("?") ? "Unknown floor" : f.startsWith("M") ? "Master " + f.substring(1) : f.equals("E") ? "Entrance" : "Floor " + f.substring(1);
+                entries.add(new Object[]{label, f, String.valueOf(DungeonDropTracker.chests(chests, f))});
+            }
+        } else {
+            entries.add(new Object[]{"All", null, ""});
+            if (parts.size() > 1) for (TrackerDrops.Part p : parts) entries.add(new Object[]{p.name(), p.name(), ""});
+        }
+        if (part != null && entries.stream().noneMatch(e -> part.equals(e[1]))) part = null;
+        return entries;
+    }
+
+    // ------------------------------------------------------------------------------------------------ cards style
+
+    private final com.epic60869.sky2m.gui.Sky2MCardsPage page = new com.epic60869.sky2m.gui.Sky2MCardsPage();
+
+    /** The tabs, in order. */
+    private static List<String> tabNames() {
+        List<String> tabs = new ArrayList<>(List.of(TODAY, DUNGEONS));
+        tabs.addAll(List.of(TrackerDrops.CATEGORIES));
+        return tabs;
+    }
+
+    /** /s2 tracker in the Cards style (GUI > Menu Style): the tabs, the left box's floors or bosses as a second row of tabs, tiles, a donut of what the drops are worth and the drops. */
+    private void renderCards(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        page.begin(g, font, width, height, 720, mouseX, mouseY);
+        if (parent != null) page.back(g, this::onClose);
+        page.title(g, "Drop Tracker");
+        page.close(g, this::onClose);
+        page.copyButton(g, null);
+        page.barRightButton(g, rngOnly ? "RNG only" : "Everything", rngOnly, () -> {
+            rngOnly = !rngOnly;
+            page.scroll = 0;
+        });
+        page.barField(g, searchBox, 120);
+
+        int x = page.pageX(), w = page.pageW();
+        List<String> tabs = tabNames();
+        int ty = page.tabs(g, x, page.y + com.epic60869.sky2m.gui.Sky2MCards.BAR_H + 7, x + w, tabs, tabs.indexOf(category), null,
+            i -> pickCategory(tabs.get(i)));
+        // The floors, bosses or activities, as a second row (when there's more than All).
+        List<Object[]> entries = entries();
+        if (entries.size() > 1) {
+            List<String> labels = new ArrayList<>();
+            int open = 0;
+            for (int i = 0; i < entries.size(); i++) {
+                Object[] e = entries.get(i);
+                labels.add(e[0] + (((String) e[2]).isEmpty() ? "" : " §7" + e[2]));
+                if (e[1] == null ? part == null : e[1].equals(part)) open = i;
+            }
+            ty = page.tabs(g, x, ty + 6, x + w, labels, open, null, i -> part = (String) entries.get(i)[1]);
+        }
+
+        List<DungeonDropTracker.Row> rows = rows();
+        double worth = 0;
+        for (DungeonDropTracker.Row r : rows) worth += r.value();
+        boolean dungeons = category.equals(DUNGEONS), today = category.equals(TODAY);
+        int y = page.pageStart(g, ty + 8);
+
+        List<com.epic60869.sky2m.gui.Sky2MCardsPage.Tile> tiles = new ArrayList<>();
+        int gold = com.epic60869.sky2m.gui.Sky2MCards.GOLD, yellow = com.epic60869.sky2m.gui.Sky2MCards.YELLOW,
+            pink = com.epic60869.sky2m.gui.Sky2MCards.PINK, red = com.epic60869.sky2m.gui.Sky2MCards.RED;
+        if (today) {
+            double profit = 0, coins = 0, costs = 0;
+            for (TrackerDrops.Day day : pickedDays()) {
+                profit += day.profit();
+                coins += day.coins();
+                costs += day.costs();
+            }
+            tiles.add(tile("Profit", signed(profit), gold));
+            tiles.add(tile(rngOnly || !search.isBlank() ? "Shown worth" : "Loot worth", DungeonProfitHour.coins(worth), gold));
+            tiles.add(tile("Coins", DungeonProfitHour.coins(coins), yellow));
+            tiles.add(tile("Costs", "§c" + DungeonProfitHour.coins(costs), red));
+            tiles.add(tile("Activities", String.valueOf(pickedDays().size()), pink));
+        } else if (dungeons) {
+            List<DungeonDropTracker.Cost> costs = DungeonDropTracker.costs();
+            int chests = DungeonDropTracker.chests(costs, part);
+            double spent = DungeonDropTracker.spent(costs, part);
+            boolean whole = search.isBlank() && !rngOnly;
+            tiles.add(tile("Chests", String.format(Locale.US, "%,d", chests), yellow));
+            tiles.add(tile(whole ? "Loot worth" : "Shown worth", DungeonProfitHour.coins(worth), gold));
+            tiles.add(tile("Chest costs", "§c" + DungeonProfitHour.coins(spent), red));
+            tiles.add(tile("Profit", whole ? signed(worth - spent) : "§8Everything only", gold));
+            tiles.add(tile("Per chest", whole && chests > 0 ? signed((worth - spent) / chests) : "-", gold));
+        } else {
+            tiles.add(tile("Worth", DungeonProfitHour.coins(worth), gold));
+            tiles.add(tile("Items", String.format(Locale.US, "%,d", rows.size()), yellow));
+            tiles.add(tile("Best drop", rows.isEmpty() ? "-" : rows.getFirst().name(), pink));
+        }
+        y = page.tiles(g, x, y, w, tiles);
+
+        if (rows.isEmpty()) {
+            String none = today && days.isEmpty() ? "Nothing tracked yet today."
+                : dungeons && DungeonDropTracker.costs().isEmpty() ? "Nothing yet. Your dungeon chest loot shows up here as you open chests."
+                : !search.isBlank() ? "No drops match \"" + search.trim() + "\"."
+                : rngOnly ? "No RNG drops here yet. Click RNG only (top right) to see everything."
+                : "Nothing tracked here yet.";
+            y = page.message(g, x, y, w, none);
+            page.pageEnd(g, y);
+            super.extractRenderState(g, mouseX, mouseY, delta);
+            page.finish(g);
+            return;
+        }
+
+        List<com.epic60869.sky2m.gui.Sky2MCardsPage.Slice> slices = new ArrayList<>();
+        for (DungeonDropTracker.Row r : rows) slices.add(new com.epic60869.sky2m.gui.Sky2MCardsPage.Slice(
+            "§" + colourOf(r).toString().charAt(1) + r.name() + " §7" + com.epic60869.sky2m.gui.Sky2MCardsPage.compact(r.count()), r.value(), 0));
+        y = page.donutCard(g, x, y, w, today ? "Where the profit came from" : "What the drops are worth",
+            com.epic60869.sky2m.gui.Sky2MCardsPage.top(slices, 15), "Worth", DungeonProfitHour.coins(worth), DungeonProfitHour::coins);
+        String note = rngOnly ? "RNG only: items worth " + DungeonProfitHour.coins(RNG_PRICE) + "+ each." : "Everything you got.";
+        if (page.visible(y, y + 10)) g.text(font, note + (dungeons ? " Loot at its price when claimed." : " Priced now."), x + 2, y, com.epic60869.sky2m.gui.Sky2MCards.FAINT, false);
+        y += 14;
+
+        int rowH = 18, cardH = com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 6 + rows.size() * rowH + 4;
+        page.card(g, x, y, w, cardH, part == null ? category : part, "Hover a drop for more");
+        int ry = y + com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 4;
+        for (int i = 0; i < rows.size(); i++, ry += rowH) {
+            if (!page.visible(ry, ry + rowH)) continue;
+            DungeonDropTracker.Row r = rows.get(i);
+            boolean hover = page.hover(x + 4, ry, x + w - 4, ry + rowH);
+            page.rowBackground(g, x + 4, ry, x + w - 4, ry + rowH, i, hover, false);
+            if (!r.id().isEmpty() && RepoItems.displayName(r.id()) != null) g.item(RepoItems.itemStack(r.id()), x + 8, ry + 1);
+            String count = "x" + DungeonProfitHour.whole(r.count());
+            String rowWorth = r.value() > 0 ? DungeonProfitHour.coins(r.value()) : "";
+            int valueX = x + w - 12 - font.width(rowWorth), countX = x + (w * 62 / 100);
+            g.text(font, Component.literal(font.plainSubstrByWidth(r.name(), countX - x - 40)).withStyle(colourOf(r)), x + 28, ry + 5, com.epic60869.sky2m.gui.Sky2MCards.TEXT, false);
+            g.text(font, count, countX, ry + 5, com.epic60869.sky2m.gui.Sky2MCards.DIM, false);
+            if (!rowWorth.isEmpty()) g.text(font, rowWorth, valueX, ry + 5, com.epic60869.sky2m.gui.Sky2MCards.GOLD, false);
+            if (hover) page.tooltip(today ? todayRowTooltip(r) : tooltip(r, dungeons));
+        }
+        page.pageEnd(g, y + cardH);
+        super.extractRenderState(g, mouseX, mouseY, delta);
+        page.finish(g);
+    }
+
+    private static com.epic60869.sky2m.gui.Sky2MCardsPage.Tile tile(String label, String value, int colour) {
+        return new com.epic60869.sky2m.gui.Sky2MCardsPage.Tile(label, value, colour);
+    }
+
+    private static String signed(double value) {
+        return (value >= 0 ? "§a+" : "§c-") + DungeonProfitHour.coins(Math.abs(value));
+    }
+
+    /** Books like Hypixel's enchant lines (ultimate pink, the rest blue), the rest by rarity. */
+    private static ChatFormatting colourOf(DungeonDropTracker.Row r) {
+        ChatFormatting colour = r.id().startsWith("ENCHANTMENT_ULTIMATE_") ? ChatFormatting.LIGHT_PURPLE
+            : r.id().startsWith("ENCHANTMENT_") ? ChatFormatting.BLUE
+            : r.id().isEmpty() ? ChatFormatting.WHITE : RepoItems.tierColour(RepoItems.tier(r.id()));
+        return colour == null ? ChatFormatting.WHITE : colour;
+    }
+
     // ------------------------------------------------------------------------------------------------ input
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            if (com.epic60869.sky2m.gui.Sky2MCardsPage.inField(searchBox, event.x(), event.y())) {
+                setFocused(searchBox);
+                return super.mouseClicked(event, doubleClick) || true;
+            }
+            if (page.click(event)) return true;
+            setFocused(null);
+            return super.mouseClicked(event, doubleClick);
+        }
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (Sky2MGuiStyle.inSearch(searchBox, event.x(), event.y())) {
                 setFocused(searchBox);
@@ -411,6 +572,10 @@ public class DungeonDropScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            page.scroll(scrollY);
+            return true;
+        }
         if (mouseX < listX()) partScroll -= scrollY * HEAD * 2;
         else listScroll -= scrollY * (ROW + 1) * 3;
         return true;

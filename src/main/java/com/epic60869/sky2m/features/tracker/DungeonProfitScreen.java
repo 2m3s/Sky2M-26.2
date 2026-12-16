@@ -166,6 +166,7 @@ public class DungeonProfitScreen extends Screen {
         targetText = targetBox.getValue();
         profit.clear();
         collection.clear();
+        cardTiles.clear();
         double run = DungeonProfitHour.seconds(runText);
         DungeonProfitHour.History history = DungeonProfitHour.history(floor);
 
@@ -180,6 +181,11 @@ public class DungeonProfitScreen extends Screen {
             profit.add(new String[]{"§cType a run time, like 1:20", ""});
         } else {
             var e = DungeonProfitHour.estimate(run, 0, history.chestPerRun(), price, item == null ? 0 : item.required, meter == null ? 0 : meter.progress, score);
+            int gold = com.epic60869.sky2m.gui.Sky2MCards.GOLD;
+            cardTiles.add(tile("Runs/h", String.format(Locale.US, "%.1f", e.runsPerHour()), com.epic60869.sky2m.gui.Sky2MCards.YELLOW));
+            cardTiles.add(tile("Chest/run", history.runs() == 0 ? "§8none saved" : DungeonProfitHour.coins(e.chestPerRun()), gold));
+            cardTiles.add(tile("Without meter", DungeonProfitHour.coins(e.withoutMeter()) + "/h", gold));
+            cardTiles.add(tile("With meter", item != null && price > 0 ? "§a" + DungeonProfitHour.coins(e.withMeter()) + "§f/h" : "-", com.epic60869.sky2m.gui.Sky2MCards.PINK));
             profit.add(new String[]{"Runs per hour", String.format(Locale.US, "§f%.1f", e.runsPerHour())});
             profit.add(new String[]{"Chest profit / run", history.runs() == 0 ? "§cno chests saved" : "§6" + DungeonProfitHour.coins(e.chestPerRun())});
             if (history.runs() > 0) profit.add(new String[]{"§8  from " + history.runs() + " runs", "§8" + DungeonProfitHour.coins(history.chestTotal())});
@@ -230,6 +236,10 @@ public class DungeonProfitScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         hits.clear();
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            renderCards(g, mouseX, mouseY, delta);
+            return;
+        }
         Sky2MGuiStyle.backdrop(g, width, height);
         int x = panelX(), y = panelY(), w = panelW(), h = panelH();
         Sky2MGuiStyle.panel(g, x, y, w, h, true);
@@ -297,10 +307,86 @@ public class DungeonProfitScreen extends Screen {
         }
     }
 
+    // ------------------------------------------------------------------------------------------------ cards style
+
+    private final com.epic60869.sky2m.gui.Sky2MCardsPage page = new com.epic60869.sky2m.gui.Sky2MCardsPage();
+    /** The tiles over the results, worked out with them. */
+    private final List<com.epic60869.sky2m.gui.Sky2MCardsPage.Tile> cardTiles = new ArrayList<>();
+
+    private void renderCards(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        page.begin(g, font, width, height, 560, mouseX, mouseY);
+        if (parent != null) page.back(g, this::onClose);
+        page.title(g, "Dungeon Profit");
+        page.close(g, this::onClose);
+        page.copyButton(g, null);
+        page.barText(g, "Profit per hour on " + floor, com.epic60869.sky2m.gui.Sky2MCards.DIM);
+
+        int x = page.pageX(), w = page.pageW();
+        List<String> floors = List.of(FLOORS);
+        int y = page.tabs(g, x, page.y + com.epic60869.sky2m.gui.Sky2MCards.BAR_H + 7, x + w, floors, floors.indexOf(floor), null,
+            i -> pickFloor(FLOORS[i])) + 8;
+        y = page.tiles(g, x, y, w, cardTiles);
+
+        // The boxes and the RNG meter, in one card.
+        int inputsH = com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 58;
+        page.card(g, x, y, w, inputsH, "Your runs", "Filled in from your Run History and tab list; type to try others");
+        int half = (w - 30) / 2, fy = y + com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 14;
+        String[] labels = {"Run time", boss() + " target"};
+        EditBox[] boxes = {runBox, targetBox};
+        for (int i = 0; i < boxes.length; i++) {
+            int fx = x + 10 + i * (half + 10);
+            g.text(font, labels[i], fx, fy - 11, com.epic60869.sky2m.gui.Sky2MCards.YELLOW, false);
+            page.field(g, boxes[i], fx, fy, half);
+        }
+        int my = fy + 22;
+        var meter = page.hit(x + 6, my, x + w - 6, my + 16, this::nextMeter);
+        page.rowBackground(g, x + 6, my, x + w - 6, my + 16, 1, page.hover(meter), false);
+        g.text(font, "RNG Meter", x + 10, my + 4, com.epic60869.sky2m.gui.Sky2MCards.PINK, false);
+        String meterValue = font.plainSubstrByWidth(meterText.substring("RNG Meter: ".length()) + "  ›", w - 100);
+        g.text(font, meterValue, x + w - 10 - font.width(meterValue), my + 4, page.hover(meter) ? com.epic60869.sky2m.gui.Sky2MCards.WHITE : com.epic60869.sky2m.gui.Sky2MCards.TEXT, false);
+        y += inputsH + 6;
+
+        // The results, side by side.
+        int boxH = com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 8 + Math.max(profit.size(), collection.size()) * ROW;
+        int cw = (w - 6) / 2;
+        resultCard(g, x, y, cw, boxH, "Profit per hour", profit);
+        resultCard(g, x + cw + 6, y, w - cw - 6, boxH, "Boss collection", collection);
+        super.extractRenderState(g, mouseX, mouseY, delta);
+        page.finish(g);
+    }
+
+    private void resultCard(GuiGraphicsExtractor g, int x, int y, int w, int h, String title, List<String[]> rows) {
+        page.card(g, x, y, w, h, title, null);
+        int ry = y + com.epic60869.sky2m.gui.Sky2MCards.CARD_HEAD + 5;
+        for (String[] row : rows) {
+            boolean note = row[0].startsWith("§");
+            g.text(font, Component.literal(row[0]), x + 8, ry, note ? com.epic60869.sky2m.gui.Sky2MCards.DIM : com.epic60869.sky2m.gui.Sky2MCards.GOLD, false);
+            if (!row[1].isEmpty()) {
+                Component value = Component.literal(row[1]);
+                g.text(font, value, x + w - 8 - font.width(value), ry, com.epic60869.sky2m.gui.Sky2MCards.WHITE, false);
+            }
+            ry += ROW;
+        }
+    }
+
+    private static com.epic60869.sky2m.gui.Sky2MCardsPage.Tile tile(String label, String value, int colour) {
+        return new com.epic60869.sky2m.gui.Sky2MCardsPage.Tile(label, value, colour);
+    }
+
     // ------------------------------------------------------------------------------------------------ input
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (com.epic60869.sky2m.gui.Sky2MCards.on()) {
+            for (EditBox box : new EditBox[]{runBox, targetBox}) {
+                if (com.epic60869.sky2m.gui.Sky2MCardsPage.inField(box, event.x(), event.y())) {
+                    setFocused(box);
+                    return super.mouseClicked(event, doubleClick) || true;
+                }
+            }
+            if (page.click(event)) return true;
+            return super.mouseClicked(event, doubleClick);
+        }
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             for (EditBox box : new EditBox[]{runBox, targetBox}) {
                 if (Sky2MGuiStyle.inField(box, event.x(), event.y())) {
