@@ -32,8 +32,8 @@ import java.util.regex.Pattern;
 /**
  * Crystal Nucleus run tracker, ported from SkyHanni's CrystalNucleusApi and CrystalNucleusTracker (hannibal002/SkyHanni,
  * LGPL-2.1): the "CRYSTAL NUCLEUS LOOT BUNDLE" chat message lists the loot until the next ▬ line, each loot line starting
- * with four spaces. Powder lines are ignored, like SkyHanni does. Counts are kept in {@code sky2m/nucleus.json}. Items
- * are tracked by their name as shown in chat and not valued.
+ * with an item icon. HOTM Exp is counted on its own, powder (what Tier 10 gets instead) as loot. Counts are kept in
+ * {@code sky2m/nucleus.json}. Items are tracked by their name as shown in chat and not valued.
  */
 public final class NucleusTracker {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -43,10 +43,17 @@ public final class NucleusTracker {
     /** "Flawed Ruby Gemstone x20", "Enchanted Book (Lapidary I)", "3x Jungle Key". */
     private static final RepoPattern LOOT = RepoPattern.of("mining.dwarven.NucleusTracker.LOOT", "^(?:(\\d[\\d,]*)x )?(.+?)(?: x(\\d[\\d,]*))?$");
     private static final RepoPattern BAL = RepoPattern.of("mining.dwarven.NucleusTracker.BAL", "^(?:\\[[^]]*] )?(\\w{1,16}) has obtained \\[Lvl 1] Bal!$");
+    /** "+800 HOTM Exp": counted on its own, not as an item. */
+    private static final RepoPattern HOTM = RepoPattern.of("mining.dwarven.NucleusTracker.HOTM", "^\\+([\\d,]+) HOTM Exp(?:erience)?$");
+    /** The key {@link #loot} gives HOTM experience. */
+    public static final String HOTM_EXP = "HOTM Exp";
+    /** "+3,500 Mithril Powder": what a Heart of the Mountain Tier 10 player gets instead of the HOTM Exp. */
+    private static final RepoPattern POWDER = RepoPattern.of("mining.dwarven.NucleusTracker.POWDER", "^\\+?([\\d,]+) (Mithril|Gemstone|Glacite) Powder$");
 
     private static final class Data {
         long runs;
         long bals;
+        long hotmExp;
         Map<String, Long> loot = new LinkedHashMap<>();
     }
 
@@ -129,32 +136,54 @@ public final class NucleusTracker {
             return;
         }
         if (c.compactChat) hide.addLast(text);
-        // Only the loot lines (four leading spaces); the header and "REWARDS" lines are skipped.
-        if (!raw.startsWith("    ") || text.isEmpty() || text.contains("Powder") || text.contains("REWARDS")) return;
+        Map.Entry<String, Long> item = loot(text);
+        if (item != null) current.merge(item.getKey(), item.getValue(), Long::sum);
+    }
+
+    /**
+     * One line inside the Loot Bundle as {name, amount}, or null for the "REWARDS" heading and blank lines.
+     * Hypixel puts an item icon (its own glyph) in front of most lines, which is left out of the name; "+800 HOTM Exp"
+     * comes back as {@link #HOTM_EXP}. Public for the game tests.
+     */
+    public static Map.Entry<String, Long> loot(String line) {
+        String text = line.trim();
+        int start = 0;
+        while (start < text.length() && !Character.isLetterOrDigit(text.charAt(start)) && text.charAt(start) != '+') start++;
+        text = text.substring(start).trim();
+        if (text.isEmpty() || text.equalsIgnoreCase("REWARDS")) return null;
+        Matcher hotm = HOTM.matcher(text);
+        if (hotm.matches()) return Map.entry(HOTM_EXP, number(hotm.group(1)));
+        Matcher powder = POWDER.matcher(text);
+        if (powder.matches()) return Map.entry(powder.group(2) + " Powder", number(powder.group(1)));
         Matcher m = LOOT.matcher(text);
-        if (!m.matches()) return;
-        String name = m.group(2).trim();
+        if (!m.matches()) return null;
         String amount = m.group(1) != null ? m.group(1) : m.group(3);
-        long count = 1;
-        if (amount != null) {
-            try {
-                count = Long.parseLong(amount.replace(",", ""));
-            } catch (NumberFormatException ignored) {
-                // keep 1
-            }
+        return Map.entry(m.group(2).trim(), amount == null ? 1L : number(amount));
+    }
+
+    private static long number(String digits) {
+        try {
+            return Long.parseLong(digits.replace(",", ""));
+        } catch (NumberFormatException e) {
+            return 1;
         }
-        current.merge(name, count, Long::sum);
     }
 
     private static void finish(DwarvenConfig.Nucleus c) {
         if (c.tracker) {
             data.runs++;
-            for (Map.Entry<String, Long> e : current.entrySet()) data.loot.merge(e.getKey(), e.getValue(), Long::sum);
+            for (Map.Entry<String, Long> e : current.entrySet()) {
+                if (e.getKey().equals(HOTM_EXP)) data.hotmExp += e.getValue();
+                else data.loot.merge(e.getKey(), e.getValue(), Long::sum);
+            }
             save();
         }
         if (c.compactChat) {
             List<String> parts = new ArrayList<>();
-            for (Map.Entry<String, Long> e : current.entrySet()) parts.add((e.getValue() > 1 ? e.getValue() + "x " : "") + e.getKey());
+            for (Map.Entry<String, Long> e : current.entrySet()) {
+                if (e.getKey().equals(HOTM_EXP)) parts.add("+" + String.format(Locale.US, "%,d", e.getValue()) + " " + HOTM_EXP);
+                else parts.add((e.getValue() > 1 ? e.getValue() + "x " : "") + e.getKey());
+            }
             Component summary = Component.literal("Crystal Nucleus loot: ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.literal(parts.isEmpty() ? "nothing recognised" : String.join(", ", parts)).withStyle(ChatFormatting.WHITE));
             Minecraft mc = Minecraft.getInstance();
@@ -175,7 +204,11 @@ public final class NucleusTracker {
             out.add(Component.literal(" Bal pets: ").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(String.valueOf(data.bals)).withStyle(ChatFormatting.GOLD)));
         }
-        data.loot.entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed()).limit(10).forEach(e ->
+        if (data.hotmExp > 0) {
+            out.add(Component.literal(" HOTM Exp: ").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(String.format(Locale.US, "%,d", data.hotmExp)).withStyle(ChatFormatting.DARK_PURPLE)));
+        }
+        data.loot.entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed()).limit(15).forEach(e ->
             out.add(Component.literal(" " + e.getKey() + ": ").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(String.format(Locale.US, "%,d", e.getValue())).withStyle(ChatFormatting.WHITE))));
         return out;

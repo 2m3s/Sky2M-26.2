@@ -41,6 +41,7 @@ All notable changes to Sky2M are listed here, newest first.
 
 ### Changed
 - Replace the Custom Stats Health, Defense and Mana HUDs with a Movable Action Bar (GUI > Custom Stats, off by default): the whole action bar becomes one HUD you can move anywhere in /s2 gui instead of sitting above the hotbar. Speed stays as it was.
+- The Crystal Nucleus Run Tracker counts HOTM Exp from each Loot Bundle on its own line, also counts the Mithril or Gemstone Powder you get instead at Heart of the Mountain Tier 10, and lists up to 15 items.
 - The Sack Display panel shows 7 items at a time and scrolls for the rest, one row per scroll notch, instead of growing to the height of the screen. Visible Rows (Inventory > Sack Display) sets how many.
 - Replace GUI > Status Bars with Custom Stats: Health, Defense and Mana each put that stat on its own HUD you can move anywhere in /s2 gui, and take it out of the action bar while it's on (Mana takes overflow mana with it). Speed (the old Speed Number) stays as it was. Health, Defense and Mana start off.
 - Redesign the Inventory HUD: a dark rounded panel with flat slots and your character, wearing your armor, on the left. Show Hotbar (off by default) adds your hotbar under it with the held slot outlined, Show Character turns the character off, and Background Opacity fades the panel and slots. The old Dark and Vanilla styles and the Vertical layout are gone.
@@ -98,6 +99,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix the Crystal Nucleus Run Tracker missing or misnaming Loot Bundle items: the item icons Hypixel now puts in front of each line are left out of the names, and lines are read whatever their indent.
 - Fix scrolling the Sack Display panel: with Item List Favourites on, the favourites took every scroll on that side of the screen, so the panel never moved.
 - Fix Custom Stats not finding your health, defense and mana: Hypixel draws their icons with its own characters now, so the stats are matched by their numbers and words. The HUDs show them with the same icons and colours as the action bar.
 - Fix the Pickaxe Ability HUD jumping and stalling between tab list updates: it now counts down smoothly and only takes the tab list's time when that changes to a different number.
