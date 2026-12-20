@@ -40,6 +40,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Zombie Shootout lamp timer (Events > Carnival > Zombie Shootout, on with Zombie Shootout): a HUD with how long a lit Redstone Lamp stays lit, the lamp highlighted in red, and an optional line to it.
 
 ### Changed
+- Replace the Custom Stats Health, Defense and Mana HUDs with a Movable Action Bar (GUI > Custom Stats, off by default): the whole action bar becomes one HUD you can move anywhere in /s2 gui instead of sitting above the hotbar. Speed stays as it was.
 - The Sack Display panel shows 7 items at a time and scrolls for the rest, one row per scroll notch, instead of growing to the height of the screen. Visible Rows (Inventory > Sack Display) sets how many.
 - Replace GUI > Status Bars with Custom Stats: Health, Defense and Mana each put that stat on its own HUD you can move anywhere in /s2 gui, and take it out of the action bar while it's on (Mana takes overflow mana with it). Speed (the old Speed Number) stays as it was. Health, Defense and Mana start off.
 - Redesign the Inventory HUD: a dark rounded panel with flat slots and your character, wearing your armor, on the left. Show Hotbar (off by default) adds your hotbar under it with the held slot outlined, Show Character turns the character off, and Background Opacity fades the panel and slots. The old Dark and Vanilla styles and the Vertical layout are gone.

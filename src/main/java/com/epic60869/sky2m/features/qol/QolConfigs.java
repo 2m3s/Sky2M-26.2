@@ -12,19 +12,9 @@ public final class QolConfigs {
 
     public static final class CustomStats {
         @Expose
-        @ConfigOption(name = "Health", desc = "Your health on its own HUD, taken out of the action bar. Move it in /s2 gui.")
+        @ConfigOption(name = "Movable Action Bar", desc = "Show the whole action bar (health, defense, mana and the rest) as a HUD you can move anywhere in /s2 gui, instead of above the hotbar.")
         @ConfigEditorBoolean
-        public boolean healthStat = false;
-
-        @Expose
-        @ConfigOption(name = "Defense", desc = "Your defense on its own HUD, taken out of the action bar. Move it in /s2 gui.")
-        @ConfigEditorBoolean
-        public boolean defenseStat = false;
-
-        @Expose
-        @ConfigOption(name = "Mana", desc = "Your mana (and overflow mana) on its own HUD, taken out of the action bar. Move it in /s2 gui.")
-        @ConfigEditorBoolean
-        public boolean manaStat = false;
+        public boolean movableActionBar = false;
 
         @Expose
         @ConfigOption(name = "Speed", desc = "Your speed as a number on its own HUD (100% is normal walking speed, 400% the cap). Move it in /s2 gui.")
