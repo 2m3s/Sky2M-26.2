@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -180,16 +181,15 @@ public final class SackDisplay {
     /** The row for a Gemstones Sack item, or null when its lore has no quality lines. */
     private static Row gemRow(ItemStack stack, String name, ItemLore lore, SackPriceSource source) {
         String type = gemType(name);
+        Map<String, Long> quantities = gemstoneQuantities(lore);
+        if (quantities.isEmpty()) return null;
         long[] counts = new long[QUALITIES.size()];
-        boolean any = false, fallback = false;
+        boolean fallback = false;
         double value = 0;
         long amount = 0;
-        for (Component line : lore.lines()) {
-            Matcher gem = GEM_QUALITY.matcher(plain(line.getString()));
-            if (!gem.matches()) continue;
-            any = true;
-            String quality = gem.group(1);
-            long count = parse(gem.group(2));
+        for (var entry : quantities.entrySet()) {
+            String quality = entry.getKey();
+            long count = entry.getValue();
             int at = QUALITIES.indexOf(quality);
             if (at >= 0) counts[at] += count;
             amount += count;
@@ -198,9 +198,17 @@ public final class SackDisplay {
             value += one.value();
             fallback |= one.fallback();
         }
-        if (!any) return null;
         String shown = type.isEmpty() ? name : capitalise(type);
         return new Row(stack, shown, null, amount, -1, "", 0, value, fallback, gemCounts(counts));
+    }
+
+    static Map<String, Long> gemstoneQuantities(ItemLore lore) {
+        Map<String, Long> quantities = new LinkedHashMap<>();
+        for (Component line : lore.lines()) {
+            Matcher gem = GEM_QUALITY.matcher(plain(line.getString()));
+            if (gem.matches()) quantities.merge(gem.group(1), parse(gem.group(2)), Long::sum);
+        }
+        return quantities;
     }
 
     /** "0-20-11-0": Flawless-Fine-Flawed-Rough counts, as the Powder Tracker writes them. Public for the game test. */
@@ -250,9 +258,9 @@ public final class SackDisplay {
     }
 
     /** "Ruby" from a Gemstones Sack item's name ("Ruby Gemstones", with or without its symbol). */
-    private static String gemType(String name) {
+    static String gemType(String name) {
         String letters = name.replaceAll("[^A-Za-z ]", " ").trim();
-        int gem = letters.indexOf("Gemstone");
+        int gem = letters.toLowerCase(Locale.ROOT).indexOf("gemstone");
         String before = (gem >= 0 ? letters.substring(0, gem) : letters).trim();
         if (before.isEmpty()) return "";
         String[] words = before.split("\\s+");

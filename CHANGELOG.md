@@ -101,6 +101,7 @@ All notable changes to Sky2M are listed here, newest first.
 
 ### Fixed
 - Fix the Crystal Nucleus Run Tracker missing or misnaming Loot Bundle items: the item icons Hypixel now puts in front of each line are left out of the names, and lines are read whatever their indent.
+- Fix Craft Helper gemstone counts by reading each grade separately from the Gemstones Sack.
 - Fix scrolling the Sack Display panel: with Item List Favourites on, the favourites took every scroll on that side of the screen, so the panel never moved.
 - Fix Custom Stats not finding your health, defense and mana: Hypixel draws their icons with its own characters now, so the stats are matched by their numbers and words. The HUDs show them with the same icons and colours as the action bar.
 - Fix the Pickaxe Ability HUD jumping and stalling between tab list updates: it now counts down smoothly and only takes the tab list's time when that changes to a different number.

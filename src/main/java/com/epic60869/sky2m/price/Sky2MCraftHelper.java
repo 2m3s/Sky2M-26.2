@@ -157,6 +157,7 @@ public final class Sky2MCraftHelper {
             building = false;
             tree = built;
             lastRefresh = 0;
+            lastStorageRefresh = 0;
             if (announce) {
                 if (built.recipe == null) {
                     message(Component.literal("No recipe found for " + Sky2MRecipeCommand.displayName(id) + "; tracking the item only.").withStyle(ChatFormatting.YELLOW));
@@ -482,6 +483,11 @@ public final class Sky2MCraftHelper {
 
     /** How many of an item (SkyBlock id) are in your sacks, 0 when unknown. Public for the game test. */
     public static long sackAmount(String id) {
+        if (id.endsWith("_GEM")) {
+            String itemName = id.substring(0, id.length() - 4).replace('_', ' ') + " Gemstone";
+            long amount = com.epic60869.sky2m.features.misc.items.SackTracker.amount(itemName);
+            if (amount >= 0) return amount;
+        }
         String name = RepoItems.displayName(id);
         if (name == null || name.isBlank()) return 0;
         String plain = ChatFormatting.stripFormatting(name).trim();

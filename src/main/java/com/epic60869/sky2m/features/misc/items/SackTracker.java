@@ -78,8 +78,9 @@ public final class SackTracker {
 
     /** How many of this item (plain name, any case) are in your sacks, or -1 if it's never been seen in them. */
     public static long amount(String itemName) {
-        Long amount = profile().get(itemName.toLowerCase(Locale.ROOT).trim());
-        return amount == null ? -1 : amount;
+        Map<String, Long> sacks = profile();
+        String key = findKey(sacks, itemName);
+        return key == null ? -1 : sacks.getOrDefault(key, -1L);
     }
 
     private static volatile java.util.concurrent.CompletableFuture<Void> LOADED;
@@ -99,6 +100,8 @@ public final class SackTracker {
         if (!Compat.isOnSkyblock()) return;
         String title = ChatFormatting.stripFormatting(screen.getTitle().getString());
         if (!title.contains("Sack") || title.contains("Sack of Sacks")) return;
+        boolean gemstones = "Gemstones Sack".equalsIgnoreCase(SackDisplay.sackName(title));
+        Map<String, Long> sacks = profile();
         boolean changed = false;
         boolean read = false;
         int containerSize = screen.getMenu().slots.size() - 36;
@@ -108,12 +111,25 @@ public final class SackTracker {
             if (stack.isEmpty()) continue;
             ItemLore lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
             if (lore == null) continue;
+            String name = ChatFormatting.stripFormatting(stack.getHoverName().getString()).trim().toLowerCase(Locale.ROOT);
+            if (gemstones) {
+                Map<String, Long> quantities = gemstoneSackContents(name, lore);
+                if (!quantities.isEmpty()) {
+                    changed |= sacks.remove(name) != null; // Discard the old combined, rough-equivalent total.
+                    for (var quantity : quantities.entrySet()) {
+                        String key = quantity.getKey();
+                        Long old = sacks.put(key, quantity.getValue());
+                        changed |= !quantity.getValue().equals(old);
+                    }
+                    read = true;
+                    continue;
+                }
+            }
             for (Component line : lore.lines()) {
                 Matcher m = STORED.matcher(ChatFormatting.stripFormatting(line.getString()).trim());
                 if (!m.matches()) continue;
-                String name = ChatFormatting.stripFormatting(stack.getHoverName().getString()).trim().toLowerCase(Locale.ROOT);
                 long amount = Long.parseLong(m.group(1).replace(",", ""));
-                Long old = profile().put(name, amount);
+                Long old = sacks.put(name, amount);
                 if (old == null || old != amount) changed = true;
                 read = true;
                 break;
@@ -122,6 +138,16 @@ public final class SackTracker {
         // A sack menu was read: the "(reopen sacks)" hint can go.
         if (read && STALE.remove(profileKey())) changed = true;
         if (changed) changed();
+    }
+
+    /** Maps a Gemstones Sack slot to individual item names and quantities, including explicit zeros. */
+    public static Map<String, Long> gemstoneSackContents(String name, ItemLore lore) {
+        String type = SackDisplay.gemType(ChatFormatting.stripFormatting(name));
+        if (type.isEmpty()) return Map.of();
+        Map<String, Long> amounts = new HashMap<>();
+        SackDisplay.gemstoneQuantities(lore).forEach((quality, amount) ->
+            amounts.put((quality + " " + type + " Gemstone").toLowerCase(Locale.ROOT), amount));
+        return amounts;
     }
 
     private static void onChat(Component component) {
@@ -148,7 +174,10 @@ public final class SackTracker {
             long delta = e.getValue();
             // Already taken out for a bazaar sale (removeSold): don't take it out twice if Hypixel reports it too.
             if (delta < 0) delta = -absorbSold(e.getKey(), -delta);
-            if (delta != 0) sacks.merge(e.getKey(), delta, (a, b) -> Math.max(0, a + b));
+            if (delta != 0) {
+                String key = findKey(sacks, loose(e.getKey()));
+                sacks.merge(key == null ? e.getKey() : key, delta, (a, b) -> Math.max(0, a + b));
+            }
         }
         changed();
     }
