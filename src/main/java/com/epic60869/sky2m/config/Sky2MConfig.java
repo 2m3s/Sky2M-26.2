@@ -2542,6 +2542,17 @@ public final class Sky2MConfig extends Config {
             storage.itemsBlockScrollReset = true;
         }
 
+        // Guardian Defender became the LEGENDARY Hub Guardian: put it in the alert, share and highlight lists once.
+        var seaCreatures = managed.getInstance().fishing == null ? null : managed.getInstance().fishing.seaCreatures;
+        if (seaCreatures != null && !seaCreatures.hubGuardianAdded) {
+            var alertable = com.epic60869.sky2m.features.fishing.FishingData.AlertableSeaCreature.HUB_GUARDIAN;
+            if (seaCreatures.alertList != null && !seaCreatures.alertList.contains(alertable)) seaCreatures.alertList.add(alertable);
+            if (seaCreatures.shareList != null && !seaCreatures.shareList.contains(alertable)) seaCreatures.shareList.add(alertable);
+            var highlightable = com.epic60869.sky2m.features.fishing.FishingData.HighlightableSeaCreature.HUB_GUARDIAN;
+            if (seaCreatures.highlightList != null && !seaCreatures.highlightList.contains(highlightable)) seaCreatures.highlightList.add(highlightable);
+            seaCreatures.hubGuardianAdded = true;
+        }
+
         return managed.getInstance();
     }
 

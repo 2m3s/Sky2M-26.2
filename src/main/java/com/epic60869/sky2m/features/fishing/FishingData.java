@@ -79,7 +79,7 @@ public final class FishingData {
         add("Rider of the Deep", Rarity.UNCOMMON, "^The Rider of the Deep has emerged\\.$", false, true);
         add("Catfish", Rarity.RARE, "^Huh\\? A Catfish\\!$", false, true);
         add("Sea Leech", Rarity.RARE, "^Gross\\! A Sea Leech\\!$", false, true);
-        add("Guardian Defender", Rarity.EPIC, "^You\\'ve discovered a Guardian Defender of the sea\\.$", false, true);
+        add("Hub Guardian", Rarity.LEGENDARY, "^You\\'ve discovered a Hub Guardian of the sea[.!]$", true, true);
         add("Deep Sea Protector", Rarity.EPIC, "^You have awoken the Deep Sea Protector, prepare for a battle\\!$", false, true);
         add("Agarimoo", Rarity.RARE, "^Your Chumcap Bucket trembles, it\\'s an Agarimoo\\.$", false, true);
         add("Inkling", Rarity.UNCOMMON, "^You get an inkling that you\\'ve caught\\.\\.\\. an Inkling!$", false, true);
@@ -360,7 +360,7 @@ public final class FishingData {
         GREAT_WHITE_SHARK("Great White Shark", true),
         GRIM_REAPER("Grim Reaper", true),
         GRINCH("Grinch", false),
-        GUARDIAN_DEFENDER("Guardian Defender", false),
+        HUB_GUARDIAN("Hub Guardian", true),
         INKLING("Inkling", false),
         JUMPIN_JACK("Jumpin' Jack", false),
         LARGE_MITHRIL_GRUBBER("Large Mithril Grubber", false),
@@ -464,7 +464,7 @@ public final class FishingData {
         GREAT_WHITE_SHARK("Great White Shark", true),
         GRIM_REAPER("Grim Reaper", true),
         GRINCH("Grinch", false),
-        GUARDIAN_DEFENDER("Guardian Defender", false),
+        HUB_GUARDIAN("Hub Guardian", true),
         INKLING("Inkling", false),
         JAWBUS_FOLLOWER("Jawbus Follower", true),
         JUMPIN_JACK("Jumpin' Jack", false),

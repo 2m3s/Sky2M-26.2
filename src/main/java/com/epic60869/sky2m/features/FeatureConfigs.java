@@ -1902,6 +1902,9 @@ public final class FeatureConfigs {
         @ConfigEditorDraggableList
         @ConfigAccordionId(id = 903)
         public List<FishingData.HighlightableSeaCreature> highlightList = defaultCreatures(FishingData.HighlightableSeaCreature.values(), c -> c.enabledByDefault);
+
+        /** Hub Guardian (the renamed Guardian Defender) was added to lists saved before it existed, once. */
+        @Expose public boolean hubGuardianAdded = false;
     }
 
     public static final class FishingRareDrops {

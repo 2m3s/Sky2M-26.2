@@ -100,6 +100,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix Hub Guardian not being alerted or highlighted: Guardian Defender is now the LEGENDARY Hub Guardian, which counts as a rare sea creature and is on by default in Sea Creatures to Alert On, the party share list and Sea Creatures to Highlight (added once to lists you saved before).
 - Fix the Crystal Nucleus Run Tracker missing or misnaming Loot Bundle items: the item icons Hypixel now puts in front of each line are left out of the names, and lines are read whatever their indent.
 - Fix Craft Helper gemstone counts by reading each grade separately from the Gemstones Sack.
 - Fix scrolling the Sack Display panel: with Item List Favourites on, the favourites took every scroll on that side of the screen, so the panel never moved.

@@ -72,10 +72,10 @@
         "fishing_experience": 675,
         "rarity": "RARE"
       },
-      "Guardian Defender": {
-        "chat_message": "You've discovered a Guardian Defender of the sea.",
-        "fishing_experience": 1013,
-        "rarity": "EPIC"
+      "Hub Guardian": {
+        "chat_message": "You've discovered a Hub Guardian of the sea.",
+        "fishing_experience": 1452,
+        "rarity": "LEGENDARY"
       },
       "Deep Sea Protector": {
         "chat_message": "You have awoken the Deep Sea Protector, prepare for a battle!",
