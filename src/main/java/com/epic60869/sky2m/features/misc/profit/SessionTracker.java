@@ -47,6 +47,8 @@ public final class SessionTracker {
     /** What dungeon chests are called alongside the presets, and their colour. */
     static final String DUNGEONS = "Dungeons";
     static final ChatFormatting DUNGEON_COLOUR = ChatFormatting.LIGHT_PURPLE;
+    static final String KUUDRA = "Kuudra";
+    static final ChatFormatting KUUDRA_COLOUR = ChatFormatting.RED;
 
     static final class Session {
         /** Epoch day this daily section belongs to (local timezone). */
@@ -70,7 +72,7 @@ public final class SessionTracker {
 
         boolean hasAny() {
             for (ProfitTracker.Preset preset : ACTIVITIES) if (has(preset)) return true;
-            return hasDungeons();
+            return hasDungeons() || hasKuudra();
         }
 
         long firstActive(ProfitTracker.Preset preset) {
@@ -82,6 +84,7 @@ public final class SessionTracker {
             long first = Long.MAX_VALUE;
             for (ProfitTracker.Preset preset : ACTIVITIES) if (has(preset) && firstActive(preset) > 0) first = Math.min(first, firstActive(preset));
             if (hasDungeons()) first = Math.min(first, firstChest());
+            if (hasKuudra()) first = Math.min(first, firstKuudraChest());
             return first == Long.MAX_VALUE ? started : first;
         }
 
@@ -115,6 +118,27 @@ public final class SessionTracker {
         /** Time in the runs that ended this day, from Run History. */
         long dungeonMs() {
             return TrackerDrops.runTimeOn(day);
+        }
+
+        // Kuudra isn't a profit preset either: its Free and Paid chests are read from KuudraChestLog by this record's day.
+
+        TrackerDrops.Day kuudra() {
+            return com.epic60869.sky2m.features.combat.kuudra.KuudraChestLog.day(day);
+        }
+
+        int kuudraChests() {
+            return com.epic60869.sky2m.features.combat.kuudra.KuudraChestLog.on(day).size();
+        }
+
+        boolean hasKuudra() {
+            return kuudraChests() > 0;
+        }
+
+        /** When the day's first Kuudra chest was opened, or 0. */
+        long firstKuudraChest() {
+            long first = Long.MAX_VALUE;
+            for (var c : com.epic60869.sky2m.features.combat.kuudra.KuudraChestLog.on(day)) first = Math.min(first, c.time);
+            return first == Long.MAX_VALUE ? 0 : first;
         }
     }
 
@@ -239,6 +263,8 @@ public final class SessionTracker {
             drops += d.count;
             if (!d.id.isEmpty()) items.merge(d.id, (long) d.count, Long::sum);
         }
+        TrackerDrops.Day kuudra = s.kuudra();
+        drops += kuudra.drops().size();
         long playtime = s.playtime();
         double profit = profit(s);
         MutableComponent text = Component.literal("[S2M] ").withStyle(ChatFormatting.LIGHT_PURPLE)
@@ -277,6 +303,11 @@ public final class SessionTracker {
             text.append(Component.literal("\n  " + DUNGEONS + " ").withStyle(DUNGEON_COLOUR))
                 .append(Component.literal(duration(s.dungeonMs()) + " · ").withStyle(ChatFormatting.GRAY))
                 .append(signed(chests.profit()));
+        }
+        if (s.hasKuudra()) {
+            text.append(Component.literal("\n  " + KUUDRA + " ").withStyle(KUUDRA_COLOUR))
+                .append(Component.literal(s.kuudraChests() + " chests · ").withStyle(ChatFormatting.GRAY))
+                .append(signed(kuudra.profit()));
         }
         HoverEvent hover = new HoverEvent.ShowText(Component.literal("Click to open /s2 session").withStyle(ChatFormatting.YELLOW));
         return text.withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand("/s2 session")).withHoverEvent(hover));
@@ -400,7 +431,7 @@ public final class SessionTracker {
     static double profit(Session session) {
         double total = 0;
         for (ProfitTracker.Preset preset : ACTIVITIES) total += profit(preset, session.get(preset), null);
-        return total + session.dungeons().profit();
+        return total + session.dungeons().profit() + session.kuudra().profit();
     }
 
     // ------------------------------------------------------------------------------------------------ chat breakdown
@@ -428,6 +459,11 @@ public final class SessionTracker {
             text.append(Component.literal("\n  " + DUNGEONS + " ").withStyle(DUNGEON_COLOUR))
                 .append(Component.literal(time(s.firstChest()) + " · " + duration(s.dungeonMs()) + " · ").withStyle(ChatFormatting.GRAY))
                 .append(signed(s.dungeons().profit()));
+        }
+        if (s.hasKuudra()) {
+            text.append(Component.literal("\n  " + KUUDRA + " ").withStyle(KUUDRA_COLOUR))
+                .append(Component.literal(time(s.firstKuudraChest()) + " · " + s.kuudraChests() + " chests · ").withStyle(ChatFormatting.GRAY))
+                .append(signed(s.kuudra().profit()));
         }
         text.append(Component.literal("\n  [Click to view the breakdown]").withStyle(ChatFormatting.YELLOW));
         Component message = text.withStyle(style -> style.withClickEvent(click).withHoverEvent(hover));

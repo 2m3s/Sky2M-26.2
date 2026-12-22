@@ -32,8 +32,15 @@ public final class SessionTrackerScreen extends Screen {
     private static final int ROW = 14, DROP_ROW = 18, GOLD = 0xFFFFD35A, GREEN = 0xFF55FF55, RED = 0xFFFF5555;
     /** Secondary text, between the settings' grey and dark grey (as in /s2 collections). */
     private static final int GREY = 0xFF808080;
-    /** The tabs: every profit tracker (shown after Total), then Dungeons (from /s2 tracker's chests), then Total. */
-    private static final int DUNGEON_TAB = SessionTracker.ACTIVITIES.length, TOTAL = DUNGEON_TAB + 1;
+    /**
+     * The tabs: every profit tracker (shown after Total), then Dungeons (from /s2 tracker's chests), then Kuudra (its
+     * Free and Paid chests), then Total. Dungeons and Kuudra are the chest tabs.
+     */
+    private static final int DUNGEON_TAB = SessionTracker.ACTIVITIES.length, KUUDRA_TAB = DUNGEON_TAB + 1, TOTAL = KUUDRA_TAB + 1;
+
+    private static boolean chestTab(int t) {
+        return t == DUNGEON_TAB || t == KUUDRA_TAB;
+    }
 
     /** -1 is this session, 0 the last game's, and so on. */
     private int index;
@@ -57,10 +64,21 @@ public final class SessionTrackerScreen extends Screen {
     private final boolean[] unknown = new boolean[TOTAL];
     private final List<List<Item>> items = new ArrayList<>();
     private final Map<Integer, Double> dayProfits = new java.util.HashMap<>();
-    /** The shown day's dungeon chests, read with the prices. */
-    private TrackerDrops.Day dungeons = new TrackerDrops.Day(SessionTracker.DUNGEONS, List.of(), 0, 0);
-    private int dungeonChests;
-    private long firstChest, dungeonMs;
+    /** A chest tab's day: its chests' loot and costs, how many, the first one's time and the time spent (0 if unknown). */
+    private record ChestDay(TrackerDrops.Day day, int chests, long first, long ms) {}
+
+    /** The shown day's dungeon and Kuudra chests, read with the prices (by tab - DUNGEON_TAB). */
+    private final ChestDay[] chestDays = {
+        new ChestDay(new TrackerDrops.Day(SessionTracker.DUNGEONS, List.of(), 0, 0), 0, 0, 0),
+        new ChestDay(new TrackerDrops.Day(SessionTracker.KUUDRA, List.of(), 0, 0), 0, 0, 0)};
+
+    private ChestDay chest(int t) {
+        return chestDays[t - DUNGEON_TAB];
+    }
+
+    private static net.minecraft.ChatFormatting tabColour(int t) {
+        return t == DUNGEON_TAB ? SessionTracker.DUNGEON_COLOUR : t == KUUDRA_TAB ? SessionTracker.KUUDRA_COLOUR : SessionTracker.colour(SessionTracker.ACTIVITIES[t]);
+    }
 
     private record Item(String id, String name, long amount, double value) {}
 
@@ -88,7 +106,7 @@ public final class SessionTrackerScreen extends Screen {
         SessionTracker.Session s = session();
         int found = -1;
         for (int i = 0; i < TOTAL; i++) {
-            if (!(i == DUNGEON_TAB ? s.hasDungeons() : s.has(SessionTracker.ACTIVITIES[i]))) continue;
+            if (!(i == DUNGEON_TAB ? s.hasDungeons() : i == KUUDRA_TAB ? s.hasKuudra() : s.has(SessionTracker.ACTIVITIES[i]))) continue;
             if (found >= 0) return TOTAL;
             found = i;
         }
@@ -97,12 +115,12 @@ public final class SessionTrackerScreen extends Screen {
 
     /** Whether this tab's activity was done on the shown day, from what the last reprice read. */
     private boolean done(SessionTracker.Session s, int t) {
-        return t == DUNGEON_TAB ? dungeonChests > 0 : s.has(SessionTracker.ACTIVITIES[t]);
+        return chestTab(t) ? chest(t).chests() > 0 : s.has(SessionTracker.ACTIVITIES[t]);
     }
 
     /** How long this tab's activity went on for on the shown day. */
     private long timeOf(SessionTracker.Session s, int t) {
-        if (t == DUNGEON_TAB) return dungeonMs;
+        if (chestTab(t)) return chest(t).ms();
         ProfitTracker.Stats stats = s.get(SessionTracker.ACTIVITIES[t]);
         return stats == null ? 0 : stats.activeMs;
     }
@@ -135,16 +153,19 @@ public final class SessionTrackerScreen extends Screen {
             items.add(list);
         }
         // Dungeon chests keep the worth they had when claimed, as in /s2 tracker, so these aren't priced again.
-        dungeons = s.dungeons();
-        dungeonChests = s.dungeonChests();
-        firstChest = s.firstChest();
-        dungeonMs = s.dungeonMs();
-        profits[DUNGEON_TAB] = dungeons.profit();
-        List<Item> loot = new ArrayList<>();
-        for (DungeonDropTracker.Row row : DungeonDropTracker.rows(dungeons.drops(), null, "")) {
-            loot.add(new Item(row.id(), row.name(), row.count(), row.value() > 0 ? row.value() : -1));
+        // Kuudra chests too: worth what the Kuudra chest profit panel said when each was opened.
+        chestDays[0] = new ChestDay(s.dungeons(), s.dungeonChests(), s.firstChest(), s.dungeonMs());
+        chestDays[1] = new ChestDay(s.kuudra(), s.kuudraChests(), s.firstKuudraChest(), 0);
+        for (int t = DUNGEON_TAB; t <= KUUDRA_TAB; t++) {
+            TrackerDrops.Day day = chest(t).day();
+            profits[t] = day.profit();
+            unknown[t] = false;
+            List<Item> loot = new ArrayList<>();
+            for (DungeonDropTracker.Row row : DungeonDropTracker.rows(day.drops(), null, "")) {
+                loot.add(new Item(row.id(), row.name(), row.count(), row.value() > 0 ? row.value() : -1));
+            }
+            items.add(loot);
         }
-        items.add(loot);
     }
 
     private double shownProfit() {
@@ -202,7 +223,7 @@ public final class SessionTrackerScreen extends Screen {
 
     private static String tabLabel(int t) {
         if (t == TOTAL) return "Total";
-        return t == DUNGEON_TAB ? SessionTracker.DUNGEONS : SessionTracker.name(SessionTracker.ACTIVITIES[t]);
+        return t == DUNGEON_TAB ? SessionTracker.DUNGEONS : t == KUUDRA_TAB ? SessionTracker.KUUDRA : SessionTracker.name(SessionTracker.ACTIVITIES[t]);
     }
 
     /**
@@ -446,7 +467,7 @@ public final class SessionTrackerScreen extends Screen {
             Math.max(0, insetRight() - 2 - descX));
         g.text(font, desc, descX, descY, Sky2MGuiStyle.DESCRIPTION, true);
         String hint = !s.hasAny() ? "" : tab == TOTAL ? "Click an activity for its drops."
-            : tab == DUNGEON_TAB ? dungeonChests > 0 ? "Loot is worth what it was when claimed." : ""
+            : chestTab(tab) ? chest(tab).chests() > 0 ? "Loot is worth what it was when claimed." : ""
             : s.has(SessionTracker.ACTIVITIES[tab]) && !items.get(tab).isEmpty() ? "Click a drop to change its amount or remove it." : "";
         // The hint goes on the right when there's room for it next to the description.
         if (!hint.isEmpty() && descX + font.width(desc) + 12 + font.width(hint) <= insetRight() - 2) {
@@ -459,8 +480,8 @@ public final class SessionTrackerScreen extends Screen {
                 : "Turn on the Session Tracker (Misc > Profit Trackers > Session Tracker).");
         } else if (tab == TOTAL) {
             total(g, mouseX, mouseY);
-        } else if (tab == DUNGEON_TAB) {
-            dungeonTab(g, mouseX, mouseY);
+        } else if (chestTab(tab)) {
+            chestTabView(g, mouseX, mouseY);
         } else {
             activity(g, SessionTracker.ACTIVITIES[tab], mouseX, mouseY);
         }
@@ -504,7 +525,7 @@ public final class SessionTrackerScreen extends Screen {
         int visible = Math.max(1, (insetBottom() - 2 - rowsTop) / ROW);
         scroll = Math.clamp(scroll, 0, Math.max(0, TOTAL - visible));
         for (int i = scroll; i < TOTAL && i < scroll + visible; i++) {
-            ProfitTracker.Preset preset = i == DUNGEON_TAB ? null : SessionTracker.ACTIVITIES[i];
+            ProfitTracker.Preset preset = chestTab(i) ? null : SessionTracker.ACTIVITIES[i];
             int ry = rowsTop + (i - scroll) * ROW;
             boolean has = done(s, i);
             boolean over = false;
@@ -520,11 +541,11 @@ public final class SessionTrackerScreen extends Screen {
             if (over) g.fill(rowLeft(), ry, rowRight(), ry + ROW, Sky2MGuiStyle.ROW_HOVER);
             else if (i % 2 == 1) g.fill(rowLeft(), ry, rowRight(), ry + ROW, Sky2MGuiStyle.ROW);
             int ty = ry + 3;
-            int colour = 0xFF000000 | net.minecraft.network.chat.TextColor.fromLegacyFormat(preset == null ? SessionTracker.DUNGEON_COLOUR : SessionTracker.colour(preset)).getValue();
+            int colour = 0xFF000000 | net.minecraft.network.chat.TextColor.fromLegacyFormat(tabColour(i)).getValue();
             String status = preset != null && live() && SessionTracker.running(preset) ? " §a●" : "";
             g.text(font, fit(tabLabel(i) + status, c, 0), c[0], ty, has ? colour : Sky2MGuiStyle.MUTED, false);
             if (has) {
-                long first = preset == null ? firstChest : s.firstActive(preset);
+                long first = preset == null ? chest(i).first() : s.firstActive(preset);
                 String started = SessionTracker.date(first).replaceFirst(" \\d{4}$", "") + " " + SessionTracker.time(first);
                 g.text(font, fit(started, c, 1), c[1], ty, Sky2MGuiStyle.TEXT_DIM, false);
                 g.text(font, fit(SessionTracker.duration(timeOf(s, i)), c, 2), c[2], ty, Sky2MGuiStyle.TEXT_DIM, false);
@@ -603,28 +624,29 @@ public final class SessionTrackerScreen extends Screen {
         Sky2MGuiStyle.scrollbar(g, insetRight() - 10, y, insetBottom() - 4, scroll, visible, list.size());
     }
 
-    /** Dungeons: the day's chests from /s2 tracker, their worth and cost, and the loot. Loot can't be edited here, as it's /s2 tracker's. */
-    private void dungeonTab(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        if (dungeonChests == 0) {
-            message(g, DungeonDropTracker.on() ? "No dungeon chests opened this day."
+    /** Dungeons or Kuudra: the day's chests, their worth and cost, and the loot. Loot can't be edited here, as it's the chest logs'. */
+    private void chestTabView(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        ChestDay cd = chest(tab);
+        if (cd.chests() == 0) {
+            message(g, tab == KUUDRA_TAB ? "No Kuudra chests opened this day." : DungeonDropTracker.on() ? "No dungeon chests opened this day."
                 : "Turn on Drop Tracker (Misc > Profit Trackers > Drop Tracker, Profit per Hour & RNG List) to count dungeon chests.");
             return;
         }
         int x = insetLeft() + 6, half = (insetLeft() + insetRight()) / 2, y = insetTop() + 5;
         int lw = half - 6 - x, rw = insetRight() - 6 - half;
         int ly = y;
-        ly = stat(g, x, ly, lw, "Date", SessionTracker.date(firstChest));
-        ly = stat(g, x, ly, lw, "First chest", SessionTracker.time(firstChest));
-        ly = stat(g, x, ly, lw, "Chests", String.format(Locale.US, "%,d", dungeonChests));
+        ly = stat(g, x, ly, lw, "Date", SessionTracker.date(cd.first()));
+        ly = stat(g, x, ly, lw, "First chest", SessionTracker.time(cd.first()));
+        ly = stat(g, x, ly, lw, "Chests", String.format(Locale.US, "%,d", cd.chests()));
         int ry = y;
-        ry = stat(g, half, ry, rw, "Profit per hour", dungeonMs < 60_000 ? "-" : signed(dungeons.profit() * 3_600_000.0 / dungeonMs));
-        ry = stat(g, half, ry, rw, "Run time", dungeonMs > 0 ? SessionTracker.duration(dungeonMs) : "-");
-        ry = stat(g, half, ry, rw, "Loot / costs", "§6" + ProfitTrackerHud.coins(dungeons.worth()) + " §7/ §c" + ProfitTrackerHud.coins(dungeons.costs()));
+        ry = stat(g, half, ry, rw, "Profit per hour", cd.ms() < 60_000 ? "-" : signed(cd.day().profit() * 3_600_000.0 / cd.ms()));
+        ry = stat(g, half, ry, rw, "Run time", cd.ms() > 0 ? SessionTracker.duration(cd.ms()) : "-");
+        ry = stat(g, half, ry, rw, "Loot / costs", "§6" + ProfitTrackerHud.coins(cd.day().worth()) + " §7/ §c" + ProfitTrackerHud.coins(cd.day().costs()));
         y = Math.max(ly, ry) + 3;
         g.fill(rowLeft(), y, insetRight() - 3, y + 1, Sky2MGuiStyle.LINE);
         y += 4;
 
-        List<Item> list = items.get(DUNGEON_TAB);
+        List<Item> list = items.get(tab);
         int visible = Math.max(1, (insetBottom() - 2 - y) / DROP_ROW);
         scroll = Math.clamp(scroll, 0, Math.max(0, list.size() - visible));
         int amountX = x + (rowRight() - x) * 58 / 100;
@@ -718,8 +740,7 @@ public final class SessionTrackerScreen extends Screen {
     }
 
     private int activityColour(int t) {
-        ProfitTracker.Preset preset = t == DUNGEON_TAB ? null : SessionTracker.ACTIVITIES[t];
-        Integer rgb = net.minecraft.network.chat.TextColor.fromLegacyFormat(preset == null ? SessionTracker.DUNGEON_COLOUR : SessionTracker.colour(preset)).getValue();
+        Integer rgb = net.minecraft.network.chat.TextColor.fromLegacyFormat(tabColour(t)).getValue();
         return 0xFF000000 | rgb;
     }
 
@@ -964,9 +985,9 @@ public final class SessionTrackerScreen extends Screen {
             }, hits);
             if (hit != null && inside(hit, mouseX, mouseY)) g.fill(x + 4, ry - 3, x + w - 4, ry + ROW - 3, Sky2MCards.ROW_HOVER);
             else if (n % 2 == 1) g.fill(x + 4, ry - 3, x + w - 4, ry + ROW - 3, Sky2MCards.ROW_ALT);
-            ProfitTracker.Preset preset = i == DUNGEON_TAB ? null : SessionTracker.ACTIVITIES[i];
+            ProfitTracker.Preset preset = chestTab(i) ? null : SessionTracker.ACTIVITIES[i];
             String status = preset != null && live() && SessionTracker.running(preset) ? " §a●" : "";
-            long first = preset == null ? firstChest : s.firstActive(preset);
+            long first = preset == null ? chest(i).first() : s.firstActive(preset);
             g.text(font, fit(tabLabel(i) + status, c, 0), c[0], ry, activityColour(i), false);
             g.text(font, fit(SessionTracker.time(first), c, 1), c[1], ry, Sky2MCards.TEXT, false);
             g.text(font, fit(com.epic60869.sky2m.features.core.Sky2MTime.duration(timeOf(s, i)), c, 2), c[2], ry, Sky2MCards.TEXT, false);
@@ -977,14 +998,13 @@ public final class SessionTrackerScreen extends Screen {
     }
 
     private char colourCode(int t) {
-        ProfitTracker.Preset preset = t == DUNGEON_TAB ? null : SessionTracker.ACTIVITIES[t];
-        return (preset == null ? SessionTracker.DUNGEON_COLOUR : SessionTracker.colour(preset)).toString().charAt(1);
+        return tabColour(t).toString().charAt(1);
     }
 
     /** One activity (or Dungeons): its tiles, where its profit came from by drop, and its drops. */
     private int cardsActivity(GuiGraphicsExtractor g, int x, int y, int w, int mouseX, int mouseY) {
         SessionTracker.Session s = session();
-        boolean dungeon = tab == DUNGEON_TAB;
+        boolean dungeon = chestTab(tab);
         ProfitTracker.Preset preset = dungeon ? null : SessionTracker.ACTIVITIES[tab];
         ProfitTracker.Stats stats = dungeon ? null : s.get(preset);
         long ms = timeOf(s, tab);
@@ -993,8 +1013,8 @@ public final class SessionTrackerScreen extends Screen {
                 tile("Run time", ms > 0 ? com.epic60869.sky2m.features.core.Sky2MTime.duration(ms) : "-", Sky2MCards.YELLOW),
                 tile("Profit", signed(profits[tab]), Sky2MCards.GOLD),
                 tile("Profit/h", perHour(profits[tab], ms), Sky2MCards.GOLD),
-                tile("Chests", String.format(Locale.US, "%,d", dungeonChests), Sky2MCards.PINK),
-                tile("Loot / Costs", "§6" + ProfitTrackerHud.coins(dungeons.worth()) + " §7/ §c" + ProfitTrackerHud.coins(dungeons.costs()), Sky2MCards.RED)});
+                tile("Chests", String.format(Locale.US, "%,d", chest(tab).chests()), Sky2MCards.PINK),
+                tile("Loot / Costs", "§6" + ProfitTrackerHud.coins(chest(tab).day().worth()) + " §7/ §c" + ProfitTrackerHud.coins(chest(tab).day().costs()), Sky2MCards.RED)});
         } else {
             List<String[]> list = new ArrayList<>();
             list.add(tile("Playtime", com.epic60869.sky2m.features.core.Sky2MTime.duration(ms)

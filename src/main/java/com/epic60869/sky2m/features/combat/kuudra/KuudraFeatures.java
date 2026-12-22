@@ -14,5 +14,6 @@ public final class KuudraFeatures {
         KuudraHelpers.init();
         KuudraSplits.init(configDir);
         KuudraMenus.init();
+        KuudraChestLog.init(configDir);
     }
 }

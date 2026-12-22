@@ -47,15 +47,15 @@ final class KuudraMenus {
         new Key("Kuudra Key", 155_200, 2), new Key("Hot Kuudra Key", 310_400, 4), new Key("Burning Kuudra Key", 582_000, 16),
         new Key("Fiery Kuudra Key", 1_164_000, 40), new Key("Infernal Kuudra Key", 2_328_000, 80));
 
-    private record Entry(Component name, double price) {}
-    private record Chest(List<Entry> items, double keyCost, double profit) {}
+    record Entry(Component name, double price) {}
+    record Chest(List<Entry> items, double keyCost, double profit) {}
 
     private static Map<Integer, Chest> chests = Map.of();
     private static int ticks;
 
     private KuudraMenus() {}
 
-    private static KuudraConfig config() {
+    static KuudraConfig config() {
         Sky2MConfig c = Sky2MConfig.current();
         return c == null ? null : c.crimsonIsle.kuudra;
     }
@@ -131,7 +131,8 @@ final class KuudraMenus {
         chests = found;
     }
 
-    private static Chest read(ItemStack stack) {
+    /** What a Free or Paid chest holds and what its key costs, from its lore; null if it shows no loot. Also for KuudraChestLog. */
+    static Chest read(ItemStack stack) {
         ItemLore lore = stack.get(DataComponents.LORE);
         if (lore == null) return null;
         KuudraConfig c = config();

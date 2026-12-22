@@ -101,6 +101,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix /s2 session leaving out Kuudra profit: Free and Paid chests you open are now saved with their loot and key cost, and show in a Kuudra tab and in the day's total.
 - Fix /s2 log and /s2 whatsnew showing an older build than the one installed: each release now lists its own changes under its own build number.
 - Fix the game crashing on start with the Sky2M Personal add-on in build 1516.
 - Fix Hub Guardian not being alerted or highlighted: Guardian Defender is now the LEGENDARY Hub Guardian, which counts as a rare sea creature and is on by default in Sea Creatures to Alert On, the party share list and Sea Creatures to Highlight (added once to lists you saved before).
