@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,11 +24,25 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Crystal Hollows map, Mines of Divan tools alert and mineshaft timer. */
 public final class MiningFeatures {
+    private static final List<Supplier<Map<BlockPos, Component>>> MAP_MARKER_SOURCES = new CopyOnWriteArrayList<>();
+
+    /** Adds a source of map-only markers. Return an empty map when the source is inactive. */
+    public static void registerCrystalHollowsMapMarkers(Supplier<Map<BlockPos, Component>> source) {
+        MAP_MARKER_SOURCES.add(source);
+    }
+
+    static Map<BlockPos, Component> crystalHollowsMapMarkers() {
+        Map<BlockPos, Component> markers = new LinkedHashMap<>();
+        for (var source : MAP_MARKER_SOURCES) markers.putAll(source.get());
+        return markers;
+    }
     private static final Set<String> DIVAN_TOOLS = RepoTable.set("mining.MiningFeatures.DIVAN_TOOLS", Set.of("Scavenged Diamond Axe", "Scavenged Golden Hammer", "Scavenged Emerald Hammer", "Scavenged Lapis Sword"));
     private static final Set<String> STRUCTURES = RepoTable.set("mining.MiningFeatures.STRUCTURES", Set.of("Mines of Divan", "Lost Precursor City", "Jungle Temple", "Goblin Queen's Den", "Khazad-dûm", "Fairy Grotto", "Dragon's Lair", "Crystal Nucleus"));
     // Cold pattern from SkyHanni's repo (MIT). Freezing happens at -100 cold.
@@ -177,6 +192,12 @@ public final class MiningFeatures {
             var font = Minecraft.getInstance().font;
 
             java.util.Set<String> drawn = new java.util.HashSet<>();
+            crystalHollowsMapMarkers().forEach((pos, text) -> {
+                String label = text.getString();
+                var colour = text.getStyle().getColor();
+                marker(g, font, label, pos.getX(), pos.getZ(), colour == null ? 0xFFFFFFFF : 0xFF000000 | colour.getValue());
+                drawn.add(label);
+            });
             CrystalHollowsWaypoints.forEachPlace((label, colour, pos) -> {
                 if (drawn.add(label)) marker(g, font, label, pos.getX(), pos.getZ(), 0xFF000000 | colour);
             });
