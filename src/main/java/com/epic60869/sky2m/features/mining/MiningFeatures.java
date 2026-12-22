@@ -190,7 +190,7 @@ public final class MiningFeatures {
             int nucleus = 12;
             g.fill(half - nucleus, half - nucleus, half + nucleus, half + nucleus, 0xC0FDD835);
             var font = Minecraft.getInstance().font;
-            for (Marker m : markers(font)) marker(g, font, m);
+            for (Marker m : markers(font)) marker(g, font, m.name(), m.worldX(), m.worldZ(), m.colour());
 
             var player = Minecraft.getInstance().player;
             if (player != null && (!preview || Sky2MLocation.inCrystalHollows())) {
@@ -202,8 +202,13 @@ public final class MiningFeatures {
             g.text(font, "Crystal Hollows", 2, 2, 0xFFFFFFFF, true);
         }
 
-        /** A place on the map, its name already laid out and measured. */
-        private record Marker(int x, int z, int colour, net.minecraft.util.FormattedCharSequence label, int labelWidth) {}
+        /** A place on the map. */
+        private record Marker(String name, double worldX, double worldZ, int colour) {}
+
+        /** A marker's name laid out and measured once, as the map draws every frame. */
+        private record Label(net.minecraft.util.FormattedCharSequence text, int width) {}
+
+        private static final Map<String, Label> LABELS = new java.util.HashMap<>();
 
         private static List<Marker> markers = List.of();
         private static long markersTick = Long.MIN_VALUE;
@@ -219,36 +224,38 @@ public final class MiningFeatures {
             crystalHollowsMapMarkers().forEach((pos, text) -> {
                 String label = text.getString();
                 var colour = text.getStyle().getColor();
-                out.add(marker(font, label, pos.getX(), pos.getZ(), colour == null ? 0xFFFFFFFF : 0xFF000000 | colour.getValue()));
+                out.add(new Marker(label, pos.getX(), pos.getZ(), colour == null ? 0xFFFFFFFF : 0xFF000000 | colour.getValue()));
                 drawn.add(label);
             });
             CrystalHollowsWaypoints.forEachPlace((label, colour, pos) -> {
-                if (drawn.add(label)) out.add(marker(font, label, pos.getX(), pos.getZ(), 0xFF000000 | colour));
+                if (drawn.add(label)) out.add(new Marker(label, pos.getX(), pos.getZ(), 0xFF000000 | colour));
             });
             for (var entry : FOUND_STRUCTURES.entrySet()) {
-                if (drawn.add(entry.getKey())) out.add(marker(font, entry.getKey(), entry.getValue()[0], entry.getValue()[1], 0xFFFFFFFF));
+                if (drawn.add(entry.getKey())) out.add(new Marker(entry.getKey(), entry.getValue()[0], entry.getValue()[1], 0xFFFFFFFF));
             }
             markers = out;
             return out;
         }
 
-        private static Marker marker(net.minecraft.client.gui.Font font, String label, double worldX, double worldZ, int colour) {
-            return new Marker(toMap(worldX), toMap(worldZ), colour, net.minecraft.network.chat.Component.literal(label).getVisualOrderText(), font.width(label));
-        }
-
-        /** A dot with its name beside it, on whichever side keeps the name inside the map. */
-        private static void marker(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, Marker m) {
-            int x = m.x(), z = m.z();
+        /**
+         * A dot with its name beside it, on whichever side keeps the name inside the map. Keep this signature: Sky2M
+         * Personal's HollowsMapMarkerMixin hooks it by name and arguments to hide markers.
+         */
+        private static void marker(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, String label, double worldX, double worldZ, int colour) {
+            int x = toMap(worldX);
+            int z = toMap(worldZ);
             g.fill(x - 2, z - 2, x + 2, z + 2, 0xFF000000);
-            g.fill(x - 1, z - 1, x + 1, z + 1, m.colour());
+            g.fill(x - 1, z - 1, x + 1, z + 1, colour);
+            if (LABELS.size() > 256) LABELS.clear();
+            Label text = LABELS.computeIfAbsent(label, l -> new Label(net.minecraft.network.chat.Component.literal(l).getVisualOrderText(), font.width(l)));
             float scale = 0.6f;
-            float width = m.labelWidth() * scale;
+            float width = text.width() * scale;
             float tx = x + 3 + width > MAP_SIZE ? x - 3 - width : x + 3;
             float tz = Math.max(0, Math.min(MAP_SIZE - 6, z - 3));
             g.pose().pushMatrix();
             g.pose().translate(tx, tz);
             g.pose().scale(scale, scale);
-            g.text(font, m.label(), 0, 0, m.colour(), true);
+            g.text(font, text.text(), 0, 0, colour, true);
             g.pose().popMatrix();
         }
 
