@@ -206,6 +206,21 @@ public final class ProfitTracker {
     private static long boughtAt;
     private record Gain(Preset preset, String id, long amount, long at) {}
     private static final List<Gain> recentGains = new ArrayList<>();
+
+    /** "Moved 64 Mithril from your Sacks to your inventory." (/gfs): those coming into your inventory aren't new. */
+    private static final RepoPattern FROM_SACKS = RepoPattern.of("misc.profit.ProfitTracker.FROM_SACKS", "^Moved ([0-9,]+) (.+?) from your Sacks to your inventory\\.?$");
+    /** How long items moved out of (or back into) your sacks or inventory are kept from counting as new when they arrive. */
+    private static final long MOVED_WINDOW_MS = 60_000L;
+    /** Items taken out of your sacks (/gfs, a negative [Sacks] change): id -> {amount, until}. Inventory gains use them up. */
+    private static final Map<String, long[]> outOfSacks = new HashMap<>();
+    /**
+     * Items that left your inventory by being dropped, put in a sack or moved in your own inventory screen: id ->
+     * {amount, until}. Picking them up again (into your inventory or your sacks) uses them up.
+     */
+    private static final Map<String, long[]> putAway = new HashMap<>();
+    /** When the drop key was last held, and whether a menu other than your inventory or a sack was open since the last check. */
+    private static long lastDropKeyAt;
+    private static boolean otherMenuSeen;
     private static double lastPurse = -1;
     private static long lastFarmed;
     private static Preset shownPreset;
@@ -721,6 +736,7 @@ public final class ProfitTracker {
 
     private static void onChat(Component component, String text) {
         if (onBought(text, System.currentTimeMillis())) return;
+        if (onFromSacks(text, System.currentTimeMillis())) return;
         if (!anyEnabled() || !Sky2MLocation.onSkyblock()) return;
         Preset current = currentPreset();
         if (current == Preset.FARMING) {
@@ -823,12 +839,71 @@ public final class ProfitTracker {
         return true;
     }
 
+    /**
+     * /gfs moved items out of your sacks: what of them was just counted as coming into your inventory is taken back,
+     * and the rest won't count when it arrives.
+     */
+    private static boolean onFromSacks(String text, long now) {
+        Matcher m = FROM_SACKS.matcher(text);
+        if (!m.matches()) return false;
+        String id = normalise(RepoItems.idByLooseName(m.group(2)));
+        if (id == null) return true;
+        long left;
+        try {
+            left = Long.parseLong(m.group(1).replace(",", ""));
+        } catch (NumberFormatException e) {
+            return true;
+        }
+        for (var it = recentGains.iterator(); it.hasNext() && left > 0; ) {
+            Gain g = it.next();
+            if (now - g.at() > BOUGHT_WINDOW_MS || !id.equals(g.id())) continue;
+            long back = Math.min(left, g.amount());
+            addItem(g.preset(), g.id(), -back);
+            left -= back;
+            it.remove();
+        }
+        // A /gfs can also show up as a negative [Sacks] change: don't add them up (as in GemstoneTracker).
+        if (left > 0) remember(outOfSacks, id, left, now, true);
+        return true;
+    }
+
+    /** Remembers {@code amount} of {@code id} in a moved-items map for MOVED_WINDOW_MS; {@code max} keeps the larger amount instead of adding. */
+    private static void remember(Map<String, long[]> map, String id, long amount, long now, boolean max) {
+        if (id == null || amount <= 0) return;
+        long[] old = map.get(id);
+        long keep = old == null || old[1] < now ? 0 : old[0];
+        map.put(id, new long[]{max ? Math.max(keep, amount) : keep + amount, now + MOVED_WINDOW_MS});
+    }
+
+    /** Takes up to {@code amount} of {@code id} from a moved-items map; returns how much it took. */
+    private static long useUp(Map<String, long[]> map, String id, long amount, long now) {
+        long[] entry = map.get(id);
+        if (entry == null || amount <= 0) return 0;
+        if (entry[1] < now) {
+            map.remove(id);
+            return 0;
+        }
+        long used = Math.min(entry[0], amount);
+        entry[0] -= used;
+        if (entry[0] <= 0) map.remove(id);
+        return used;
+    }
+
     /** A "[Sacks]" message's changes, by item id (+ added, - taken out). */
     private static void countSacks(Preset target, Map<String, Long> changes, long now) {
         Map<String, Long> gains = new LinkedHashMap<>();
         Map<String, Long> taken = new HashMap<>();
+        boolean crafting = craftedLately(now);
         for (Map.Entry<String, Long> e : changes.entrySet()) {
             String id = e.getKey();
+            // Taken out (not by supercrafting): won't count again when it reaches your inventory.
+            if (e.getValue() < 0 && !crafting) remember(outOfSacks, id, -e.getValue(), now, true);
+            // Put back after you dropped it or moved it out of your inventory: not new.
+            if (e.getValue() > 0) {
+                long back = useUp(putAway, id, e.getValue(), now);
+                if (back >= e.getValue()) continue;
+                e.setValue(e.getValue() - back);
+            }
             if (!tracked(target, id)) {
                 // Maybe compacted from a tracked item (a compactor's Enchanted Moonflower): find out, then count it.
                 if (e.getValue() > 0) awaitRecipe(target, id, e.getValue(), now);
@@ -927,15 +1002,21 @@ public final class ProfitTracker {
         recentGains.removeIf(g -> now - g.at() > BOUGHT_WINDOW_MS);
         // Chat open isn't a menu: items that come in then (clicking "pick them up" for your stash) still count.
         boolean menuOpen = mc.gui.screen() != null && !(mc.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen);
+        if (mc.options.keyDrop.isDown()) lastDropKeyAt = now;
+        outOfSacks.values().removeIf(r -> r[1] < now);
+        putAway.values().removeIf(r -> r[1] < now);
         if (menuOpen) {
             String title = mc.gui.screen().getTitle().getString();
             if (title.equals("Craft Item") || title.endsWith(" Recipe")) lastCraftingAt = now;
             if (title.contains("Sack")) lastSackMenuAt = now;
+            else if (!(mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen)) otherMenuSeen = true;
             lastScreenAt = now;
         }
         if (menuOpen || current == null) {
-            if (current == null) beforeScreen = null;
-            else if (lastInventory != null) beforeScreen = lastInventory;
+            if (current == null) {
+                beforeScreen = null;
+                otherMenuSeen = false;
+            } else if (lastInventory != null) beforeScreen = lastInventory;
             lastInventory = null;
         } else {
             Map<String, Integer> inventory = inventory(mc);
@@ -944,9 +1025,12 @@ public final class ProfitTracker {
                 for (Map.Entry<String, Integer> e : beforeScreen.entrySet()) {
                     long change = inventory.getOrDefault(e.getKey(), 0) - e.getValue();
                     if (change < 0 && tracked(current, e.getKey())) removed(e.getKey(), -change, now);
+                    // Only your inventory or a sack was open: what left was dropped or put in a sack, not sold or used.
+                    if (change < 0 && !otherMenuSeen) remember(putAway, e.getKey(), -change, now, false);
                 }
                 beforeScreen = null;
             }
+            otherMenuSeen = false;
             if (lastInventory != null) countInventory(current, inventory, now);
             lastInventory = inventory;
         }
@@ -967,8 +1051,17 @@ public final class ProfitTracker {
                 if (change > 0) awaitRecipe(preset, id, change, now);
                 continue;
             }
-            if (change > 0) changes.put(id, change);
-            else if (change < 0) removed(id, -change, now);
+            if (change > 0) {
+                // Taken out of your sacks, or picked up again after you dropped it: not new.
+                change -= useUp(outOfSacks, id, change, now);
+                change -= useUp(putAway, id, change, now);
+                // Gear crafted from the preset's items (an Ember Ash Chestplate from Hard Stone) is something you
+                // made or took off, not loot.
+                if (change > 0 && !craftedGear(preset, id)) changes.put(id, change);
+            } else if (change < 0) {
+                removed(id, -change, now);
+                if (now - lastDropKeyAt < 1_000L) remember(putAway, id, -change, now, false);
+            }
         }
         if (changes.isEmpty()) return;
         Map<String, Long> counted = new HashMap<>(changes);
@@ -1034,16 +1127,30 @@ public final class ProfitTracker {
         dirty = true;
     }
 
+    /** Items seen in your inventory that don't stack (armor, tools, weapons), by id. */
+    private static final Set<String> gear = new HashSet<>();
+
+    /**
+     * Your inventory, armor and offhand by item id: swapping a piece of armor on (right-clicking it in your hotbar puts
+     * the old one there) isn't something coming in.
+     */
     private static Map<String, Integer> inventory(Minecraft mc) {
         Map<String, Integer> counts = new HashMap<>();
         Inventory inventory = mc.player.getInventory();
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
             if (stack.isEmpty()) continue;
             String id = Sky2MPriceTooltip.marketId(stack);
-            if (!id.isEmpty()) counts.merge(id, stack.getCount(), Integer::sum);
+            if (id.isEmpty()) continue;
+            counts.merge(id, stack.getCount(), Integer::sum);
+            if (stack.getMaxStackSize() == 1 && gear.size() < 2_000) gear.add(id);
         }
         return counts;
+    }
+
+    /** Gear (it doesn't stack) a Farming or Mining tracker only counts as crafted from its items: what you made or wore. */
+    private static boolean craftedGear(Preset preset, String id) {
+        return usesItemList(preset) && gear.contains(id) && !listed(trackedItems(preset), id);
     }
 
     private static String normalise(String id) {
