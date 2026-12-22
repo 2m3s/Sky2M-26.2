@@ -29,6 +29,9 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 public final class Sky2MRecipeCommand {
     private static final List<ItemEntry> ITEMS = new ArrayList<>();
 
+    /** Item names by lower-case id: the Craft Helper asks for every line's name each tick. */
+    private static volatile java.util.Map<String, String> NAME_BY_ID = java.util.Map.of();
+
     private record ItemEntry(String id, String name) {}
 
     private Sky2MRecipeCommand() {}
@@ -48,9 +51,13 @@ public final class Sky2MRecipeCommand {
                 if (!id.isEmpty() && !name.isEmpty()) next.add(new ItemEntry(id, name));
             }
             next.sort(Comparator.comparing(ItemEntry::name, String.CASE_INSENSITIVE_ORDER));
+            java.util.Map<String, String> byId = new java.util.HashMap<>();
+            // The first in name order wins, as the old list search did.
+            for (ItemEntry item : next) byId.putIfAbsent(item.id().toLowerCase(Locale.ROOT), item.name());
             synchronized (ITEMS) {
                 ITEMS.clear();
                 ITEMS.addAll(next);
+                NAME_BY_ID = byId;
             }
             System.out.println("[Sky2M] Loaded " + next.size() + " Hypixel items for recipe autocomplete.");
         } catch (Exception e) {
@@ -155,10 +162,7 @@ public final class Sky2MRecipeCommand {
     }
 
     private static boolean knownId(String id) {
-        synchronized (ITEMS) {
-            for (ItemEntry item : ITEMS) if (item.id().equalsIgnoreCase(id)) return true;
-        }
-        return false;
+        return NAME_BY_ID.containsKey(id.toLowerCase(Locale.ROOT));
     }
 
     private static void message(String text, int colour) {
@@ -187,13 +191,12 @@ public final class Sky2MRecipeCommand {
     }
 
     public static String displayName(String id) {
-        synchronized (ITEMS) {
-            for (ItemEntry item : ITEMS) if (item.id().equalsIgnoreCase(id)) return item.name();
-            // NEU repo ids use "-" for variants (INK_SACK-4) where Hypixel uses ":" (INK_SACK:4).
-            String hypixelId = id.replace('-', ':');
-            for (ItemEntry item : ITEMS) if (item.id().equalsIgnoreCase(hypixelId)) return item.name();
-        }
-        return id.replace('_', ' ');
+        java.util.Map<String, String> byId = NAME_BY_ID;
+        String lower = id.toLowerCase(Locale.ROOT);
+        String name = byId.get(lower);
+        // NEU repo ids use "-" for variants (INK_SACK-4) where Hypixel uses ":" (INK_SACK:4).
+        if (name == null) name = byId.get(lower.replace('-', ':'));
+        return name != null ? name : id.replace('_', ' ');
     }
 
 }

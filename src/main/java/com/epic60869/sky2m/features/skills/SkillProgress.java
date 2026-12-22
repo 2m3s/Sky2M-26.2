@@ -471,6 +471,20 @@ public final class SkillProgress {
         return Minecraft.getInstance().font;
     }
 
+    /** The HUD texts as components, kept while they don't change: made and measured anew they cost every frame. */
+    private static final java.util.Map<String, Component> TEXTS = new java.util.HashMap<>();
+    private static final java.util.Map<String, Integer> WIDTHS = new java.util.HashMap<>();
+
+    private static Component literal(String text) {
+        if (TEXTS.size() > 256) TEXTS.clear();
+        return TEXTS.computeIfAbsent(text, Component::literal);
+    }
+
+    private static int textWidth(String text) {
+        if (WIDTHS.size() > 256) WIDTHS.clear();
+        return WIDTHS.computeIfAbsent(text, t -> font().width(literal(t)));
+    }
+
     private static boolean inMenu() {
         return Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>;
     }
@@ -484,7 +498,7 @@ public final class SkillProgress {
 
         private int contentWidth(List<Object> parts) {
             int w = 0;
-            for (Object p : parts) w += p instanceof ItemStack ? 16 : font().width(Component.literal((String) p));
+            for (Object p : parts) w += p instanceof ItemStack ? 16 : textWidth((String) p);
             return w;
         }
 
@@ -531,9 +545,9 @@ public final class SkillProgress {
                     graphics.item(stack, x, (h - 16) / 2);
                     x += 16;
                 } else {
-                    Component text = Component.literal((String) p);
+                    Component text = literal((String) p);
                     graphics.text(font(), text, x, (h - 8) / 2, 0xFFFFFFFF, true);
-                    x += font().width(text);
+                    x += textWidth((String) p);
                 }
             }
         }
@@ -630,7 +644,7 @@ public final class SkillProgress {
         @Override
         public int width() {
             int w = 0;
-            for (Line line : current(true)) w = Math.max(w, font().width(Component.literal(line.text())));
+            for (Line line : current(true)) w = Math.max(w, textWidth(line.text()));
             return Math.max(1, w);
         }
 
@@ -656,10 +670,10 @@ public final class SkillProgress {
             List<Region> regions = new ArrayList<>();
             for (int i = 0; i < l.size(); i++) {
                 Line line = l.get(i);
-                Component text = Component.literal(line.text());
+                Component text = literal(line.text());
                 graphics.text(font(), text, 0, i * 10, 0xFFFFFFFF, true);
                 if (!preview && (!line.tips().isEmpty() || line.onClick() != null)) {
-                    int w = font().width(text);
+                    int w = textWidth(line.text());
                     regions.add(new Region(hudX, Math.round(hudY + i * 10 * p.scale), Math.round(hudX + w * p.scale),
                         Math.round(hudY + (i * 10 + 9) * p.scale), line.tips(), line.onClick()));
                 }

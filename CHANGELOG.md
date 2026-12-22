@@ -41,6 +41,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Zombie Shootout lamp timer (Events > Carnival > Zombie Shootout, on with Zombie Shootout): a HUD with how long a lit Redstone Lamp stays lit, the lamp highlighted in red, and an optional line to it.
 
 ### Changed
+- Speed up the slowest HUDs: the Profit Tracker no longer re-reads its text and rebuilds every item icon each frame, the Craft Helper finds item names straight away instead of searching the whole item list for every line each tick and keeps its lines until the recipe changes, and Skill Progress, Skill ETA, the Crystal Hollows Map and HUDs with a HUD theme reuse their text between frames.
 - Replace the Custom Stats Health, Defense and Mana HUDs with a Movable Action Bar (GUI > Custom Stats, off by default): the whole action bar becomes one HUD you can move anywhere in /s2 gui instead of sitting above the hotbar. Speed stays as it was.
 - The Crystal Nucleus Run Tracker counts HOTM Exp from each Loot Bundle on its own line, also counts the Mithril or Gemstone Powder you get instead at Heart of the Mountain Tier 10, and lists up to 15 items.
 - The Sack Display panel shows 7 items at a time and scrolls for the rest, one row per scroll notch, instead of growing to the height of the screen. Visible Rows (Inventory > Sack Display) sets how many.

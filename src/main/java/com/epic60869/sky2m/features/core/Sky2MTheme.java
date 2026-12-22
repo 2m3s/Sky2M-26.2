@@ -62,10 +62,21 @@ public final class Sky2MTheme {
     public static List<Component> lines(List<Component> lines) {
         HudTheme theme = theme();
         if (theme == HudTheme.DEFAULT) return lines;
+        // A HUD's lines are the same list all tick and are drawn every frame: recolour them once.
+        if (THEMED.size() > 256 || theme != themedFor) {
+            THEMED.clear();
+            themedFor = theme;
+        }
+        List<Component> cached = THEMED.get(lines);
+        if (cached != null) return cached;
         List<Component> out = new ArrayList<>(lines.size());
         for (Component line : lines) out.add(recolor(line, theme));
+        THEMED.put(lines, out);
         return out;
     }
+
+    private static final java.util.Map<List<Component>, List<Component>> THEMED = new java.util.IdentityHashMap<>();
+    private static HudTheme themedFor;
 
     private static Component recolor(Component line, HudTheme theme) {
         MutableComponent out = Component.empty();

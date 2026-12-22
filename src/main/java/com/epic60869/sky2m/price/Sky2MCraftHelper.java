@@ -196,9 +196,17 @@ public final class Sky2MCraftHelper {
      * HUD lines: the title (with a "✖" to stop tracking), then the recipe's own ingredients, and under each one you
      * don't have enough of, what it's crafted from ("✖ 0/160 Enchanted Diamond" over "└ ✖ 0/25,600 Diamond").
      */
+    /** What the last lines were built from: the same again gives the same lines, without rebuilding them each tick. */
+    private static Object[] linesFrom;
+
     private static List<Component> hudLines() {
+        refresh();
+        Sky2MConfig config = Sky2MConfig.current();
+        Object[] from = {rows, selectedId, selectedAmount, building, ownedRoot, config != null && config.misc.recipeHudHideCompleted};
+        if (linesFrom != null && java.util.Arrays.equals(from, linesFrom)) return lastLines;
         List<Component> lines = buildHudLines();
         lastLines = lines;
+        linesFrom = from;
         return lines;
     }
 

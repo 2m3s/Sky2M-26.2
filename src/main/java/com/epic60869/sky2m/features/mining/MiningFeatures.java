@@ -190,20 +190,7 @@ public final class MiningFeatures {
             int nucleus = 12;
             g.fill(half - nucleus, half - nucleus, half + nucleus, half + nucleus, 0xC0FDD835);
             var font = Minecraft.getInstance().font;
-
-            java.util.Set<String> drawn = new java.util.HashSet<>();
-            crystalHollowsMapMarkers().forEach((pos, text) -> {
-                String label = text.getString();
-                var colour = text.getStyle().getColor();
-                marker(g, font, label, pos.getX(), pos.getZ(), colour == null ? 0xFFFFFFFF : 0xFF000000 | colour.getValue());
-                drawn.add(label);
-            });
-            CrystalHollowsWaypoints.forEachPlace((label, colour, pos) -> {
-                if (drawn.add(label)) marker(g, font, label, pos.getX(), pos.getZ(), 0xFF000000 | colour);
-            });
-            for (var entry : FOUND_STRUCTURES.entrySet()) {
-                if (drawn.add(entry.getKey())) marker(g, font, entry.getKey(), entry.getValue()[0], entry.getValue()[1], 0xFFFFFFFF);
-            }
+            for (Marker m : markers(font)) marker(g, font, m);
 
             var player = Minecraft.getInstance().player;
             if (player != null && (!preview || Sky2MLocation.inCrystalHollows())) {
@@ -215,20 +202,53 @@ public final class MiningFeatures {
             g.text(font, "Crystal Hollows", 2, 2, 0xFFFFFFFF, true);
         }
 
+        /** A place on the map, its name already laid out and measured. */
+        private record Marker(int x, int z, int colour, net.minecraft.util.FormattedCharSequence label, int labelWidth) {}
+
+        private static List<Marker> markers = List.of();
+        private static long markersTick = Long.MIN_VALUE;
+
+        /** The markers, gathered once a game tick (the map draws every frame): add-on markers first, then waypoints, then structures. */
+        private static List<Marker> markers(net.minecraft.client.gui.Font font) {
+            var level = Minecraft.getInstance().level;
+            long tick = level == null ? 0 : level.getGameTime();
+            if (tick == markersTick) return markers;
+            markersTick = tick;
+            List<Marker> out = new java.util.ArrayList<>();
+            java.util.Set<String> drawn = new java.util.HashSet<>();
+            crystalHollowsMapMarkers().forEach((pos, text) -> {
+                String label = text.getString();
+                var colour = text.getStyle().getColor();
+                out.add(marker(font, label, pos.getX(), pos.getZ(), colour == null ? 0xFFFFFFFF : 0xFF000000 | colour.getValue()));
+                drawn.add(label);
+            });
+            CrystalHollowsWaypoints.forEachPlace((label, colour, pos) -> {
+                if (drawn.add(label)) out.add(marker(font, label, pos.getX(), pos.getZ(), 0xFF000000 | colour));
+            });
+            for (var entry : FOUND_STRUCTURES.entrySet()) {
+                if (drawn.add(entry.getKey())) out.add(marker(font, entry.getKey(), entry.getValue()[0], entry.getValue()[1], 0xFFFFFFFF));
+            }
+            markers = out;
+            return out;
+        }
+
+        private static Marker marker(net.minecraft.client.gui.Font font, String label, double worldX, double worldZ, int colour) {
+            return new Marker(toMap(worldX), toMap(worldZ), colour, net.minecraft.network.chat.Component.literal(label).getVisualOrderText(), font.width(label));
+        }
+
         /** A dot with its name beside it, on whichever side keeps the name inside the map. */
-        private static void marker(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, String label, double worldX, double worldZ, int colour) {
-            int x = toMap(worldX);
-            int z = toMap(worldZ);
+        private static void marker(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, Marker m) {
+            int x = m.x(), z = m.z();
             g.fill(x - 2, z - 2, x + 2, z + 2, 0xFF000000);
-            g.fill(x - 1, z - 1, x + 1, z + 1, colour);
+            g.fill(x - 1, z - 1, x + 1, z + 1, m.colour());
             float scale = 0.6f;
-            float width = font.width(label) * scale;
+            float width = m.labelWidth() * scale;
             float tx = x + 3 + width > MAP_SIZE ? x - 3 - width : x + 3;
             float tz = Math.max(0, Math.min(MAP_SIZE - 6, z - 3));
             g.pose().pushMatrix();
             g.pose().translate(tx, tz);
             g.pose().scale(scale, scale);
-            g.text(font, label, 0, 0, colour, true);
+            g.text(font, m.label(), 0, 0, m.colour(), true);
             g.pose().popMatrix();
         }
 

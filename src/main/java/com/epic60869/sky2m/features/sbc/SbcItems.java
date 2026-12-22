@@ -809,6 +809,40 @@ public final class SbcItems {
 
     // ------------------------------------------------------------------------------------------------ incoming
 
+    private static final java.util.Map<String, Component> LEGACY_CACHE = new java.util.HashMap<>();
+    private static final java.util.Map<String, Integer> LEGACY_WIDTH = new java.util.HashMap<>();
+    private static long legacyWidthCleared;
+
+    /**
+     * {@link #parseLegacy} for HUDs that draw the same text every frame (render thread only). The same string gives
+     * the same component, so Minecraft keeps its laid-out text instead of redoing it each frame. Don't change it.
+     */
+    public static Component cachedLegacy(String text) {
+        if (text == null) return Component.empty();
+        Component cached = LEGACY_CACHE.get(text);
+        if (cached != null) return cached;
+        if (LEGACY_CACHE.size() > 4096) LEGACY_CACHE.clear();
+        cached = parseLegacy(text);
+        LEGACY_CACHE.put(text, cached);
+        return cached;
+    }
+
+    /** The drawn width of a § string, remembered (render thread only). */
+    public static int legacyWidth(String text) {
+        if (text == null || text.isEmpty()) return 0;
+        // Forgotten every 10 s too, so a font change (Custom Fonts, a resource pack) is picked up.
+        long now = System.currentTimeMillis();
+        if (LEGACY_WIDTH.size() > 4096 || now - legacyWidthCleared > 10_000) {
+            LEGACY_WIDTH.clear();
+            legacyWidthCleared = now;
+        }
+        Integer cached = LEGACY_WIDTH.get(text);
+        if (cached != null) return cached;
+        int width = net.minecraft.client.Minecraft.getInstance().font.width(cachedLegacy(text));
+        LEGACY_WIDTH.put(text, width);
+        return width;
+    }
+
     /** A string with § codes as a styled component (so it works in tooltips and hovers). */
     public static MutableComponent parseLegacy(String text) {
         MutableComponent out = Component.empty();

@@ -162,6 +162,20 @@ final class ProfitTrackerHud {
         return ROW_CACHE.computeIfAbsent(preset.name() + inventoryOpen, k -> buildRows(preset, inventoryOpen));
     }
 
+    /** Item names and icons by id: building them took a new item stack and two regexes per item every tick. */
+    private static final Map<String, String> NAMES = new java.util.HashMap<>();
+    private static final Map<String, ItemStack> STACKS = new java.util.HashMap<>();
+    private static long itemCachesCleared;
+
+    /** Forgets them once a minute, so a repo update or a renamed item shows up. */
+    private static void refreshItemCaches() {
+        long now = System.currentTimeMillis();
+        if (now - itemCachesCleared < 60_000) return;
+        itemCachesCleared = now;
+        NAMES.clear();
+        STACKS.clear();
+    }
+
     private static List<Row> buildRows(ProfitTracker.Preset preset, boolean inventoryOpen) {
         FeatureConfigs.ProfitTrackerSettings c = config(preset);
         List<Row> rows = new ArrayList<>();
@@ -171,9 +185,12 @@ final class ProfitTrackerHud {
         FeatureConfigs.ProfitPriceSource source = priceSource(c);
 
         List<Item> items = new ArrayList<>();
+        refreshItemCaches();
         for (Map.Entry<String, Long> e : stats.items.entrySet()) {
             double unit = ProfitItemPrices.price(e.getKey(), source);
-            items.add(new Item(e.getKey(), name(e.getKey()), RepoItems.itemStack(e.getKey()), e.getValue(), unit > 0 ? unit * e.getValue() : null));
+            String id = e.getKey();
+            items.add(new Item(id, NAMES.computeIfAbsent(id, ProfitTrackerHud::name), STACKS.computeIfAbsent(id, RepoItems::itemStack),
+                e.getValue(), unit > 0 ? unit * e.getValue() : null));
         }
         items.sort(Comparator.comparingDouble((Item i) -> i.value() == null ? -1 : i.value()).reversed());
 
@@ -526,11 +543,11 @@ final class ProfitTrackerHud {
     // ------------------------------------------------------------------------------------------------ text
 
     private static Component legacy(String text) {
-        return SbcItems.parseLegacy(text);
+        return SbcItems.cachedLegacy(text);
     }
 
     private static int textWidth(String text) {
-        return text == null ? 0 : Minecraft.getInstance().font.width(legacy(text));
+        return SbcItems.legacyWidth(text);
     }
 
     /** Skysoft's coinFormat: 950, 12.3k, 4.5m, 1.2b. */
