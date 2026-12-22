@@ -302,6 +302,9 @@ tasks.register('generateChangelog') {
                         pending = []
                     }
                 }
+            // Commits after the last tag go out in this build: CI tags build-<n> only after building it, so without
+            // this a release filed its own lines under an old build and /s2 log showed the previous build's changes.
+            pending.each { buildOfCommit[it] = thisBuild }
             dateOfBuild[thisBuild] = new Date().format('yyyy-MM-dd')
             // A line from a commit that was merged in (not on the first-parent history) went out in the first build.
             Closure<String> buildOf = { String commit ->
@@ -318,6 +321,14 @@ tasks.register('generateChangelog') {
                 else if (line.startsWith('- ')) {
                     String n = buildOf(commitOf[i])
                     byBuild.computeIfAbsent(n) { [:] }.computeIfAbsent(section) { [] } << line
+                }
+            }
+            // This build always has its own section, so /s2 log opens on the build you have, never an older one.
+            if (thisBuild ==~ /\d+/) {
+                byBuild.computeIfAbsent(thisBuild) { ['Changed': ['- No listed changes in this build.']] }
+                def ahead = byBuild.keySet().findAll { it ==~ /\d+/ && (it as long) > (thisBuild as long) }
+                if (!ahead.isEmpty()) {
+                    throw new GradleException("Changelog sections ${ahead} are newer than this build (${thisBuild}): the build-<n> tags don't match the commit count.")
                 }
             }
             List<String> generated = []
