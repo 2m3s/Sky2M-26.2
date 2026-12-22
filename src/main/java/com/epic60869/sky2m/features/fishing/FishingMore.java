@@ -153,10 +153,10 @@ public final class FishingMore {
             FishingMore::totemLines,
             List.of(SbcItems.parseLegacy("§5§lTotem of Corruption"), SbcItems.parseLegacy("§7Remaining: §e2m 30s"), SbcItems.parseLegacy("§7Owner: §eSteve")),
             8, 200);
-        Sky2MHuds.setting("fishing_sc_tracker", () -> config() != null && config().seaCreatureTracker);
+        Sky2MHuds.setting("fishing_sc_tracker", FishingMore::trackerOn);
         // Over a menu it's drawn by trackerInScreen instead, with clickable Display Mode and Category lines.
         Sky2MHuds.register("fishing_sc_tracker", "Sea Creature Tracker",
-            () -> trackerShown() && !(Minecraft.getInstance().gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>),
+            () -> trackerOn() && trackerShown() && !(Minecraft.getInstance().gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>),
             () -> trackerLines(false),
             List.of(SbcItems.parseLegacy("§7Sea Creature Tracker:"), SbcItems.parseLegacy(" §7- §e120 §bSquid §755%"),
                 SbcItems.parseLegacy(" §7- §e45 §c§lThunder §720%"), SbcItems.parseLegacy(" §7- §e165 §7Total Sea Creatures")),
@@ -226,7 +226,7 @@ public final class FishingMore {
         if (c == null) return;
         long now = System.currentTimeMillis();
         int amount = doubleHook && c.trackerCountDouble ? 2 : 1;
-        if (c.seaCreatureTracker) {
+        if (trackerOn()) {
             // Active time: the gap since the last catch counts unless it is a long break.
             if (lastCatch > 0) {
                 long gap = Math.min(now - lastCatch, 5 * 60_000L);
@@ -361,9 +361,17 @@ public final class FishingMore {
 
     // ------------------------------------------------------------------------------------------------ tracker
 
-    private static boolean trackerShown() {
+    /**
+     * The Sea Creature Tracker's one on switch: every part of it (the HUD, the copy drawn over menus, its clickable
+     * Category and Display Mode lines, and counting catches) checks this, so off is fully off.
+     */
+    static boolean trackerOn() {
         Config c = config();
-        return c != null && c.seaCreatureTracker && !counts.isEmpty()
+        return c != null && c.seaCreatureTracker;
+    }
+
+    private static boolean trackerShown() {
+        return trackerOn() && !counts.isEmpty()
             && (holdingRod() || fishing() || System.currentTimeMillis() - lastCatch < 3 * 60_000L)
             && !inStorage(Minecraft.getInstance().gui.screen());
     }
@@ -451,7 +459,10 @@ public final class FishingMore {
     /** Clicking Category (left: next, right: back) or Display Mode on the tracker over a menu. */
     private static boolean trackerClick(double mx, double my, int button) {
         Config c = config();
-        if (c == null) return false;
+        if (c == null || !trackerOn()) {
+            modeLine = categoryLine = null;
+            return false;
+        }
         if (inside(categoryLine, mx, my)) {
             List<String> list = new ArrayList<>(categories(session() ? sessionCounts : counts).keySet());
             int i = Math.max(0, list.indexOf(category));
@@ -769,7 +780,7 @@ public final class FishingMore {
         public float totemWarnSeconds = 0;
 
         @Expose
-        @ConfigOption(name = "Sea Creature Tracker", desc = "HUD counting the sea creatures you catch, per type, with how many per hour. Shown while you fish. Reset with /s2fishingreset. Needs Sea Creature Chat in SkyBlock settings.")
+        @ConfigOption(name = "Sea Creature Tracker", desc = "HUD counting the sea creatures you catch, per type. Shown while you fish. Reset with /s2fishingreset. Needs Sea Creature Chat in SkyBlock settings.")
         @ConfigEditorBoolean
         public boolean seaCreatureTracker = true;
 

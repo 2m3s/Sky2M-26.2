@@ -101,6 +101,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix the Sea Creature Tracker still showing or counting when turned off: off now turns off its HUD, its copy over menus, its clickable lines and its counting (its description no longer promises catches per hour).
 - Fix the profit trackers counting items again when you take them out of your sacks (/gfs) or put them back (dropping them, a sack menu), and counting armor you swap or gear you craft (like an Ember Ash Chestplate on the Mining tracker) as drops.
 - Fix /s2 session leaving out Kuudra profit: Free and Paid chests you open are now saved with their loot and key cost, and show in a Kuudra tab and in the day's total.
 - Fix /s2 log and /s2 whatsnew showing an older build than the one installed: each release now lists its own changes under its own build number.
