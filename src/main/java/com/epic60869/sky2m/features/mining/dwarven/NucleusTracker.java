@@ -7,6 +7,14 @@ import com.epic60869.sky2m.features.core.Sky2MAlerts;
 import com.epic60869.sky2m.features.core.Sky2MChat;
 import com.epic60869.sky2m.features.core.Sky2MHuds;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
+import com.epic60869.sky2m.custom.RepoItems;
+import com.epic60869.sky2m.features.misc.items.SackTracker;
+import com.epic60869.sky2m.features.misc.profit.ProfitTracker;
+import com.epic60869.sky2m.features.misc.profit.SessionTracker;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -22,10 +30,13 @@ import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,7 +44,11 @@ import java.util.regex.Pattern;
  * Crystal Nucleus run tracker, ported from SkyHanni's CrystalNucleusApi and CrystalNucleusTracker (hannibal002/SkyHanni,
  * LGPL-2.1): the "CRYSTAL NUCLEUS LOOT BUNDLE" chat message lists the loot until the next ▬ line, each loot line starting
  * with an item icon. HOTM Exp is counted on its own, powder (what Tier 10 gets instead) as loot. Counts are kept in
- * {@code sky2m/nucleus.json}. Items are tracked by their name as shown in chat and not valued.
+ * {@code sky2m/nucleus.json}. Items are tracked by their name as shown in chat.
+ *
+ * <p>The message comes when the fifth crystal is placed, before the bundle is picked up at the Nucleus Vault, so its loot
+ * waits in {@code pending} and is only counted (here and in /s2 session) once you pick it up: every bundle has one of
+ * every Fine gemstone, so their arrival in your sacks or inventory is the pickup.
  */
 public final class NucleusTracker {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -45,6 +60,7 @@ public final class NucleusTracker {
     private static final RepoPattern BAL = RepoPattern.of("mining.dwarven.NucleusTracker.BAL", "^(?:\\[[^]]*] )?(\\w{1,16}) has obtained \\[Lvl 1] Bal!$");
     /** "+800 HOTM Exp": counted on its own, not as an item. */
     private static final RepoPattern HOTM = RepoPattern.of("mining.dwarven.NucleusTracker.HOTM", "^\\+([\\d,]+) HOTM Exp(?:erience)?$");
+    private static final RepoPattern BOOK = RepoPattern.of("mining.dwarven.NucleusTracker.BOOK", "^Enchanted Book \\((.+) ([IVX]+)\\)$");
     /** The key {@link #loot} gives HOTM experience. */
     public static final String HOTM_EXP = "HOTM Exp";
     /** "+3,500 Mithril Powder": what a Heart of the Mountain Tier 10 player gets instead of the HOTM Exp. */
@@ -55,7 +71,19 @@ public final class NucleusTracker {
         long bals;
         long hotmExp;
         Map<String, Long> loot = new LinkedHashMap<>();
+        /** The loot of a bundle not picked up yet. */
+        Map<String, Long> pending = new LinkedHashMap<>();
     }
+
+    /** How many loot lines the HUD shows at once; the rest are scrolled to. */
+    private static final int HUD_ROWS = 5;
+    private static final List<String> ROMAN = List.of("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X");
+    private static final List<String> TIERS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL", "VERY_SPECIAL");
+    private static int scroll;
+    /** The pending bundle's Fine gemstones that have arrived. */
+    private static final Set<String> arrived = new HashSet<>();
+    private static Map<String, Integer> lastInventory;
+    private static int ticks;
 
     private static Data data = new Data();
     private static Path file;
@@ -80,11 +108,20 @@ public final class NucleusTracker {
             current.clear();
             hide.clear();
         });
+        SackTracker.onSackChange((name, delta) -> {
+            if (delta > 0) gained(name);
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(NucleusTracker::watchInventory);
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof com.epic60869.sky2m.gui.Sky2MHudEditorScreen) return;
+            ScreenMouseEvents.allowMouseScroll(screen).register((s, x, y, horizontal, vertical) -> !scroll(x, y, vertical));
+        });
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !hidden(message));
         Sky2MHuds.setting(ID, NucleusTracker::tracking);
         Sky2MHuds.register(ID, "Crystal Nucleus Tracker", () -> tracking() && Sky2MLocation.inCrystalHollows(), NucleusTracker::lines,
-            List.of(Component.literal("Crystal Nucleus Runs: ").withStyle(ChatFormatting.GRAY).append(Component.literal("12").withStyle(ChatFormatting.YELLOW)),
-                Component.literal(" Flawed Ruby Gemstone: ").withStyle(ChatFormatting.GRAY).append(Component.literal("340").withStyle(ChatFormatting.WHITE))),
+            List.of(Component.literal(" Divan's Alloy: ").withStyle(ChatFormatting.GOLD).append(Component.literal("1").withStyle(ChatFormatting.WHITE)),
+                Component.literal(" Flawed Ruby Gemstone: ").withStyle(ChatFormatting.GREEN).append(Component.literal("340").withStyle(ChatFormatting.WHITE)),
+                Component.literal("Crystal Nucleus Runs: ").withStyle(ChatFormatting.GRAY).append(Component.literal("12").withStyle(ChatFormatting.YELLOW))),
             8, 250);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
             for (String root : Compat.COMMAND_ROOTS) {
@@ -110,7 +147,7 @@ public final class NucleusTracker {
 
     private static void onChat(String raw) {
         DwarvenConfig.Nucleus c = DwarvenMining.nucleus();
-        if (c == null || !(c.tracker || c.compactChat) || !Sky2MLocation.inCrystalHollows()) return;
+        if (c == null || !(c.tracker || c.compactChat || SessionTracker.counting()) || !Sky2MLocation.inCrystalHollows()) return;
         String text = raw.trim();
         Minecraft mc = Minecraft.getInstance();
 
@@ -170,14 +207,7 @@ public final class NucleusTracker {
     }
 
     private static void finish(DwarvenConfig.Nucleus c) {
-        if (c.tracker) {
-            data.runs++;
-            for (Map.Entry<String, Long> e : current.entrySet()) {
-                if (e.getKey().equals(HOTM_EXP)) data.hotmExp += e.getValue();
-                else data.loot.merge(e.getKey(), e.getValue(), Long::sum);
-            }
-            save();
-        }
+        if (c.tracker || SessionTracker.counting()) hold(current);
         if (c.compactChat) {
             List<String> parts = new ArrayList<>();
             for (Map.Entry<String, Long> e : current.entrySet()) {
@@ -196,21 +226,148 @@ public final class NucleusTracker {
         current.clear();
     }
 
+    /** Keeps a bundle's loot until it's picked up. One still waiting by now was picked up without being seen. */
+    public static void hold(Map<String, Long> loot) {
+        if (!data.pending.isEmpty()) collect();
+        data.pending = new LinkedHashMap<>(loot);
+        arrived.clear();
+        lastInventory = null;
+        save();
+        if (!SessionTracker.counting()) return;
+        // The session has these under Nucleus, so they aren't counted as mined too when they arrive.
+        for (Map.Entry<String, Long> e : data.pending.entrySet()) {
+            String id = itemId(e.getKey());
+            if (id != null) ProfitTracker.expectElsewhere(id, e.getValue());
+        }
+    }
+
+    /** Something came into your sacks or inventory: the pending bundle is picked up once enough of it has. */
+    public static void gained(String itemName) {
+        if (data.pending.isEmpty()) return;
+        String gain = loose(itemName);
+        int fine = 0;
+        String match = null;
+        for (String name : data.pending.keySet()) {
+            if (name.startsWith("Fine ")) fine++;
+            if (loose(name).equals(gain)) match = name;
+        }
+        if (match == null) return;
+        // Three different Fine gemstones: one /gfs or a lucky drop on its own isn't the bundle.
+        if (fine > 0) {
+            if (!match.startsWith("Fine ")) return;
+            arrived.add(match);
+            if (arrived.size() < Math.min(3, fine)) return;
+        }
+        collect();
+    }
+
+    private static void collect() {
+        Map<String, Long> loot = data.pending;
+        data.pending = new LinkedHashMap<>();
+        arrived.clear();
+        if (tracking()) {
+            data.runs++;
+            for (Map.Entry<String, Long> e : loot.entrySet()) {
+                if (e.getKey().equals(HOTM_EXP)) data.hotmExp += e.getValue();
+                else data.loot.merge(e.getKey(), e.getValue(), Long::sum);
+            }
+        }
+        save();
+        SessionTracker.nucleusRun(loot);
+    }
+
+    /** For players without the sacks: a pending item turning up in the inventory. */
+    private static void watchInventory(Minecraft mc) {
+        if (++ticks % 5 != 0) return;
+        if (data.pending.isEmpty() || mc.player == null || mc.gui.screen() instanceof AbstractContainerScreen<?>) {
+            lastInventory = null;
+            return;
+        }
+        Map<String, Integer> counts = new HashMap<>();
+        var inventory = mc.player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            var stack = inventory.getItem(i);
+            if (!stack.isEmpty()) counts.merge(loose(stack.getHoverName().getString()), stack.getCount(), Integer::sum);
+        }
+        if (lastInventory != null) {
+            for (Map.Entry<String, Integer> e : counts.entrySet()) {
+                if (e.getValue() > lastInventory.getOrDefault(e.getKey(), 0)) gained(e.getKey());
+            }
+        }
+        lastInventory = counts;
+    }
+
+    /** A name without colour codes or Hypixel's item glyphs, in lower case. */
+    private static String loose(String name) {
+        return Sky2MLocation.strip(name).replaceAll("[^\\p{Alnum}()' ]", "").trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** The item id of a loot line's name ("Enchanted Book (Fortune IV)" is FORTUNE;4), or null. Public for the game tests. */
+    public static String itemId(String name) {
+        if (name.equals(HOTM_EXP) || name.endsWith(" Powder")) return null;
+        if (name.endsWith(" Essence")) return "ESSENCE_" + name.substring(0, name.length() - 8).toUpperCase(Locale.ROOT);
+        Matcher book = BOOK.matcher(name);
+        if (book.matches() && ROMAN.contains(book.group(2))) {
+            return book.group(1).toUpperCase(Locale.ROOT).replace(' ', '_') + ";" + (ROMAN.indexOf(book.group(2)) + 1);
+        }
+        return RepoItems.idByLooseName(name);
+    }
+
+    /** The colour a loot name is shown in: its rarity's, or the powder's. */
+    public static ChatFormatting colour(String name) {
+        if (name.equals("Mithril Powder")) return ChatFormatting.DARK_GREEN;
+        if (name.equals("Gemstone Powder")) return ChatFormatting.LIGHT_PURPLE;
+        if (name.equals("Glacite Powder")) return ChatFormatting.AQUA;
+        String id = itemId(name);
+        if (id == null) return ChatFormatting.WHITE;
+        String repo = RepoItems.displayName(id);
+        if (repo != null && repo.length() > 1 && repo.charAt(0) == '\u00a7') {
+            ChatFormatting own = ChatFormatting.getByCode(repo.charAt(1));
+            if (own != null && net.minecraft.network.chat.TextColor.fromLegacyFormat(own) != null) return own;
+        }
+        return RepoItems.tierColour(RepoItems.tier(id));
+    }
+
+    /** How rare a loot name is: higher is rarer, powder and unknown items lowest. */
+    public static int rarity(String name) {
+        String id = itemId(name);
+        String tier = id == null ? null : RepoItems.tier(id);
+        return tier == null ? -1 : TIERS.indexOf(tier);
+    }
+
+    /** Rarest first, then the most of them. Public for /s2 session's Nucleus tab. */
+    public static final java.util.Comparator<Map.Entry<String, Long>> RAREST_FIRST =
+        java.util.Comparator.<Map.Entry<String, Long>>comparingInt(e -> rarity(e.getKey())).reversed()
+            .thenComparing(Map.Entry.<String, Long>comparingByValue().reversed());
+
+    private static boolean scroll(double mouseX, double mouseY, double amount) {
+        if (amount == 0 || !tracking() || !Sky2MLocation.inCrystalHollows() || data.loot.size() <= HUD_ROWS) return false;
+        List<Component> lines = lines();
+        var p = Sky2MHuds.placement(ID);
+        int[] at = Sky2MHuds.screenPosition(ID, lines);
+        if (mouseX < at[0] || mouseY < at[1] || mouseX >= at[0] + Sky2MHuds.width(lines, p.scale)
+            || mouseY >= at[1] + Sky2MHuds.height(lines, p.scale)) return false;
+        scroll = Math.clamp(scroll + (amount < 0 ? 1 : -1), 0, data.loot.size() - HUD_ROWS);
+        return true;
+    }
+
+    /** Bal pets, five loot lines (rarest first) and the run count at the bottom. */
     private static List<Component> lines() {
         List<Component> out = new ArrayList<>();
-        out.add(Component.literal("Crystal Nucleus Runs: ").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format(Locale.US, "%,d", data.runs)).withStyle(ChatFormatting.YELLOW)));
         if (data.bals > 0) {
             out.add(Component.literal(" Bal pets: ").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(String.valueOf(data.bals)).withStyle(ChatFormatting.GOLD)));
         }
-        if (data.hotmExp > 0) {
-            out.add(Component.literal(" HOTM Exp: ").withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(String.format(Locale.US, "%,d", data.hotmExp)).withStyle(ChatFormatting.DARK_PURPLE)));
-        }
-        data.loot.entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed()).limit(15).forEach(e ->
-            out.add(Component.literal(" " + e.getKey() + ": ").withStyle(ChatFormatting.GRAY)
+        scroll = Math.clamp(scroll, 0, Math.max(0, data.loot.size() - HUD_ROWS));
+        data.loot.entrySet().stream().sorted(RAREST_FIRST).skip(scroll).limit(HUD_ROWS).forEach(e ->
+            out.add(Component.literal(" " + e.getKey() + ": ").withStyle(colour(e.getKey()))
                 .append(Component.literal(String.format(Locale.US, "%,d", e.getValue())).withStyle(ChatFormatting.WHITE))));
+        if (data.loot.size() > HUD_ROWS) {
+            out.add(Component.literal(" " + (scroll + 1) + "-" + (scroll + HUD_ROWS) + " of " + data.loot.size() + " (scroll)")
+                .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        out.add(Component.literal("Crystal Nucleus Runs: ").withStyle(ChatFormatting.GRAY)
+            .append(Component.literal(String.format(Locale.US, "%,d", data.runs)).withStyle(ChatFormatting.YELLOW)));
         return out;
     }
 
@@ -221,6 +378,7 @@ public final class NucleusTracker {
                 if (loaded != null) {
                     data = loaded;
                     if (data.loot == null) data.loot = new LinkedHashMap<>();
+                    if (data.pending == null) data.pending = new LinkedHashMap<>();
                 }
             }
         } catch (Exception e) {

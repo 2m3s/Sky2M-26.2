@@ -218,6 +218,8 @@ public final class ProfitTracker {
      * {amount, until}. Picking them up again (into your inventory or your sacks) uses them up.
      */
     private static final Map<String, long[]> putAway = new HashMap<>();
+    /** Items another tab of /s2 session counts (a Crystal Nucleus bundle): id -> {amount, until}. */
+    private static final Map<String, long[]> elsewhere = new HashMap<>();
     /** When the drop key was last held, and whether a menu other than your inventory or a sack was open since the last check. */
     private static long lastDropKeyAt;
     private static boolean otherMenuSeen;
@@ -867,6 +869,16 @@ public final class ProfitTracker {
         return true;
     }
 
+    /** {@code amount} of {@code id} about to come in is counted somewhere else: don't count it as this preset's. */
+    public static void expectElsewhere(String id, long amount) {
+        String key = normalise(id);
+        if (key == null || amount <= 0) return;
+        long now = System.currentTimeMillis();
+        long[] old = elsewhere.get(key);
+        long keep = old == null || old[1] < now ? 0 : old[0];
+        elsewhere.put(key, new long[]{keep + amount, now + 3 * 60_000L});
+    }
+
     /** Remembers {@code amount} of {@code id} in a moved-items map for MOVED_WINDOW_MS; {@code max} keeps the larger amount instead of adding. */
     private static void remember(Map<String, long[]> map, String id, long amount, long now, boolean max) {
         if (id == null || amount <= 0) return;
@@ -901,6 +913,7 @@ public final class ProfitTracker {
             // Put back after you dropped it or moved it out of your inventory: not new.
             if (e.getValue() > 0) {
                 long back = useUp(putAway, id, e.getValue(), now);
+                back += useUp(elsewhere, id, e.getValue() - back, now);
                 if (back >= e.getValue()) continue;
                 e.setValue(e.getValue() - back);
             }
@@ -1055,6 +1068,7 @@ public final class ProfitTracker {
                 // Taken out of your sacks, or picked up again after you dropped it: not new.
                 change -= useUp(outOfSacks, id, change, now);
                 change -= useUp(putAway, id, change, now);
+                change -= useUp(elsewhere, id, change, now);
                 // Gear crafted from the preset's items (an Ember Ash Chestplate from Hard Stone) is something you
                 // made or took off, not loot.
                 if (change > 0 && !craftedGear(preset, id)) changes.put(id, change);

@@ -49,6 +49,8 @@ public final class SessionTracker {
     static final ChatFormatting DUNGEON_COLOUR = ChatFormatting.LIGHT_PURPLE;
     static final String KUUDRA = "Kuudra";
     static final ChatFormatting KUUDRA_COLOUR = ChatFormatting.RED;
+    static final String NUCLEUS = "Nucleus";
+    static final ChatFormatting NUCLEUS_COLOUR = ChatFormatting.DARK_AQUA;
 
     static final class Session {
         /** Epoch day this daily section belongs to (local timezone). */
@@ -61,6 +63,25 @@ public final class SessionTracker {
         /** When each activity was first done this session. */
         @Expose Map<String, Long> firstActive = new LinkedHashMap<>();
 
+        /** Crystal Nucleus bundles picked up, their loot by name, and when the first was. */
+        @Expose long nucleusRuns;
+        @Expose long nucleusFirst;
+        @Expose Map<String, Long> nucleusLoot = new LinkedHashMap<>();
+
+        boolean hasNucleus() {
+            return nucleusRuns > 0;
+        }
+
+        double nucleusProfit(FeatureConfigs.ProfitPriceSource source) {
+            double total = 0;
+            for (Map.Entry<String, Long> e : nucleusLoot.entrySet()) {
+                String id = com.epic60869.sky2m.features.mining.dwarven.NucleusTracker.itemId(e.getKey());
+                double unit = id == null ? 0 : ProfitItemPrices.price(id, source);
+                if (unit > 0) total += unit * e.getValue();
+            }
+            return total;
+        }
+
         ProfitTracker.Stats get(ProfitTracker.Preset preset) {
             return activities.get(preset.name());
         }
@@ -72,7 +93,7 @@ public final class SessionTracker {
 
         boolean hasAny() {
             for (ProfitTracker.Preset preset : ACTIVITIES) if (has(preset)) return true;
-            return hasDungeons() || hasKuudra();
+            return hasDungeons() || hasKuudra() || hasNucleus();
         }
 
         long firstActive(ProfitTracker.Preset preset) {
@@ -85,6 +106,7 @@ public final class SessionTracker {
             for (ProfitTracker.Preset preset : ACTIVITIES) if (has(preset) && firstActive(preset) > 0) first = Math.min(first, firstActive(preset));
             if (hasDungeons()) first = Math.min(first, firstChest());
             if (hasKuudra()) first = Math.min(first, firstKuudraChest());
+            if (hasNucleus()) first = Math.min(first, nucleusFirst);
             return first == Long.MAX_VALUE ? started : first;
         }
 
@@ -309,6 +331,7 @@ public final class SessionTracker {
                 .append(Component.literal(s.kuudraChests() + " chests · ").withStyle(ChatFormatting.GRAY))
                 .append(signed(kuudra.profit()));
         }
+        if (s.hasNucleus()) text.append(nucleusLine(s));
         HoverEvent hover = new HoverEvent.ShowText(Component.literal("Click to open /s2 session").withStyle(ChatFormatting.YELLOW));
         return text.withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand("/s2 session")).withHoverEvent(hover));
     }
@@ -334,6 +357,19 @@ public final class SessionTracker {
     /** Collect every built-in profit preset while daily history is enabled, independent of HUD/feature toggles. */
     static boolean tracks(ProfitTracker.Preset preset) {
         return on() && preset != null;
+    }
+
+    /** Whether the day's record is being kept. */
+    public static boolean counting() {
+        return on() && current != null;
+    }
+
+    /** A Crystal Nucleus bundle was picked up: its loot goes under the day's Nucleus tab. */
+    public static void nucleusRun(Map<String, Long> loot) {
+        if (!counting()) return;
+        if (current.nucleusRuns++ == 0) current.nucleusFirst = System.currentTimeMillis();
+        loot.forEach((name, amount) -> current.nucleusLoot.merge(name, amount, Long::sum));
+        save();
     }
 
     /** Where {@link ProfitTracker} adds this preset's drops, coins and actions for the session; null if not tracked. */
@@ -431,6 +467,8 @@ public final class SessionTracker {
     static double profit(Session session) {
         double total = 0;
         for (ProfitTracker.Preset preset : ACTIVITIES) total += profit(preset, session.get(preset), null);
+        FeatureConfigs.SessionTrackerSettings c = config();
+        total += session.nucleusProfit(c == null || c.priceSource == null ? FeatureConfigs.ProfitPriceSource.INSTANT_SELL : c.priceSource);
         return total + session.dungeons().profit() + session.kuudra().profit();
     }
 
@@ -465,9 +503,18 @@ public final class SessionTracker {
                 .append(Component.literal(time(s.firstKuudraChest()) + " · " + s.kuudraChests() + " chests · ").withStyle(ChatFormatting.GRAY))
                 .append(signed(s.kuudra().profit()));
         }
+        if (s.hasNucleus()) text.append(nucleusLine(s));
         text.append(Component.literal("\n  [Click to view the breakdown]").withStyle(ChatFormatting.YELLOW));
         Component message = text.withStyle(style -> style.withClickEvent(click).withHoverEvent(hover));
         mc.gui.hud.getChat().addClientSystemMessage(message);
+    }
+
+    private static Component nucleusLine(Session s) {
+        FeatureConfigs.SessionTrackerSettings c = config();
+        double value = s.nucleusProfit(c == null || c.priceSource == null ? FeatureConfigs.ProfitPriceSource.INSTANT_SELL : c.priceSource);
+        return Component.literal("\n  " + NUCLEUS + " ").withStyle(NUCLEUS_COLOUR)
+            .append(Component.literal(s.nucleusRuns + " runs · ").withStyle(ChatFormatting.GRAY))
+            .append(signed(value));
     }
 
     private static Component signed(double value) {
@@ -586,6 +633,7 @@ public final class SessionTracker {
     }
 
     private static void fix(Session s) {
+        if (s.nucleusLoot == null) s.nucleusLoot = new LinkedHashMap<>();
         if (s.day == 0 && s.started > 0) s.day = Instant.ofEpochMilli(s.started).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay();
         if (s.firstActive == null) s.firstActive = new LinkedHashMap<>();
         for (ProfitTracker.Stats stats : s.activities.values()) {
@@ -600,6 +648,10 @@ public final class SessionTracker {
     private static void merge(Session into, Session from) {
         into.started = into.started <= 0 ? from.started : from.started <= 0 ? into.started : Math.min(into.started, from.started);
         into.ended = Math.max(into.ended, from.ended);
+        into.nucleusRuns += from.nucleusRuns;
+        if (from.nucleusFirst > 0) into.nucleusFirst = into.nucleusFirst <= 0 ? from.nucleusFirst : Math.min(into.nucleusFirst, from.nucleusFirst);
+        if (into.nucleusLoot == null) into.nucleusLoot = new LinkedHashMap<>();
+        if (from.nucleusLoot != null) from.nucleusLoot.forEach((name, amount) -> into.nucleusLoot.merge(name, amount, Long::sum));
         if (into.firstActive == null) into.firstActive = new LinkedHashMap<>();
         if (from.firstActive != null) from.firstActive.forEach((key, value) -> into.firstActive.merge(key, value, Math::min));
         if (into.activities == null) into.activities = new LinkedHashMap<>();

@@ -42,7 +42,7 @@ public final class DwarvenConfig {
 
     public static final class Nucleus {
         @Expose
-        @ConfigOption(name = "Run Tracker", desc = "HUD with your Crystal Nucleus runs and the loot of each Loot Bundle (items and amounts, kept between sessions). Move it in /s2 gui. /s2 resetnucleus clears it.")
+        @ConfigOption(name = "Run Tracker", desc = "HUD with your Crystal Nucleus runs and the loot of each Loot Bundle, counted once you pick it up: items in their rarity colour, rarest first, five at a time (scroll over it with chat or your inventory open), kept between sessions. Move it in /s2 gui. /s2 resetnucleus clears it.")
         @ConfigEditorBoolean
         public boolean tracker = false;
 
