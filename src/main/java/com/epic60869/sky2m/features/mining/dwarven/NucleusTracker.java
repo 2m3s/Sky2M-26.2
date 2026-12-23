@@ -304,6 +304,23 @@ public final class NucleusTracker {
 
     /** The item id of a loot line's name ("Enchanted Book (Fortune IV)" is FORTUNE;4), or null. Public for the game tests. */
     public static String itemId(String name) {
+        // The item list lookup goes through every item: remember each name's answer (a miss is tried again later,
+        // in case the item list hadn't loaded yet). Asking every time cost several ms a frame.
+        String known = ID_CACHE.get(name);
+        if (known != null) return known.isEmpty() ? null : known;
+        Long missed = ID_MISSES.get(name);
+        if (missed != null && System.currentTimeMillis() - missed < 30_000L) return null;
+        String id = findItemId(name);
+        if (id != null) ID_CACHE.put(name, id);
+        else if (name.equals(HOTM_EXP) || name.endsWith(" Powder")) ID_CACHE.put(name, "");
+        else ID_MISSES.put(name, System.currentTimeMillis());
+        return id;
+    }
+
+    private static final Map<String, String> ID_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String, Long> ID_MISSES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static String findItemId(String name) {
         if (name.equals(HOTM_EXP) || name.endsWith(" Powder")) return null;
         if (name.endsWith(" Essence")) return "ESSENCE_" + name.substring(0, name.length() - 8).toUpperCase(Locale.ROOT);
         Matcher book = BOOK.matcher(name);
@@ -348,11 +365,28 @@ public final class NucleusTracker {
         if (mouseX < at[0] || mouseY < at[1] || mouseX >= at[0] + Sky2MHuds.width(lines, p.scale)
             || mouseY >= at[1] + Sky2MHuds.height(lines, p.scale)) return false;
         scroll = Math.clamp(scroll + (amount < 0 ? 1 : -1), 0, data.loot.size() - HUD_ROWS);
+        shownLines = null;
         return true;
     }
 
-    /** Bal pets, five loot lines (rarest first) and the run count at the bottom. */
+    /** The HUD's lines, built again only when the counts or the scroll change (or every few seconds, for the colours). */
+    private static List<Component> shownLines;
+    private static long shownAt;
+    private static String shownKey;
+
     private static List<Component> lines() {
+        String key = data.runs + "|" + data.bals + "|" + data.loot.size() + "|" + scroll + "|" + System.identityHashCode(data);
+        long now = System.currentTimeMillis();
+        if (shownLines == null || !key.equals(shownKey) || now - shownAt > 5_000L) {
+            shownLines = buildLines();
+            shownKey = key;
+            shownAt = now;
+        }
+        return shownLines;
+    }
+
+    /** Bal pets, five loot lines (rarest first) and the run count at the bottom. */
+    private static List<Component> buildLines() {
         List<Component> out = new ArrayList<>();
         if (data.bals > 0) {
             out.add(Component.literal(" Bal pets: ").withStyle(ChatFormatting.GRAY)
