@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Add a Nucleus tab to /s2 session with the day's Crystal Nucleus runs, loot (rarest first) and profit, counted apart from Mining.
 - Let Sky2M Personal show scanner waypoints on the Crystal Hollows map.
 - Add a Cards menu style (GUI > Menu Style, on by default; Classic is the old look): /s2 session, /s2 tracker, /s2 portfolio, /s2 hour and /s2 chesthistory are drawn with a top bar, tabs, stat tiles, a smooth donut chart of where the profit or value came from, and cards for the lists. Their Copy button copies a picture of the menu to paste into Discord (Shift-click in /s2 session copies it as text).
 - Add an Experimentation Table Ready Reminder (Inventory > Experimental Table, on by default): Sky2M remembers when you claim Superpairs, and once that charge is back 24 hours later it shows a title that your experiments are ready, also when you join SkyBlock after it came back. Kept per profile.

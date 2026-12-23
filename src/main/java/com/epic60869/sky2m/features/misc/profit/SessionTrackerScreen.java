@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
+import com.epic60869.sky2m.features.mining.dwarven.NucleusTracker;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -34,12 +35,13 @@ public final class SessionTrackerScreen extends Screen {
     private static final int GREY = 0xFF808080;
     /**
      * The tabs: every profit tracker (shown after Total), then Dungeons (from /s2 tracker's chests), then Kuudra (its
-     * Free and Paid chests), then Total. Dungeons and Kuudra are the chest tabs.
+     * Free and Paid chests), then Crystal Nucleus bundles, then Total. The three after the trackers are the chest tabs.
      */
-    private static final int DUNGEON_TAB = SessionTracker.ACTIVITIES.length, KUUDRA_TAB = DUNGEON_TAB + 1, TOTAL = KUUDRA_TAB + 1;
+    private static final int DUNGEON_TAB = SessionTracker.ACTIVITIES.length, KUUDRA_TAB = DUNGEON_TAB + 1,
+        NUCLEUS_TAB = KUUDRA_TAB + 1, TOTAL = NUCLEUS_TAB + 1;
 
     private static boolean chestTab(int t) {
-        return t == DUNGEON_TAB || t == KUUDRA_TAB;
+        return t == DUNGEON_TAB || t == KUUDRA_TAB || t == NUCLEUS_TAB;
     }
 
     /** -1 is this session, 0 the last game's, and so on. */
@@ -70,14 +72,16 @@ public final class SessionTrackerScreen extends Screen {
     /** The shown day's dungeon and Kuudra chests, read with the prices (by tab - DUNGEON_TAB). */
     private final ChestDay[] chestDays = {
         new ChestDay(new TrackerDrops.Day(SessionTracker.DUNGEONS, List.of(), 0, 0), 0, 0, 0),
-        new ChestDay(new TrackerDrops.Day(SessionTracker.KUUDRA, List.of(), 0, 0), 0, 0, 0)};
+        new ChestDay(new TrackerDrops.Day(SessionTracker.KUUDRA, List.of(), 0, 0), 0, 0, 0),
+        new ChestDay(new TrackerDrops.Day(SessionTracker.NUCLEUS, List.of(), 0, 0), 0, 0, 0)};
 
     private ChestDay chest(int t) {
         return chestDays[t - DUNGEON_TAB];
     }
 
     private static net.minecraft.ChatFormatting tabColour(int t) {
-        return t == DUNGEON_TAB ? SessionTracker.DUNGEON_COLOUR : t == KUUDRA_TAB ? SessionTracker.KUUDRA_COLOUR : SessionTracker.colour(SessionTracker.ACTIVITIES[t]);
+        return t == DUNGEON_TAB ? SessionTracker.DUNGEON_COLOUR : t == KUUDRA_TAB ? SessionTracker.KUUDRA_COLOUR
+            : t == NUCLEUS_TAB ? SessionTracker.NUCLEUS_COLOUR : SessionTracker.colour(SessionTracker.ACTIVITIES[t]);
     }
 
     private record Item(String id, String name, long amount, double value) {}
@@ -106,7 +110,7 @@ public final class SessionTrackerScreen extends Screen {
         SessionTracker.Session s = session();
         int found = -1;
         for (int i = 0; i < TOTAL; i++) {
-            if (!(i == DUNGEON_TAB ? s.hasDungeons() : i == KUUDRA_TAB ? s.hasKuudra() : s.has(SessionTracker.ACTIVITIES[i]))) continue;
+            if (!(i == DUNGEON_TAB ? s.hasDungeons() : i == KUUDRA_TAB ? s.hasKuudra() : i == NUCLEUS_TAB ? s.hasNucleus() : s.has(SessionTracker.ACTIVITIES[i]))) continue;
             if (found >= 0) return TOTAL;
             found = i;
         }
@@ -166,6 +170,22 @@ public final class SessionTrackerScreen extends Screen {
             }
             items.add(loot);
         }
+        // Crystal Nucleus bundles you picked up, rarest first, priced now.
+        List<Item> bundle = new ArrayList<>();
+        List<Map.Entry<String, Long>> bundleLoot = new ArrayList<>(s.nucleusLoot.entrySet());
+        bundleLoot.removeIf(e -> e.getKey().equals(NucleusTracker.HOTM_EXP));
+        bundleLoot.sort(NucleusTracker.RAREST_FIRST);
+        for (Map.Entry<String, Long> e : bundleLoot) {
+            String id = NucleusTracker.itemId(e.getKey());
+            double unit = id == null ? 0 : ProfitItemPrices.price(id, source);
+            bundle.add(new Item(id == null ? "" : id, NucleusTracker.colour(e.getKey()).toString() + e.getKey(),
+                e.getValue(), unit > 0 ? unit * e.getValue() : -1));
+        }
+        items.add(bundle);
+        double worth = s.nucleusProfit(source);
+        chestDays[2] = new ChestDay(new TrackerDrops.Day(SessionTracker.NUCLEUS, List.of(), worth, 0), (int) s.nucleusRuns, s.nucleusFirst, 0);
+        profits[NUCLEUS_TAB] = worth;
+        unknown[NUCLEUS_TAB] = false;
     }
 
     private double shownProfit() {
@@ -223,7 +243,8 @@ public final class SessionTrackerScreen extends Screen {
 
     private static String tabLabel(int t) {
         if (t == TOTAL) return "Total";
-        return t == DUNGEON_TAB ? SessionTracker.DUNGEONS : t == KUUDRA_TAB ? SessionTracker.KUUDRA : SessionTracker.name(SessionTracker.ACTIVITIES[t]);
+        return t == DUNGEON_TAB ? SessionTracker.DUNGEONS : t == KUUDRA_TAB ? SessionTracker.KUUDRA
+            : t == NUCLEUS_TAB ? SessionTracker.NUCLEUS : SessionTracker.name(SessionTracker.ACTIVITIES[t]);
     }
 
     /**
@@ -467,7 +488,7 @@ public final class SessionTrackerScreen extends Screen {
             Math.max(0, insetRight() - 2 - descX));
         g.text(font, desc, descX, descY, Sky2MGuiStyle.DESCRIPTION, true);
         String hint = !s.hasAny() ? "" : tab == TOTAL ? "Click an activity for its drops."
-            : chestTab(tab) ? chest(tab).chests() > 0 ? "Loot is worth what it was when claimed." : ""
+            : tab == NUCLEUS_TAB ? "" : chestTab(tab) ? chest(tab).chests() > 0 ? "Loot is worth what it was when claimed." : ""
             : s.has(SessionTracker.ACTIVITIES[tab]) && !items.get(tab).isEmpty() ? "Click a drop to change its amount or remove it." : "";
         // The hint goes on the right when there's room for it next to the description.
         if (!hint.isEmpty() && descX + font.width(desc) + 12 + font.width(hint) <= insetRight() - 2) {
@@ -628,7 +649,7 @@ public final class SessionTrackerScreen extends Screen {
     private void chestTabView(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         ChestDay cd = chest(tab);
         if (cd.chests() == 0) {
-            message(g, tab == KUUDRA_TAB ? "No Kuudra chests opened this day." : DungeonDropTracker.on() ? "No dungeon chests opened this day."
+            message(g, tab == NUCLEUS_TAB ? "No Crystal Nucleus bundles picked up this day." : tab == KUUDRA_TAB ? "No Kuudra chests opened this day." : DungeonDropTracker.on() ? "No dungeon chests opened this day."
                 : "Turn on Drop Tracker (Misc > Profit Trackers > Drop Tracker, Profit per Hour & RNG List) to count dungeon chests.");
             return;
         }
@@ -636,12 +657,13 @@ public final class SessionTrackerScreen extends Screen {
         int lw = half - 6 - x, rw = insetRight() - 6 - half;
         int ly = y;
         ly = stat(g, x, ly, lw, "Date", SessionTracker.date(cd.first()));
-        ly = stat(g, x, ly, lw, "First chest", SessionTracker.time(cd.first()));
-        ly = stat(g, x, ly, lw, "Chests", String.format(Locale.US, "%,d", cd.chests()));
+        boolean nucleus = tab == NUCLEUS_TAB;
+        ly = stat(g, x, ly, lw, nucleus ? "First run" : "First chest", SessionTracker.time(cd.first()));
+        ly = stat(g, x, ly, lw, nucleus ? "Runs" : "Chests", String.format(Locale.US, "%,d", cd.chests()));
         int ry = y;
         ry = stat(g, half, ry, rw, "Profit per hour", cd.ms() < 60_000 ? "-" : signed(cd.day().profit() * 3_600_000.0 / cd.ms()));
         ry = stat(g, half, ry, rw, "Run time", cd.ms() > 0 ? SessionTracker.duration(cd.ms()) : "-");
-        ry = stat(g, half, ry, rw, "Loot / costs", "§6" + ProfitTrackerHud.coins(cd.day().worth()) + " §7/ §c" + ProfitTrackerHud.coins(cd.day().costs()));
+        ry = stat(g, half, ry, rw, nucleus ? "Loot" : "Loot / costs", "§6" + ProfitTrackerHud.coins(cd.day().worth()) + " §7/ §c" + ProfitTrackerHud.coins(cd.day().costs()));
         y = Math.max(ly, ry) + 3;
         g.fill(rowLeft(), y, insetRight() - 3, y + 1, Sky2MGuiStyle.LINE);
         y += 4;
@@ -1008,7 +1030,12 @@ public final class SessionTrackerScreen extends Screen {
         ProfitTracker.Preset preset = dungeon ? null : SessionTracker.ACTIVITIES[tab];
         ProfitTracker.Stats stats = dungeon ? null : s.get(preset);
         long ms = timeOf(s, tab);
-        if (dungeon) {
+        if (tab == NUCLEUS_TAB) {
+            y = tiles(g, x, y, w, new String[][]{
+                tile("Runs", String.format(Locale.US, "%,d", chest(tab).chests()), Sky2MCards.PINK),
+                tile("Profit", signed(profits[tab]), Sky2MCards.GOLD),
+                tile("Per Run", signed(profits[tab] / Math.max(1, chest(tab).chests())), Sky2MCards.GOLD)});
+        } else if (dungeon) {
             y = tiles(g, x, y, w, new String[][]{
                 tile("Run time", ms > 0 ? com.epic60869.sky2m.features.core.Sky2MTime.duration(ms) : "-", Sky2MCards.YELLOW),
                 tile("Profit", signed(profits[tab]), Sky2MCards.GOLD),
@@ -1042,7 +1069,7 @@ public final class SessionTrackerScreen extends Screen {
 
         int cardH = Sky2MCards.CARD_HEAD + 6 + Math.max(1, drops.size()) * DROP_ROW + 4;
         Sky2MCards.card(g, font, x, y, w, cardH, dungeon ? "Loot" : "Drops");
-        String hint = dungeon ? "Worth what it was when claimed" : "Click to edit · right-click to change price";
+        String hint = tab == NUCLEUS_TAB ? "Bundles you picked up" : dungeon ? "Worth what it was when claimed" : "Click to edit · right-click to change price";
         g.text(font, font.plainSubstrByWidth(hint, w / 2), x + w - 8 - font.width(font.plainSubstrByWidth(hint, w / 2)), y + 6, Sky2MCards.FAINT, false);
         int iy = y + Sky2MCards.CARD_HEAD + 4;
         if (drops.isEmpty()) g.text(font, "No drops counted yet.", x + 10, iy + 5, Sky2MCards.DIM, false);
