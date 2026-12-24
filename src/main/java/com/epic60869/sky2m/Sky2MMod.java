@@ -87,6 +87,7 @@ public final class Sky2MMod implements ClientModInitializer {
         // Register key mappings during client initialization, before GameOptions is initialized.
         Sky2MKeyMappings.init(); lap("Sky2MKeyMappings.init");
         Sky2MRecipeCommand.init(); lap("Sky2MRecipeCommand.init");
+        com.epic60869.sky2m.price.Sky2MPrep.init(); lap("Sky2MPrep.init");
         Sky2MCraftHelper.init(configDir); lap("Sky2MCraftHelper.init");
 
         RngHud.get().register();
@@ -424,6 +425,7 @@ public final class Sky2MMod implements ClientModInitializer {
             .then(ClientCommands.literal("search").executes(context -> openStorageSearch()))
             .then(Sky2MRecipeCommand.command())
             .then(Sky2MRecipeCommand.priceGraphCommand())
+            .then(com.epic60869.sky2m.price.Sky2MPrep.command())
             .then(com.epic60869.sky2m.features.profileviewer.Sky2MWeightCommand.command())
             .then(ClientCommands.literal("calc")
                 .then(ClientCommands.argument("calculation", StringArgumentType.greedyString())

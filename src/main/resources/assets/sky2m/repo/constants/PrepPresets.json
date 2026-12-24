@@ -1,0 +1,661 @@
+{
+ "formatVersion": 1,
+ "presets": [
+  {
+   "name": "Nucleus Runs",
+   "aliases": [
+    "nucleus",
+    "crystal nucleus",
+    "nuc runs",
+    "nucleus run"
+   ],
+   "unit": "run",
+   "items": {
+    "JUNGLE_KEY": 1,
+    "GOBLIN_EGG": 1,
+    "ELECTRON_TRANSMITTER": 1,
+    "FTX_3070": 1,
+    "ROBOTRON_REFLECTOR": 1,
+    "SUPERLITE_MOTOR": 1,
+    "CONTROL_SWITCH": 1,
+    "SYNTHETIC_HEART": 1
+   },
+   "coins": 0,
+   "notes": "Jungle Key: Odawa sells one for 100 Sludge Juice, or buy it on the Bazaar. Any colour of Goblin Egg works for King Yolkar. A Precursor Apparatus can be handed to Professor Robot instead of the 6 parts. Jade and Topaz need nothing bought."
+  },
+  {
+   "name": "Tungsten Corpses",
+   "aliases": [
+    "tungsten key",
+    "tungsten keys"
+   ],
+   "unit": "corpse",
+   "items": {
+    "TUNGSTEN_KEY": 1
+   },
+   "coins": 0,
+   "notes": "Tungsten Key: Forge, 192 Enchanted Tungsten + 1 Bejeweled Handle."
+  },
+  {
+   "name": "Umber Corpses",
+   "aliases": [
+    "umber key",
+    "umber keys"
+   ],
+   "unit": "corpse",
+   "items": {
+    "UMBER_KEY": 1
+   },
+   "coins": 0,
+   "notes": "Umber Key: Forge, 192 Enchanted Umber + 1 Bejeweled Handle."
+  },
+  {
+   "name": "Vanguard Corpses",
+   "aliases": [
+    "skeleton key runs",
+    "vanguard",
+    "vanguard key",
+    "skeleton keys"
+   ],
+   "unit": "corpse",
+   "items": {
+    "SKELETON_KEY": 1
+   },
+   "coins": 0,
+   "notes": "Skeleton Key: Forge, 1 Perfect Plate + 1 Bejeweled Handle (30 minutes)."
+  },
+  {
+   "name": "Mineshaft Exits",
+   "aliases": [
+    "ascension rope",
+    "mineshaft"
+   ],
+   "unit": "mineshaft",
+   "items": {
+    "ASCENSION_ROPE": 1
+   },
+   "coins": 0,
+   "notes": "An Ascension Rope to leave a Glacite Mineshaft."
+  },
+  {
+   "name": "Crystal Hollows Passes",
+   "aliases": [
+    "hollows pass",
+    "crystal hollows pass"
+   ],
+   "unit": "pass",
+   "items": {},
+   "coins": 10000,
+   "notes": "Gwendolyn sells a 6 hour pass. Not needed once you have permanent access."
+  },
+  {
+   "name": "Fossil Excavations",
+   "aliases": [
+    "fossil",
+    "excavator",
+    "scrap",
+    "suspicious scrap"
+   ],
+   "unit": "excavation",
+   "items": {
+    "SUSPICIOUS_SCRAP": 1
+   },
+   "coins": 0,
+   "notes": "The chisel isn't used up."
+  },
+  {
+   "name": "Basic Kuudra Runs",
+   "aliases": [
+    "kuudra t1",
+    "t1 kuudra",
+    "basic kuudra",
+    "basic kuudra key",
+    "kuudra",
+    "kuudra key"
+   ],
+   "unit": "run",
+   "items": {
+    "ENCHANTED_RED_SAND": 2,
+    "CORRUPTED_NETHER_STAR": 2
+   },
+   "coins": 200000,
+   "notes": "The key's materials (Barbarian side; Mages use Enchanted Mycelium instead of Red Sand) plus its coin cost, up to 20% less with faction reputation."
+  },
+  {
+   "name": "Hot Kuudra Runs",
+   "aliases": [
+    "kuudra t2",
+    "t2 kuudra",
+    "hot kuudra",
+    "hot kuudra key"
+   ],
+   "unit": "run",
+   "items": {
+    "ENCHANTED_RED_SAND": 4,
+    "CORRUPTED_NETHER_STAR": 2
+   },
+   "coins": 400000,
+   "notes": "The key's materials (Barbarian side; Mages use Enchanted Mycelium instead of Red Sand) plus its coin cost, up to 20% less with faction reputation. Needs 1000 reputation."
+  },
+  {
+   "name": "Burning Kuudra Runs",
+   "aliases": [
+    "kuudra t3",
+    "t3 kuudra",
+    "burning kuudra",
+    "burning kuudra key"
+   ],
+   "unit": "run",
+   "items": {
+    "ENCHANTED_RED_SAND": 16,
+    "CORRUPTED_NETHER_STAR": 2
+   },
+   "coins": 750000,
+   "notes": "The key's materials (Barbarian side; Mages use Enchanted Mycelium instead of Red Sand) plus its coin cost, up to 20% less with faction reputation. Needs 3000 reputation."
+  },
+  {
+   "name": "Fiery Kuudra Runs",
+   "aliases": [
+    "kuudra t4",
+    "t4 kuudra",
+    "fiery kuudra",
+    "fiery kuudra key"
+   ],
+   "unit": "run",
+   "items": {
+    "ENCHANTED_RED_SAND": 40,
+    "CORRUPTED_NETHER_STAR": 2
+   },
+   "coins": 1500000,
+   "notes": "The key's materials (Barbarian side; Mages use Enchanted Mycelium instead of Red Sand) plus its coin cost, up to 20% less with faction reputation. Needs 7000 reputation."
+  },
+  {
+   "name": "Infernal Kuudra Runs",
+   "aliases": [
+    "kuudra t5",
+    "t5 kuudra",
+    "infernal kuudra",
+    "infernal kuudra key"
+   ],
+   "unit": "run",
+   "items": {
+    "ENCHANTED_RED_SAND": 80,
+    "CORRUPTED_NETHER_STAR": 2
+   },
+   "coins": 3000000,
+   "notes": "The key's materials (Barbarian side; Mages use Enchanted Mycelium instead of Red Sand) plus its coin cost, up to 20% less with faction reputation. Needs 12000 reputation."
+  },
+  {
+   "name": "Dragon Fights",
+   "aliases": [
+    "dragon",
+    "ender dragon",
+    "summoning eyes",
+    "eyes"
+   ],
+   "unit": "dragon",
+   "items": {
+    "SUMMONING_EYE": 8
+   },
+   "coins": 0,
+   "notes": "8 eyes summon a dragon on your own; in a full lobby they're shared."
+  },
+  {
+   "name": "Arachne (Calling)",
+   "aliases": [
+    "arachne",
+    "arachne calling",
+    "arachne's calling",
+    "small arachne"
+   ],
+   "unit": "spawn",
+   "items": {
+    "ARACHNE_KEEPER_FRAGMENT": 4
+   },
+   "coins": 0,
+   "notes": "4 Arachne's Calling per spawn, can be shared between players."
+  },
+  {
+   "name": "Arachne (Crystal)",
+   "aliases": [
+    "arachne crystal",
+    "big arachne"
+   ],
+   "unit": "spawn",
+   "items": {
+    "ARACHNE_CRYSTAL": 1
+   },
+   "coins": 0,
+   "notes": "Arachne Crystal: 2 Arachne Fragments + 16 Enchanted Spider Eye + 16 Enchanted String at Shaggy."
+  },
+  {
+   "name": "Dungeon Extra Chests",
+   "aliases": [
+    "chest key",
+    "dungeon chest key",
+    "bedrock chest"
+   ],
+   "unit": "extra chest",
+   "items": {
+    "DUNGEON_CHEST_KEY": 1
+   },
+   "coins": 0,
+   "notes": "Opens one more reward chest; the chest's own coin cost still applies."
+  },
+  {
+   "name": "Chest Rerolls",
+   "aliases": [
+    "kismet",
+    "kismet feather",
+    "reroll"
+   ],
+   "unit": "reroll",
+   "items": {
+    "KISMET_FEATHER": 1
+   },
+   "coins": 0,
+   "notes": "One reroll of a Dungeon or Kuudra chest. 1,350 Bits at Elizabeth."
+  },
+  {
+   "name": "Revenant T1",
+   "aliases": [
+    "zombie t1",
+    "rev t1",
+    "zombie 1"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 2000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Revenant T2",
+   "aliases": [
+    "zombie t2",
+    "rev t2",
+    "zombie 2"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 7500,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Revenant T3",
+   "aliases": [
+    "zombie t3",
+    "rev t3",
+    "zombie 3"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 20000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Revenant T4",
+   "aliases": [
+    "zombie t4",
+    "rev t4",
+    "zombie 4"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 50000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Revenant T5",
+   "aliases": [
+    "zombie t5",
+    "rev t5",
+    "zombie 5"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 100000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Tarantula T1",
+   "aliases": [
+    "spider t1",
+    "tara t1",
+    "spider 1"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 2000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Tarantula T2",
+   "aliases": [
+    "spider t2",
+    "tara t2",
+    "spider 2"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 7500,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Tarantula T3",
+   "aliases": [
+    "spider t3",
+    "tara t3",
+    "spider 3"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 20000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Tarantula T4",
+   "aliases": [
+    "spider t4",
+    "tara t4",
+    "spider 4"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 50000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Tarantula T5",
+   "aliases": [
+    "spider t5",
+    "tara t5",
+    "spider 5"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 100000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Sven T1",
+   "aliases": [
+    "wolf t1",
+    "wolf 1"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 2000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Sven T2",
+   "aliases": [
+    "wolf t2",
+    "wolf 2"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 7500,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Sven T3",
+   "aliases": [
+    "wolf t3",
+    "wolf 3"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 20000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Sven T4",
+   "aliases": [
+    "wolf t4",
+    "wolf 4"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 50000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Sven T5",
+   "aliases": [
+    "wolf t5",
+    "wolf 5"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 100000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Voidgloom T1",
+   "aliases": [
+    "enderman t1",
+    "eman t1",
+    "enderman 1"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 2000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Voidgloom T2",
+   "aliases": [
+    "enderman t2",
+    "eman t2",
+    "enderman 2"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 7500,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Voidgloom T3",
+   "aliases": [
+    "enderman t3",
+    "eman t3",
+    "enderman 3"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 20000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Voidgloom T4",
+   "aliases": [
+    "enderman t4",
+    "eman t4",
+    "enderman 4"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 50000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Inferno T1",
+   "aliases": [
+    "blaze t1",
+    "blaze 1"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 10000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Inferno T2",
+   "aliases": [
+    "blaze t2",
+    "blaze 2"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 25000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Inferno T3",
+   "aliases": [
+    "blaze t3",
+    "blaze 3"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 60000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Inferno T4",
+   "aliases": [
+    "blaze t4",
+    "blaze 4"
+   ],
+   "unit": "boss",
+   "items": {},
+   "coins": 150000,
+   "notes": "Slayer quest cost, without the level or city project discounts."
+  },
+  {
+   "name": "Compost Sprays",
+   "aliases": [
+    "compost spray",
+    "earthworm spray",
+    "mosquito spray"
+   ],
+   "unit": "spray",
+   "items": {
+    "COMPOST": 1
+   },
+   "coins": 0,
+   "notes": "One Sprayonator spray (30 minutes): Earthworm and Mosquito."
+  },
+  {
+   "name": "Plant Matter Sprays",
+   "aliases": [
+    "plant matter",
+    "locust spray",
+    "slug spray"
+   ],
+   "unit": "spray",
+   "items": {
+    "PLANT_MATTER": 1
+   },
+   "coins": 0,
+   "notes": "One Sprayonator spray (30 minutes): Locust and Slug."
+  },
+  {
+   "name": "Dung Sprays",
+   "aliases": [
+    "dung",
+    "beetle spray",
+    "fly spray"
+   ],
+   "unit": "spray",
+   "items": {
+    "DUNG": 1
+   },
+   "coins": 0,
+   "notes": "One Sprayonator spray (30 minutes): Beetle and Fly."
+  },
+  {
+   "name": "Honey Jar Sprays",
+   "aliases": [
+    "honey",
+    "moth spray",
+    "cricket spray"
+   ],
+   "unit": "spray",
+   "items": {
+    "HONEY_JAR": 1
+   },
+   "coins": 0,
+   "notes": "One Sprayonator spray (30 minutes): Moth and Cricket."
+  },
+  {
+   "name": "Tasty Cheese Sprays",
+   "aliases": [
+    "cheese",
+    "rat spray",
+    "mite spray"
+   ],
+   "unit": "spray",
+   "items": {
+    "CHEESE_FUEL": 1
+   },
+   "coins": 0,
+   "notes": "One Sprayonator spray (30 minutes): Rat and Mite."
+  },
+  {
+   "name": "Jelly Sprays",
+   "aliases": [
+    "jelly",
+    "dragonfly spray",
+    "mantis spray",
+    "firefly spray"
+   ],
+   "unit": "spray",
+   "items": {
+    "JELLY": 1
+   },
+   "coins": 0,
+   "notes": "One Sprayonator spray (30 minutes): Praying Mantis, Dragonfly and Firefly."
+  },
+  {
+   "name": "Pest Repellent",
+   "aliases": [
+    "repellent"
+   ],
+   "unit": "hour",
+   "items": {
+    "PEST_REPELLENT": 1
+   },
+   "coins": 0,
+   "notes": "Half as many pests for 60 minutes. 15 Brass at SkyMart."
+  },
+  {
+   "name": "Pest Repellent MAX",
+   "aliases": [
+    "repellent max"
+   ],
+   "unit": "hour",
+   "items": {
+    "PEST_REPELLENT_MAX": 1
+   },
+   "coins": 0,
+   "notes": "A quarter as many pests for 60 minutes."
+  },
+  {
+   "name": "Hotspot Fishing",
+   "aliases": [
+    "hotspot bait",
+    "hotspot"
+   ],
+   "unit": "cast",
+   "items": {
+    "HOTSPOT_BAIT": 1
+   },
+   "coins": 0,
+   "notes": "Bait-saving perks make you use less."
+  },
+  {
+   "name": "Skeleton Keys",
+   "aliases": [
+    "skeleton key"
+   ],
+   "unit": "key",
+   "items": {
+    "SKELETON_KEY": 1
+   },
+   "coins": 0,
+   "notes": "Skeleton Key: Forge, 1 Perfect Plate + 1 Bejeweled Handle (30 minutes). Opens a Vanguard Corpse."
+  }
+ ]
+}

@@ -508,6 +508,53 @@ public final class Sky2MCraftHelper {
         return Math.max(0, amount);
     }
 
+    // ------------------------------------------------------------------ /s2 prep
+
+    /** One line of a /s2 prep breakdown: how deep it is (0 = what you asked for), and how many you have and need. */
+    public record PlanRow(String id, int depth, int have, int need, boolean leaf) {
+        public boolean done() {
+            return need <= 0 || have >= need;
+        }
+    }
+
+    /** The recipe trees of several items at once, for /s2 prep. Made by {@link #plan}; read with {@link #rows}. */
+    public static final class Plan {
+        private final List<Node> roots;
+
+        private Plan(List<Node> roots) {
+            this.roots = roots;
+        }
+    }
+
+    /** Builds the recipe tree of each item (id -> how many). Blocking (recipes come from the NEU repo): call it off the main thread. */
+    public static Plan plan(Map<String, Integer> wanted) {
+        List<Node> roots = new ArrayList<>();
+        wanted.forEach((id, amount) -> {
+            if (amount != null && amount > 0) roots.add(buildTree(id, amount));
+        });
+        return new Plan(roots);
+    }
+
+    /**
+     * The plan against what you own now: inventory, storage and sacks, each item counted once across the whole plan.
+     * Unlike the Craft Helper, owning the items you asked for counts (5 Jungle Keys already = 5 fewer to make).
+     */
+    public static List<PlanRow> rows(Plan plan) {
+        Map<String, Integer> counts = new HashMap<>(Sky2MStorageSearch.storedItemCounts());
+        Set<String> seen = new HashSet<>();
+        for (Node root : plan.roots) addSacks(root, counts, seen);
+        Tracker tracker = new Tracker(counts);
+        List<PlanRow> out = new ArrayList<>();
+        for (Node root : plan.roots) {
+            List<Row> rows = new ArrayList<>();
+            evaluate(root, null, 0, tracker, "", false, rows);
+            for (Row r : rows) {
+                out.add(new PlanRow(r.id(), depth(r.prefix()), r.available() + r.throughParents(), r.needed() + r.throughParents(), r.leaf()));
+            }
+        }
+        return out;
+    }
+
     /** SkyOcean's CraftHelperContext.toState plus TreeFormatter, producing display rows depth first. */
     private static State evaluate(Node node, State parent, int parentRequired, Tracker tracker, String prefix, boolean root, List<Row> out) {
         int required = node.required;

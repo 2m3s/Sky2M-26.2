@@ -183,6 +183,16 @@ public final class Sky2MRecipeCommand {
         return input.matches("[A-Za-z0-9_:.\\-]+") ? input.toUpperCase(Locale.ROOT) : null;
     }
 
+    /** The id of the item called {@code input} (its name or id, any case), or null when there's no such item. */
+    public static String knownItem(String input) {
+        String normalized = input.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
+        synchronized (ITEMS) {
+            for (ItemEntry item : ITEMS) if (item.name().equalsIgnoreCase(input.trim())) return item.id();
+            for (ItemEntry item : ITEMS) if (item.id().equalsIgnoreCase(normalized)) return item.id();
+        }
+        return null;
+    }
+
     /** Every SkyBlock item as {id, name}, for search suggestions. */
     public static java.util.List<String[]> items() {
         synchronized (ITEMS) {
