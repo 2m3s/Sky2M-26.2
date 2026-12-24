@@ -32,7 +32,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Mythological mob health, ported from SBO's DianaMobDetect (https://github.com/SkyblockOverhaul/SBO, Apache-2.0): the

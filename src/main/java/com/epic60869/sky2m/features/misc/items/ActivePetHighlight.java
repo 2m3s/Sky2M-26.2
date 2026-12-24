@@ -22,7 +22,6 @@ import net.minecraft.world.item.component.ItemLore;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Highlights your summoned pet in the Pets menu. The pet's petInfo data says {@code "active":true}, and its lore

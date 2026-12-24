@@ -29,7 +29,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Trophy fish progress: counts each trophy fish you catch by tier (Bronze, Silver, Gold, Diamond), read from Hypixel's

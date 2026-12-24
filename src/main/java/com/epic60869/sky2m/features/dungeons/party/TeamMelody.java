@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Team Melody HUD, from Killer560's Mod (MIT, https://github.com/Killer560-OG/killer560s-mod, melody/): during F7/M7

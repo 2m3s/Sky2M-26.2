@@ -2,16 +2,13 @@ package com.epic60869.sky2m.sim;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.util.Compat;
-import com.epic60869.sky2m.features.core.Sky2MHuds;
 import com.epic60869.sky2m.sim.livemap.LiveMapFeature;
 import com.epic60869.sky2m.sim.roomsim.SimMenuScreen;
-import com.epic60869.sky2m.sim.roomsim.SimState;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.TitleScreen;

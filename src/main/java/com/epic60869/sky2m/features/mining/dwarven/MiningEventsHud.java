@@ -31,7 +31,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Mining events display and notifications, after SkyHanni's MiningEventTracker / MiningEventDisplay / MiningNotifications

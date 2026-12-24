@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's solo class message filter (ChatFilter, "Solo Class" and "Solo Class Stats") and Milestones Display

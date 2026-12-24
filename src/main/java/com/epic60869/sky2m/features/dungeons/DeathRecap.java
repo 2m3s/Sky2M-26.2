@@ -15,7 +15,6 @@ import net.minecraft.world.entity.player.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Dungeons > Death Tracker > Death Recap: records each death of the run from Hypixel's " ☠ Name was killed by X and became

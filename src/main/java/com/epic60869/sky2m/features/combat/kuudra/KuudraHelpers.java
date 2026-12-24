@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Kuudra's in-world and HUD helpers, ported from Odin's Nether module (BSD-3-Clause, https://github.com/odtheking/Odin):

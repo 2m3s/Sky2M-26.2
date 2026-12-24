@@ -48,7 +48,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Fishing tools ported from SkyHanni (hannibal002/SkyHanni, LGPL-2.1): Totem of Corruption overlay and range

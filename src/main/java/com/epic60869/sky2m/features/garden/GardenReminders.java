@@ -14,7 +14,6 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Composter reminder (SkyHanni's composter notifications: the Garden tab list Composter widget). The Safari ticket

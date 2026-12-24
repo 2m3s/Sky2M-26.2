@@ -14,7 +14,6 @@ import com.epic60869.sky2m.sim.livemap.DungeonLayout;
 import com.epic60869.sky2m.sim.roomdatabase.RoomDatabase;
 import com.epic60869.sky2m.sim.roomdatabase.RoomEntry;
 import com.epic60869.sky2m.sim.secrets.DungeonState;
-import com.epic60869.sky2m.sim.util.ModChat;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;

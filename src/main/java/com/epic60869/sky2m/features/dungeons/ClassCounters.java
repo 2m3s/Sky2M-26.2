@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Dungeons > Archer & Tank Counters: arrows you shot this run (each arrow entity Hypixel spawns with you as its owner,

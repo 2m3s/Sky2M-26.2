@@ -27,7 +27,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Dungeons > Party Finder, from SkyHanni's DungeonFinderFeatures (LGPL-2.1): in the Party Finder, groups get a coloured

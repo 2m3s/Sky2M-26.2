@@ -12,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * Trade value overlay: in a trade window, the Estimated Item Value of what you offer (the left four columns) and

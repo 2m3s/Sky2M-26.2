@@ -29,7 +29,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Pest highlight, in the Garden only: pests (an invisible Silverfish or Bat under a "Beetle" name line)

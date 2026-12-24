@@ -9,7 +9,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 
-import java.util.regex.Pattern;
 
 /**
  * Live answers in the chat box: while you type {@code /s2 calc 8*9}, or just {@code 8*9}, "= 72" shows after the text,

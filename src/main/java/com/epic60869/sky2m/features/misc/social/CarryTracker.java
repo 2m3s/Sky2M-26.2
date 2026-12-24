@@ -40,7 +40,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Misc > Carry Tracker (/s2 carry): who you're carrying, how many are done and what they owe. A dungeon carry counts

@@ -31,7 +31,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Dungeon Run Summary and History, like Killer560's Mod's (MIT, https://github.com/Killer560-OG/killer560s-mod,

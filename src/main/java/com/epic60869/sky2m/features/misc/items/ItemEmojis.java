@@ -41,7 +41,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Hypixel item emojis in every chat (all, party, guild, private and Sky2M chat), like the SkyHelper Discord: ":summoning_eye:" shows the Summoning Eye's icon.

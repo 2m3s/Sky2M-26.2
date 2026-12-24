@@ -35,7 +35,6 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Dungeons > Boss Phases: one HUD for the F1-F7/M1-M7 boss fights with the current phase and its running time, the

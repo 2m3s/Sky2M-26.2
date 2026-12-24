@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Style;
 
 import java.util.Optional;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Chat > Clickable Names: the sender's name on player chat messages (all, party, guild, officer, co-op and private)

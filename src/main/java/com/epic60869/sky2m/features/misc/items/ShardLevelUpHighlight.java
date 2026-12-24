@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Highlights attribute shards you own enough of to level up (or unlock). In the Hunting Box each shard says both how

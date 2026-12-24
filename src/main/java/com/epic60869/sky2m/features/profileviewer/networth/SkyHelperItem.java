@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
  * One SkyBlock item's networth, ported from SkyHelper-Networth (MIT, https://github.com/Altpapier/SkyHelper-Networth,

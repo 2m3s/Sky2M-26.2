@@ -21,7 +21,6 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Combat > Boss Damage Indicator, modelled on SkyHanni's damage indicator

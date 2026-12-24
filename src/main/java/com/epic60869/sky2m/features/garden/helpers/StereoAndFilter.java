@@ -22,7 +22,6 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Stereo Harmony display (SkyHanni's StereoHarmonyDisplay and VinylType, LGPL-2.1,

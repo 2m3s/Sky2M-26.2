@@ -29,7 +29,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Dungeons > Death Tracker: each death of the run from Hypixel's " ☠ Name was killed by X and became a ghost." lines,

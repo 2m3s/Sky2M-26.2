@@ -34,7 +34,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Other Sky2M players: /s2 who (a screen, or a chat list), your presence (area, server and AFK, sent when they

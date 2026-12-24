@@ -46,7 +46,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Chest Spending History: every dungeon reward chest you open (the Wood to Bedrock chests at the end of a run, or the

@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Player notes: /s2 note <player> <text> ("good M7 tank", "scammer"), shown in chat when that player joins your party

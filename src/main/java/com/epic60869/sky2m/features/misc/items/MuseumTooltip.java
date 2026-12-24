@@ -31,7 +31,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Pattern;
 
 /**
  * Museum tooltip, following Skyblocker's MuseumTooltip and MuseumItemCache: shows whether an item is donated to

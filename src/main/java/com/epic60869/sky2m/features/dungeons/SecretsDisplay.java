@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyblockAddons' Secrets Display (https://github.com/BiscuitDevelopment/SkyblockAddons, MIT:

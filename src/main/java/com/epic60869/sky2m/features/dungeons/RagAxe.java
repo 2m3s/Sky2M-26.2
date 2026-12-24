@@ -32,7 +32,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Rag Axe timer, from Killer560's Mod (MIT, https://github.com/Killer560-OG/killer560s-mod, ragaxe/), whose cast

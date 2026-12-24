@@ -3,7 +3,6 @@ package com.epic60869.sky2m.features.misc.nick;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import java.util.List;
-import java.util.regex.Pattern;
 import com.epic60869.sky2m.social.Sky2MStaff;
 
 /**

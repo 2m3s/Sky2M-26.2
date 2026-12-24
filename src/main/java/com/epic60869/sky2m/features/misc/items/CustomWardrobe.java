@@ -35,7 +35,6 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Sky2M's Custom Wardrobe: the Wardrobe menu drawn as cards, each with you wearing that armour set, in a theme of your

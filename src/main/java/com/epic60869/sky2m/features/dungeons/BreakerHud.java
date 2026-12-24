@@ -18,7 +18,6 @@ import net.minecraft.world.item.component.ItemLore;
 
 import java.util.List;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Odin's Breaker Display (https://github.com/odtheking/Odin, BSD-3-Clause: features/impl/dungeon/BreakerDisplay.kt): the

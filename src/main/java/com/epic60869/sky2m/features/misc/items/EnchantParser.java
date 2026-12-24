@@ -31,7 +31,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's Enchant Parsing (features/misc/items/enchants, LGPL-2.1, itself modified from SkyblockAddons): colours

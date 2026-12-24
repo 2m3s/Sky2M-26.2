@@ -20,7 +20,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.config.Sky2MConfigCode;

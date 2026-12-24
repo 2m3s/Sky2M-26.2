@@ -26,7 +26,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's Stash Compact (features/chat/StashCompact, LGPL-2.1): Hypixel's five-line "You have 226 materials stashed

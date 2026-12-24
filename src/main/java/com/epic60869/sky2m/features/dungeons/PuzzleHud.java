@@ -27,7 +27,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Odin's Puzzle HUD (https://github.com/odtheking/Odin, BSD-3-Clause: features/impl/dungeon/PuzzleHud.kt and the tab

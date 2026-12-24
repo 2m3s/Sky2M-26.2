@@ -4,7 +4,6 @@ import com.epic60869.sky2m.features.core.RepoPattern;
 
 import java.util.List;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.jspecify.annotations.Nullable;
 

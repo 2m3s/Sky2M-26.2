@@ -31,7 +31,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 /**
  * Blood camp helpers, following Odin's BloodCamp (https://github.com/odtheking/Odin, BSD-3-Clause):

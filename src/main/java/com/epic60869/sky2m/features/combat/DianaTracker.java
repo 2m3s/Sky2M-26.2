@@ -44,7 +44,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Diana mob and drop tracker. The mob side is SkyHanni's MythologicalCreatureTracker (https://github.com/hannibal002/SkyHanni,

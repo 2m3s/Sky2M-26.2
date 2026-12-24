@@ -2,7 +2,6 @@ package com.epic60869.sky2m.sim.roomsim;
 
 import com.epic60869.sky2m.sim.util.SimItemIds;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;

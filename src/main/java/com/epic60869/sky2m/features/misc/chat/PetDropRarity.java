@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Pet Rarity in chat, like SkyHanni's RareDropMessages pet rarity (hannibal002/SkyHanni, LGPL-2.1): Hypixel shows a

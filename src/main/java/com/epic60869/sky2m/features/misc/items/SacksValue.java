@@ -32,7 +32,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Sacks Value: what everything in your sacks is worth ("3.8M-5.9M in sacks (212,543 items)"), like the value line of

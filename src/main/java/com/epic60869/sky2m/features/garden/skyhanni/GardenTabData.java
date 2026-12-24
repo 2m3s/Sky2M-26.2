@@ -6,7 +6,6 @@ import com.epic60869.sky2m.features.misc.Sky2MTabWidgetManager;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
 import com.epic60869.sky2m.sim.util.TabText;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 
 import java.util.ArrayList;

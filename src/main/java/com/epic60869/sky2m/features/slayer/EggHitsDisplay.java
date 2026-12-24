@@ -15,7 +15,6 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * Slayers > Egg Hits Display, ported from NoFrills' EggHitsDisplay (https://github.com/WhatYouThing/NoFrills,

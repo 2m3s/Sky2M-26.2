@@ -23,7 +23,6 @@ import net.minecraft.world.entity.player.Player;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
  * Misc > Visual Tweaks: client-side rendering options. Fullbright (ambient light or gamma), fog distance, hiding

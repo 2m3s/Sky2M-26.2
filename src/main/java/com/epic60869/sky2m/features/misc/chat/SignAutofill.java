@@ -18,7 +18,6 @@ import net.minecraft.world.item.component.ItemLore;
 
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Misc > Inventory & Storage > Sign Autofill. When Hypixel opens a number sign from a Bazaar or Auction House menu,

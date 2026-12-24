@@ -14,7 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Bits: a chat line with the bits you gain (read from the scoreboard's Bits line), and in the Community Shop how many

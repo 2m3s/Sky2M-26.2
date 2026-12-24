@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * RNG meter value: in a slayer (or dungeon) RNG Meter menu, adds each drop's price and how many coins one point of

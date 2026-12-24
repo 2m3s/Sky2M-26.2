@@ -48,7 +48,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Dungeons > M7 Dragons and Relics: the Master Mode floor 7 dragon phase.

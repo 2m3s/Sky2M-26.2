@@ -31,7 +31,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Queue;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Outbid and filled-order alerts, using the Bazaar Utils-style watched-order flow. */
 public final class BazaarNotifications {

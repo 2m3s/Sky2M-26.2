@@ -31,7 +31,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Glacite Mineshaft helpers, ported from SkyHanni's glacitemineshaft package (hannibal002/SkyHanni, LGPL-2.1):

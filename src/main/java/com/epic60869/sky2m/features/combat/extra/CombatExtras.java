@@ -21,7 +21,6 @@ import java.nio.file.Path;
 import java.util.Base64;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Combat extras: boss damage indicator, Vampire Slayer, Ashfang, Ghost counter, End dragon and Ender Node trackers and

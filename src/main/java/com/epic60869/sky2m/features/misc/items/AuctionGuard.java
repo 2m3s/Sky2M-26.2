@@ -19,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Misc > Inventory & Storage > Auction Price Guard. In "Create BIN Auction" / "Confirm BIN Auction", clicking Create or

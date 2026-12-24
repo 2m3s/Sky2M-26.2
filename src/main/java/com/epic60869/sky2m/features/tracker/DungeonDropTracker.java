@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * /s2 tracker: every dungeon chest you open from the moment the tracker is turned on, its loot counted per item with

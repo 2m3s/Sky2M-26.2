@@ -16,7 +16,6 @@ import net.minecraft.network.chat.MutableComponent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Dungeons > Floor 7 > Terminal Progress: who did each terminal, lever and device in P3, from Hypixel's

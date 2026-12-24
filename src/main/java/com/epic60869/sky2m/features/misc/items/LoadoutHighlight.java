@@ -16,7 +16,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's loadout highlighting (https://github.com/hannibal002/SkyHanni, LGPL-2.1: LoadoutApi,

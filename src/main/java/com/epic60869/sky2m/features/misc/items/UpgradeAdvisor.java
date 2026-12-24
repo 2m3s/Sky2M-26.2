@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.ToDoubleFunction;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * /s2 upgrades: what your worn armour and held weapon are still missing, read from the items' data, priced at bazaar

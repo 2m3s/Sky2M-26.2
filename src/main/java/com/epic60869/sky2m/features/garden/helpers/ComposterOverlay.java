@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Composter overlay, from SkyHanni's ComposterOverlay and ComposterApi (LGPL-2.1,

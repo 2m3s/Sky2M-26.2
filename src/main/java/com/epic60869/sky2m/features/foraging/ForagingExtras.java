@@ -17,7 +17,6 @@ import com.google.gson.JsonParser;
 import com.google.gson.annotations.Expose;
 import com.mojang.brigadier.Command;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean;
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorColour;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -52,7 +51,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Foraging extras ported from SkyHanni (hannibal002/SkyHanni, LGPL-2.1): Foraging Tracker (trees felled, tree gift

@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Anita's shop helpers from SkyHanni (LGPL-2.1, https://github.com/hannibal002/SkyHanni): AnitaExtraFarmingFortune

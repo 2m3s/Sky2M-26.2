@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Slayer XP HUD: this session's bosses per hour and Slayer XP per hour, and the XP to your next slayer level with about

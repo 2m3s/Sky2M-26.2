@@ -18,7 +18,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Dwarven Mines NPC solvers, ported from Skyblocker's Fetchur and Puzzler solvers (SkyblockerMod/Skyblocker, LGPL-3.0;

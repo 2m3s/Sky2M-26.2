@@ -19,7 +19,6 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Heart of the Mountain / Heart of the Forest overlays, after SkyHanni's HotxFeatures and PowderPerHotmPerk

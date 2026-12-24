@@ -36,7 +36,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
  * NoFrills' Dungeon Chest Value and Croesus Solver (features/dungeons, BSD-3-Clause), for dungeon reward chests:

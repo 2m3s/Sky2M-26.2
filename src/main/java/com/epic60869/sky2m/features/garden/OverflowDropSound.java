@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 
-import java.util.regex.Pattern;
 
 /**
  * Mutes the nether portal sound Hypixel plays with "OVERFLOW! Your Euclid's Wheat Sickle Mk. III has just dropped a

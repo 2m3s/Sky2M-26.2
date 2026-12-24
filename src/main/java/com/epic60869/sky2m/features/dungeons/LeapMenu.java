@@ -26,7 +26,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Replaces the Spirit Leap / Infinileap menu with four boxes, one per teammate, placed and coloured by class.

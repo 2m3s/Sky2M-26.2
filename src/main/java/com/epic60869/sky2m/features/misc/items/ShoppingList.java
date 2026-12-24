@@ -28,7 +28,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * A shopping list of what you still want to get: /s2 shopping add &lt;item&gt; [amount], /s2 shopping lists everything

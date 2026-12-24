@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Pickaxe ability cooldown HUD (Mining Speed Boost, Pickobulus, ...), read from Hypixel's "Pickaxe Ability" tab list

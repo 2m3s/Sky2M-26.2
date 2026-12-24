@@ -22,7 +22,6 @@ import net.minecraft.world.item.component.ItemLore;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyblockAddons' drill fuel display (https://github.com/BiscuitDevelopment/SkyblockAddons, MIT): the current fuel is

@@ -22,7 +22,6 @@ import com.epic60869.sky2m.features.core.Sky2MWorldRender;
 import com.epic60869.sky2m.features.core.SkyHanniRepo;
 import com.epic60869.sky2m.features.misc.items.SackTracker;
 import com.epic60869.sky2m.features.sbc.SbcItems;
-import com.epic60869.sky2m.sb.mixins.accessors.AbstractContainerScreenAccessor;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

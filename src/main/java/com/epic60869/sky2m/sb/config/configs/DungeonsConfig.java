@@ -3,7 +3,6 @@ package com.epic60869.sky2m.sb.config.configs;
 import java.awt.Color;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.resources.language.I18n;
 
 import com.epic60869.sky2m.sb.skyblock.dungeon.DungeonMapLabels;
 import com.epic60869.sky2m.sb.utils.waypoint.Waypoint;

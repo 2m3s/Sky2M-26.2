@@ -36,7 +36,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's Croesus Chest Tracker (features/dungeon/CroesusChestTracker, https://github.com/hannibal002/SkyHanni,

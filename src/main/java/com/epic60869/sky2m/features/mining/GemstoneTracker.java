@@ -36,7 +36,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Mining > Gemstone Tracker: gemstones you mine in the Crystal Hollows, Dwarven Mines (Glacite Tunnels) and

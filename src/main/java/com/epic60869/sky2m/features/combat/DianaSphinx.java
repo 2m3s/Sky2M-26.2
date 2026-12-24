@@ -24,7 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Sphinx solver, ported from SkyBlock Overhaul (https://github.com/SkyblockOverhaul/SBO, Apache-2.0): SphinxSolver,

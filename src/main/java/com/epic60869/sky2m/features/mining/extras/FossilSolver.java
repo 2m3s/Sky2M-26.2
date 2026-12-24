@@ -28,7 +28,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Fossil Excavator solver, a port of SkyHanni's FossilSolver and FossilSolverDisplay (hannibal002/SkyHanni,

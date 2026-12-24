@@ -25,7 +25,6 @@ import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
  * Sky2M chat rooms and the local mute list. Rooms are private chats on the Sky2M server: /s2c join <room> (creates it if

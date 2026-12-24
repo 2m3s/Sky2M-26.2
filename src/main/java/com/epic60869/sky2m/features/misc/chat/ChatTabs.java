@@ -18,7 +18,6 @@ import net.minecraft.network.chat.MutableComponent;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * Chat > Chat Tabs, Search & Timestamps. The tabs and the search use the chat's own visible-message filter, so the

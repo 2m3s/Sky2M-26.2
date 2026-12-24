@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * What the current slayer quest cost, as SkyHanni's SlayerProfitTracker works it out: what the purse actually went down

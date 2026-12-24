@@ -37,7 +37,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Floor 7 device solvers, ported from Odin's SimonSays, ArrowAlign and ArrowsDevice

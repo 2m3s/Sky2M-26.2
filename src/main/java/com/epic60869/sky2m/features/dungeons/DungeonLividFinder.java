@@ -37,7 +37,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's Livid Finder (https://github.com/hannibal002/SkyHanni, LGPL-2.1: features/dungeon/DungeonLividFinder.kt).

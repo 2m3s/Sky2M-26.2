@@ -18,7 +18,6 @@ import net.minecraft.world.item.component.ItemLore;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Your auctions in Manage Auctions: sold ones green and expired ones red, and optionally a BIN priced above the item's

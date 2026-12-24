@@ -16,7 +16,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Glacite cold helpers. The cold overlay is SkyHanni's ColdOverlay (hannibal002/SkyHanni, LGPL-2.1): the powder snow

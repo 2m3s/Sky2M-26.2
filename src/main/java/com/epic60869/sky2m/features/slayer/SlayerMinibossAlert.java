@@ -9,7 +9,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Slayer miniboss alert: a title and a ding when one of your slayer minibosses spawns. Hypixel says so in chat

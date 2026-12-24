@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Compact Tab List, ported from SkyHanni's compact tab list (https://github.com/hannibal002/SkyHanni, LGPL-2.1,

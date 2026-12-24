@@ -36,7 +36,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's Bestiary Data overlay (https://github.com/hannibal002/SkyHanni, LGPL-2.1: BestiaryData, BestiaryApi,

@@ -25,7 +25,6 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Price Paid tooltip, like NoFrills': when you confirm an auction purchase, Sky2M remembers what you paid for that

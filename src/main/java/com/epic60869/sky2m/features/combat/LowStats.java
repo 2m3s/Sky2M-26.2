@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * GUI > Low Health & Mana: reads "1234/5000❤" and "300/1000✎ Mana" from the action bar and warns once when either

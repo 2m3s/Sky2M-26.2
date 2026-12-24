@@ -29,7 +29,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Item Notification, SkyOcean's Sack Notification as a HUD: when an item on your list goes into your sacks ("[Sacks]"

@@ -7,7 +7,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import com.epic60869.sky2m.config.Sky2MConfig;
 
 /**

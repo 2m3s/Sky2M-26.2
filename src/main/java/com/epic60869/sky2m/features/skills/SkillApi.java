@@ -39,7 +39,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's SkillApi and SkillUtil (https://github.com/hannibal002/SkyHanni, LGPL-2.1): reads skill XP from the

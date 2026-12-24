@@ -45,7 +45,6 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Misc > Keep Terrain Loaded, ported from Skysoft's KeepTerrainLoaded (https://github.com/Akinsoft/Skysoft,

@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Chocolate Factory helpers: SkyHanni's stats display, the best upgrade to buy, the Time Tower and the Stray Rabbit timer. Ported from

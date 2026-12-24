@@ -49,7 +49,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Fishing, ported from Feesh (https://github.com/Sleepy-Panda/Feesh, Apache-2.0): alerts when you or your party catch

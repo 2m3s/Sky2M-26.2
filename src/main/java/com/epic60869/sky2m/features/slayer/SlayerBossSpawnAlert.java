@@ -20,7 +20,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Boss spawn alert: a title and a loud sound when your slayer boss spawns, so it isn't missed on AFK-ish runs. The

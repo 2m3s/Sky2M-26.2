@@ -9,7 +9,6 @@ import com.epic60869.sky2m.features.sbc.SbcItems;
 import net.minecraft.client.Minecraft;
 
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's SkyBlock XP in Chat (features/chat/SkyblockXPInChat.kt and data/ActionBarStatsData.kt, LGPL-2.1:

@@ -2,7 +2,6 @@ package com.epic60869.sky2m.features.misc;
 
 import com.epic60869.sky2m.features.core.RepoPattern;
 
-import com.epic60869.sky2m.mixin.player.Sky2MPlayerTabOverlayAccessor;
 import com.epic60869.sky2m.sb.utils.Location;
 import com.epic60869.sky2m.sb.utils.Utils;
 

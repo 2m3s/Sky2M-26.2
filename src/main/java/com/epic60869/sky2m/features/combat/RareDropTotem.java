@@ -15,7 +15,6 @@ import net.minecraft.world.item.Items;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * RNG drop totem animation, ported from Skyblocker's RareDropSpecialEffects and SpecialEffects: when a big RNG drop

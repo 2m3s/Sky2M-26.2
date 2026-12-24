@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Combat > Armor Stack Display, after SkyHanni's: the stacks of Crimson (Dominus ᝐ), Terror (Hydra Strike ⁑),

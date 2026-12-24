@@ -37,7 +37,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Party Dungeon Data, from Killer560's Mod (MIT, https://github.com/Killer560-OG/killer560s-mod, partydata/ and

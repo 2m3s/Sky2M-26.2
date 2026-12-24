@@ -17,7 +17,6 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * The Great Spook: the Primal Fear timer, the answer to the math Primal Fear, and the Trick or Treat and Party Chest

@@ -14,7 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * More slot stack-size labels, after SkyHanni's item number overlays (https://github.com/hannibal002/SkyHanni,

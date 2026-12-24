@@ -11,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.world.inventory.ContainerInput;
 
-import java.util.regex.Pattern;
 
 /** Configurable hotkeys for armor sets and loadouts on their open pages. */
 public final class WardrobeHotkeys {

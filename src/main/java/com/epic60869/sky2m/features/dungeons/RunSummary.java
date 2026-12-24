@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
  * Dungeons > Run Recap > Run Summary: builds a summary of the run that just ended from its Run History record

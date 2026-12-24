@@ -49,7 +49,6 @@ import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Collection tracker, like SkyHanni's farming weight display but for every collection: whatever you're gathering

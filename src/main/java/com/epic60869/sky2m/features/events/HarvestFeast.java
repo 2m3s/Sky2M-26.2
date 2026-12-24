@@ -31,7 +31,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Harvest Feast crop rotation, like SkyHanni's HarvestFeastManager (https://github.com/hannibal002/SkyHanni, LGPL-2.1):

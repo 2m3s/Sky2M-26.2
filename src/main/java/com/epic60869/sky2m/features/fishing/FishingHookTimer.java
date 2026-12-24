@@ -24,7 +24,6 @@ import net.minecraft.world.item.FishingRodItem;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's Fishing Bobber Timer (how long your bobber has been out, from the cast or from when it lands in the

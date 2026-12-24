@@ -28,7 +28,6 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Dungeons > Catacombs Calculator (/s2 catacalc [level] [floor or XP]): runs of a floor until a Catacombs level, from

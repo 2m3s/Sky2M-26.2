@@ -14,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * /s2 timer: a countdown or a stopwatch, set up in {@link TimerScreen}. Its HUD only shows while one is on (place it in

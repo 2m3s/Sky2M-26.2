@@ -11,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 /**
  * Which slayer the place you're standing in is for, ported from SkyHanni's SlayerApi.checkTypeForCurrentArea: the

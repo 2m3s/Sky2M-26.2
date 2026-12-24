@@ -17,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SkyHanni's Dungeon Creation Cooldown (https://github.com/hannibal002/SkyHanni, LGPL-2.1): Hypixel doesn't let you

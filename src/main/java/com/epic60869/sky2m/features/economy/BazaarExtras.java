@@ -22,7 +22,6 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Bazaar extras: the best way to sell the item on a product page (instant sell or sell offer after the 1.25% tax),

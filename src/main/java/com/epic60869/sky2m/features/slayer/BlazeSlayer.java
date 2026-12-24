@@ -33,7 +33,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Inferno Demonlord helpers, ported from SkyHanni (https://github.com/hannibal002/SkyHanni, LGPL-2.1):

@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Slayer boss phase display: your boss's health (or hits while Voidgloom's shield is up) from its nametag, in a HUD,

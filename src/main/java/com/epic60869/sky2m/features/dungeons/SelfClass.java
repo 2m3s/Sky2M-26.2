@@ -15,7 +15,6 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Your own dungeon class. Read from any tab list row with your name and "(Class Level)", falling back to

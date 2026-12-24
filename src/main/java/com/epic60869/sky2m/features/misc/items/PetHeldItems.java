@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * What each of your pets is holding, for the pet HUD. Hypixel's tab list doesn't say, so like SkyHanni it is

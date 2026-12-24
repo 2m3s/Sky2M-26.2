@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import com.epic60869.sky2m.mixin.player.Sky2MPlayerTabOverlayAccessor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.ARGB;
