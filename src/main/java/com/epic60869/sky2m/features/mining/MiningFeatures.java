@@ -48,7 +48,7 @@ public final class MiningFeatures {
 
     // Crystal Hollows playable area in world coordinates.
     private static final double MIN = 202, MAX = 824;
-    private static final int MAP_SIZE = 128;
+    private static final int MAP_SIZE = 150;
 
     private static final Map<String, double[]> FOUND_STRUCTURES = new LinkedHashMap<>();
     private static final Deque<long[]> COLD_SAMPLES = new ArrayDeque<>();
@@ -162,16 +162,37 @@ public final class MiningFeatures {
             kv("Freeze in: ", freeze));
     }
 
+    /** Which way to turn to face a place dx/dz blocks away, as one of eight arrows (up = straight ahead). */
+    public static String mapArrow(double dx, double dz, float yaw) {
+        double bearing = Math.toDegrees(Math.atan2(-dx, dz)); // Minecraft yaw of the direction to the place
+        double relative = ((bearing - yaw) % 360 + 540) % 360 - 180;
+        String[] arrows = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+        return arrows[Math.floorMod(Math.round(relative / 45.0), 8)];
+    }
+
     /**
      * Top-down Crystal Hollows map: the four zones, the nucleus, you, and every structure and NPC found this lobby: the
      * ones you walked into, plus what the Crystal Hollows waypoints know (Wishing Compass, chat coordinates, NPCs).
      */
     private static final class CrystalHollowsMap implements Sky2MHuds.CustomHud {
+        private static final int LIST_MAX = 8, LINE = 10;
+        /** The markers drawn this frame (Sky2M Personal can hide some), for the place list under the map. */
+        private static final List<Marker> SHOWN = new java.util.ArrayList<>();
+        /** Label boxes placed this frame, so names don't print over each other. */
+        private static final List<int[]> PLACED = new java.util.ArrayList<>();
+        private static int listLines;
+
         @Override
         public int width() { return MAP_SIZE; }
 
         @Override
-        public int height() { return MAP_SIZE; }
+        public int height() {
+            return MAP_SIZE + (listOn() && listLines > 0 ? 2 + listLines * LINE : 0);
+        }
+
+        private static boolean listOn() {
+            return config() != null && config().crystalHollowsMapList;
+        }
 
         @Override
         public boolean visible() {
@@ -181,24 +202,85 @@ public final class MiningFeatures {
         @Override
         public void render(GuiGraphicsExtractor g, boolean preview) {
             int half = MAP_SIZE / 2;
-            g.fill(0, 0, half, half, 0xC02E7D32);            // Jungle (north-west)
-            g.fill(half, 0, MAP_SIZE, half, 0xC000897B);     // Mithril Deposits (north-east)
-            g.fill(0, half, half, MAP_SIZE, 0xC0E65100);     // Goblin Holdout (south-west)
-            g.fill(half, half, MAP_SIZE, MAP_SIZE, 0xC05E35B1); // Precursor Remnants (south-east)
-            int nucleus = 12;
-            g.fill(half - nucleus, half - nucleus, half + nucleus, half + nucleus, 0xC0FDD835);
+            // Dark, muted zones so the markers and their names stand out on top.
+            g.fill(-1, -1, MAP_SIZE + 1, MAP_SIZE + 1, 0xE0000000);
+            g.fill(0, 0, half, half, 0xD0173D1A);            // Jungle (north-west)
+            g.fill(half, 0, MAP_SIZE, half, 0xD0003A33);     // Mithril Deposits (north-east)
+            g.fill(0, half, half, MAP_SIZE, 0xD05A2400);     // Goblin Holdout (south-west)
+            g.fill(half, half, MAP_SIZE, MAP_SIZE, 0xD0281656); // Precursor Remnants (south-east)
+            int nucleus = MAP_SIZE / 11;
+            g.fill(half - nucleus, half - nucleus, half + nucleus, half + nucleus, 0xD0665610);
             var font = Minecraft.getInstance().font;
+            zoneName(g, font, "Jungle", 2, half - 7);
+            zoneName(g, font, "Mithril", MAP_SIZE - 2 - (int) (font.width("Mithril") * 0.6f), half - 7);
+            zoneName(g, font, "Goblin", 2, half + 2);
+            zoneName(g, font, "Precursor", MAP_SIZE - 2 - (int) (font.width("Precursor") * 0.6f), half + 2);
+
+            SHOWN.clear();
+            PLACED.clear();
+            PLACED.add(new int[]{0, 0, font.width("Crystal Hollows") + 4, 11}); // the title
             for (Marker m : markers(font)) marker(g, font, m.name(), m.worldX(), m.worldZ(), m.colour());
 
             var player = Minecraft.getInstance().player;
             if (player != null && (!preview || Sky2MLocation.inCrystalHollows())) {
-                int x = toMap(player.getX());
-                int z = toMap(player.getZ());
-                int colour = player.getY() < 64 ? 0xFFFF5555 : 0xFF55FFFF; // red when down in the Magma Fields
-                g.fill(x - 2, z - 2, x + 2, z + 2, colour);
+                int colour = player.getY() < 64 ? 0xFFFF5555 : 0xFFFFFFFF; // red when down in the Magma Fields
+                playerArrow(g, toMap(player.getX()), toMap(player.getZ()), player.getYRot(), colour);
             }
             g.text(font, "Crystal Hollows", 2, 2, 0xFFFFFFFF, true);
+            if (listOn()) placeList(g, font, player, preview);
         }
+
+        private static void zoneName(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, String name, int x, int y) {
+            g.pose().pushMatrix();
+            g.pose().translate(x, y);
+            g.pose().scale(0.6f, 0.6f);
+            g.text(font, name, 0, 0, 0x80FFFFFF, false);
+            g.pose().popMatrix();
+        }
+
+        /** You, as an arrow pointing the way you face (like the dungeon map's heads). */
+        private static void playerArrow(GuiGraphicsExtractor g, int x, int z, float yaw, int colour) {
+            g.pose().pushMatrix();
+            g.pose().translate(x, z);
+            g.pose().rotate((float) Math.toRadians(yaw + 180f));
+            // Outline, then the arrow: rows getting wider from the tip (pointing up) to the base.
+            for (int pass = 0; pass < 2; pass++) {
+                int c = pass == 0 ? 0xFF000000 : colour;
+                int grow = pass == 0 ? 1 : 0;
+                for (int row = 0; row < 7; row++) {
+                    int w = row / 2 + 1;
+                    int y = row - 4;
+                    g.fill(-w - grow, y - grow, w + grow, y + 1 + grow, c);
+                }
+            }
+            g.pose().popMatrix();
+        }
+
+        /** The places drawn on the map, nearest first, with how far and which way they are. */
+        private static void placeList(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, net.minecraft.world.entity.player.Player player, boolean preview) {
+            List<Marker> places = new java.util.ArrayList<>(SHOWN);
+            if (places.isEmpty() && preview) {
+                places.add(new Marker("Mines of Divan", 340, 340, 0xFF55FF55));
+                places.add(new Marker("Jungle Temple", 300, 420, 0xFFAA00AA));
+            }
+            double px = player == null ? 513 : player.getX(), pz = player == null ? 513 : player.getZ();
+            float yaw = player == null ? 0 : player.getYRot();
+            places.sort(java.util.Comparator.comparingDouble(m -> Math.hypot(m.worldX() - px, m.worldZ() - pz)));
+            listLines = Math.min(LIST_MAX, places.size());
+            int y = MAP_SIZE + 2;
+            if (listLines > 0) g.fill(-1, MAP_SIZE + 1, MAP_SIZE + 1, MAP_SIZE + 2 + listLines * LINE, 0xA0000000);
+            for (int i = 0; i < listLines; i++) {
+                Marker m = places.get(i);
+                double dx = m.worldX() - px, dz = m.worldZ() - pz;
+                String right = Math.round(Math.hypot(dx, dz)) + "m " + mapArrow(dx, dz, yaw);
+                int rightWidth = font.width(right);
+                String name = font.plainSubstrByWidth(m.name(), MAP_SIZE - rightWidth - 8);
+                g.text(font, name, 2, y + 1, m.colour(), true);
+                g.text(font, right, MAP_SIZE - 2 - rightWidth, y + 1, 0xFFFFFF55, true);
+                y += LINE;
+            }
+        }
+
 
         /** A place on the map. */
         private record Marker(String name, double worldX, double worldZ, int colour) {}
@@ -242,19 +324,34 @@ public final class MiningFeatures {
         private static void marker(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, String label, double worldX, double worldZ, int colour) {
             int x = toMap(worldX);
             int z = toMap(worldZ);
-            g.fill(x - 2, z - 2, x + 2, z + 2, 0xFF000000);
-            g.fill(x - 1, z - 1, x + 1, z + 1, colour);
+            g.fill(x - 3, z - 3, x + 3, z + 3, 0xFF000000);
+            g.fill(x - 2, z - 2, x + 2, z + 2, colour);
+            SHOWN.add(new Marker(label, worldX, worldZ, colour));
             if (LABELS.size() > 256) LABELS.clear();
             Label text = LABELS.computeIfAbsent(label, l -> new Label(net.minecraft.network.chat.Component.literal(l).getVisualOrderText(), font.width(l)));
-            float scale = 0.6f;
-            float width = text.width() * scale;
-            float tx = x + 3 + width > MAP_SIZE ? x - 3 - width : x + 3;
-            float tz = Math.max(0, Math.min(MAP_SIZE - 6, z - 3));
+            float scale = 0.75f;
+            int width = Math.round(text.width() * scale) + 2;
+            int height = 8;
+            int tx = x + 4 + width > MAP_SIZE ? x - 4 - width : x + 4;
+            int tz = Math.max(0, Math.min(MAP_SIZE - height, z - height / 2));
+            // Move the name down (then up) past names already drawn, so close places stay readable.
+            int base = tz;
+            for (int step : new int[]{1, -1, 2, -2, 3, -3}) {
+                if (!overlaps(tx, tz, width, height)) break;
+                tz = Math.max(0, Math.min(MAP_SIZE - height, base + step * height));
+            }
+            PLACED.add(new int[]{tx, tz, tx + width, tz + height});
+            g.fill(tx, tz, tx + width, tz + height, 0xC0000000);
             g.pose().pushMatrix();
-            g.pose().translate(tx, tz);
+            g.pose().translate(tx + 1, tz + 1);
             g.pose().scale(scale, scale);
-            g.text(font, text.text(), 0, 0, colour, true);
+            g.text(font, text.text(), 0, 0, colour, false);
             g.pose().popMatrix();
+        }
+
+        private static boolean overlaps(int x, int y, int w, int h) {
+            for (int[] r : PLACED) if (x < r[2] && x + w > r[0] && y < r[3] && y + h > r[1]) return true;
+            return false;
         }
 
         private static int toMap(double coordinate) {
