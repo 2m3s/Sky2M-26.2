@@ -395,7 +395,11 @@ public class DungeonDropScreen extends Screen {
             }
         } else {
             entries.add(new Object[]{"All", null, ""});
-            if (parts.size() > 1) for (TrackerDrops.Part p : parts) entries.add(new Object[]{p.name(), p.name(), ""});
+            if (parts.size() > 1) for (TrackerDrops.Part p : parts) {
+                // Mining's Crystal Nucleus button shows how many bundles you picked up.
+                long runs = p.name().equals(TrackerDrops.NUCLEUS) ? com.epic60869.sky2m.features.mining.dwarven.NucleusTracker.runs() : 0;
+                entries.add(new Object[]{p.name(), p.name(), runs > 0 ? String.format(Locale.US, "%,d runs", runs) : ""});
+            }
         }
         if (part != null && entries.stream().noneMatch(e -> part.equals(e[1]))) part = null;
         return entries;

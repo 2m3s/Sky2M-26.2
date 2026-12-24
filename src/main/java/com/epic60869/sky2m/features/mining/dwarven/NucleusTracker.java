@@ -302,6 +302,18 @@ public final class NucleusTracker {
         return Sky2MLocation.strip(name).replaceAll("[^\\p{Alnum}()' ]", "").trim().toLowerCase(Locale.ROOT);
     }
 
+    /** Every bundle's loot picked up so far (all time, HOTM Exp left out), for /s2 tracker's Mining tab. */
+    public static Map<String, Long> allLoot() {
+        Map<String, Long> out = new LinkedHashMap<>(data.loot);
+        out.remove(HOTM_EXP);
+        return out;
+    }
+
+    /** How many bundles have been picked up, all time. */
+    public static long runs() {
+        return data.runs;
+    }
+
     /** The item id of a loot line's name ("Enchanted Book (Fortune IV)" is FORTUNE;4), or null. Public for the game tests. */
     public static String itemId(String name) {
         // The item list lookup goes through every item: remember each name's answer (a miss is tried again later,

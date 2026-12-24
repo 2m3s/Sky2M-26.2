@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Add a Crystal Nucleus button to /s2 tracker's Mining tab with every Crystal Nucleus bundle's loot you picked up and how many runs; All shows it with the rest of Mining.
 - Add a Nucleus tab to /s2 session with the day's Crystal Nucleus runs, loot (rarest first) and profit, counted apart from Mining.
 - Let Sky2M Personal show scanner waypoints on the Crystal Hollows map.
 - Add a Cards menu style (GUI > Menu Style, on by default; Classic is the old look): /s2 session, /s2 tracker, /s2 portfolio, /s2 hour and /s2 chesthistory are drawn with a top bar, tabs, stat tiles, a smooth donut chart of where the profit or value came from, and cards for the lists. Their Copy button copies a picture of the menu to paste into Discord (Shift-click in /s2 session copies it as text).

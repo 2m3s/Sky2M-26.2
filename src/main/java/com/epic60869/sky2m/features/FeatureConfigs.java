@@ -4241,7 +4241,7 @@ public final class FeatureConfigs {
     /** /s2 tracker, /s2 hour and /s2 rnglist (from the Sky2M Personal add-on). */
     public static final class Trackers {
         @Expose
-        @ConfigOption(name = "Drop Tracker", desc = "/s2 tracker: tabs for Dungeons (the loot of every dungeon chest you open from when this is on, with what the chests cost and your profit), Slayer, Fishing, Diana, Mining, Farming and Foraging (from Sky2M's trackers). Most expensive first, RNG drops only or everything, with a search bar. /s2 tracker reset clears the Dungeons tab (asks in chat). Dungeons needs Chest History on.")
+        @ConfigOption(name = "Drop Tracker", desc = "/s2 tracker: tabs for Dungeons (the loot of every dungeon chest you open from when this is on, with what the chests cost and your profit), Slayer, Fishing, Diana, Mining (with a Crystal Nucleus button for the Run Tracker's loot), Farming and Foraging (from Sky2M's trackers). Most expensive first, RNG drops only or everything, with a search bar. /s2 tracker reset clears the Dungeons tab (asks in chat). Dungeons needs Chest History on.")
         @ConfigEditorBoolean
         public boolean dropTracker = true;
 

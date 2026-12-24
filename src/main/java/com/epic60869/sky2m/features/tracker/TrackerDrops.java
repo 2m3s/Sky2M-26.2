@@ -29,8 +29,18 @@ public final class TrackerDrops {
     private static final String[][] SLAYERS = {{"Revenant Horror", "ZOMBIE"}, {"Tarantula Broodfather", "SPIDER"},
         {"Sven Packmaster", "WOLF"}, {"Voidgloom Seraph", "ENDERMAN"}, {"Inferno Demonlord", "BLAZE"}, {"Riftstalker Bloodfiend", "VAMPIRE"}};
 
-    /** One part of a category: its name and what was counted, id (or name) -> how many. */
-    public record Part(String name, Map<String, Long> counts) {}
+    /** Mining's second part: the Crystal Nucleus bundles you picked up (the Run Tracker's loot). */
+    public static final String NUCLEUS = "Crystal Nucleus";
+
+    /**
+     * One part of a category: its name and what was counted, id (or name) -> how many. {@code names} gives a key its
+     * shown name when the tracker kept its own (a key that is its own name there has no price id).
+     */
+    public record Part(String name, Map<String, Long> counts, Map<String, String> names) {
+        public Part(String name, Map<String, Long> counts) {
+            this(name, counts, Map.of());
+        }
+    }
 
     private TrackerDrops() {}
 
@@ -54,7 +64,26 @@ public final class TrackerDrops {
             return out;
         }
         out.add(new Part(category, counts(child(child(child(profit, category.toUpperCase(Locale.ROOT)), "total"), "items"))));
+        if (category.equals("Mining")) {
+            Part nucleus = nucleusPart();
+            if (nucleus != null) out.add(nucleus);
+        }
         return out;
+    }
+
+    /** The Crystal Nucleus Run Tracker's loot (all time) as a part, keyed by item id where it has one; null when there's none. */
+    private static Part nucleusPart() {
+        Map<String, Long> loot = com.epic60869.sky2m.features.mining.dwarven.NucleusTracker.allLoot();
+        if (loot.isEmpty()) return null;
+        Map<String, Long> counts = new LinkedHashMap<>();
+        Map<String, String> names = new LinkedHashMap<>();
+        for (Map.Entry<String, Long> e : loot.entrySet()) {
+            String id = com.epic60869.sky2m.features.mining.dwarven.NucleusTracker.itemId(e.getKey());
+            String key = id == null ? e.getKey() : id;
+            counts.merge(key, e.getValue(), Long::sum);
+            names.putIfAbsent(key, e.getKey());
+        }
+        return new Part(NUCLEUS, counts, names);
     }
 
     /**
@@ -63,11 +92,13 @@ public final class TrackerDrops {
      */
     public static List<DungeonDropTracker.Row> rows(List<Part> parts, String part, String search) {
         Map<String, Long> all = new LinkedHashMap<>();
+        Map<String, String> names = new LinkedHashMap<>();
         for (Part p : parts) {
             if (part != null && !part.equals(p.name())) continue;
             for (Map.Entry<String, Long> e : p.counts().entrySet()) all.merge(e.getKey(), e.getValue(), Long::sum);
+            p.names().forEach(names::putIfAbsent);
         }
-        return DungeonDropTracker.rows(drops(all), null, search);
+        return DungeonDropTracker.rows(drops(all, names), null, search);
     }
 
     /** One activity's day: what it dropped (each with its worth), the coins it made and what it cost. */
@@ -158,14 +189,25 @@ public final class TrackerDrops {
 
     /** Counted items as drops, priced now. */
     private static List<DungeonDropTracker.Drop> drops(Map<String, Long> counts) {
+        return drops(counts, Map.of());
+    }
+
+    /** As {@link #drops(Map)}, with the names a tracker kept for its keys. */
+    private static List<DungeonDropTracker.Drop> drops(Map<String, Long> counts, Map<String, String> names) {
         List<DungeonDropTracker.Drop> drops = new ArrayList<>();
         for (Map.Entry<String, Long> e : counts.entrySet()) {
             if (e.getValue() <= 0) continue;
             DungeonDropTracker.Drop d = new DungeonDropTracker.Drop();
             String key = e.getKey();
+            String named = names.get(key);
             boolean isId = key.equals(key.toUpperCase(Locale.ROOT)) && !key.contains(" ");
-            d.id = isId ? key : idFor(key);
-            d.name = isId ? nameFor(key) : key;
+            if (named != null) {
+                d.id = named.equals(key) ? "" : key;
+                d.name = named;
+            } else {
+                d.id = isId ? key : idFor(key);
+                d.name = isId ? nameFor(key) : key;
+            }
             d.count = (int) Math.min(Integer.MAX_VALUE, e.getValue());
             d.value = d.id.isEmpty() ? 0 : price(d.id) * e.getValue();
             drops.add(d);
