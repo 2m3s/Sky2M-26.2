@@ -8,11 +8,8 @@ import com.epic60869.sky2m.sim.util.ModPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.epic60869.sky2m.sim.util.ConfigJson;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** Persisted Creeper Beams Solver settings - see {@link BeamsSolverFeature}'s class doc for the real
@@ -40,31 +37,20 @@ public final class BeamsSolverConfig {
     }
 
     public static void load() {
-        if (!Files.exists(CONFIG_PATH)) {
-            instance = new BeamsSolverConfig();
-            return;
-        }
-        try {
-            String json = Files.readString(CONFIG_PATH, StandardCharsets.UTF_8);
-            JsonObject obj = JsonParser.parseString(json).getAsJsonObject();
-            BeamsSolverConfig cfg = new BeamsSolverConfig();
+        JsonObject obj = ConfigJson.readObject(CONFIG_PATH);
+        BeamsSolverConfig cfg = new BeamsSolverConfig();
+        if (obj != null) {
             cfg.enabled = ConfigJson.getBool(obj, "enabled", false);
             cfg.showTracer = ConfigJson.getBool(obj, "showTracer", true);
-            instance = cfg;
-        } catch (Exception e) {
-            instance = new BeamsSolverConfig();
         }
+        instance = cfg;
     }
 
     public void save() {
-        try {
-            Files.createDirectories(CONFIG_PATH.getParent());
-            JsonObject obj = new JsonObject();
+        ConfigJson.save(CONFIG_PATH, GSON, obj -> {
             obj.addProperty("enabled", enabled);
             obj.addProperty("showTracer", showTracer);
-            Files.writeString(CONFIG_PATH, GSON.toJson(obj), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {
-        }
+        });
     }
 
     public boolean isEnabled() {

@@ -8,11 +8,8 @@ import com.epic60869.sky2m.sim.util.ModPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.epic60869.sky2m.sim.util.ConfigJson;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** Persisted Boulder Solver settings - see {@link BoulderSolverFeature}'s class doc for the real
@@ -40,31 +37,20 @@ public final class BoulderSolverConfig {
     }
 
     public static void load() {
-        if (!Files.exists(CONFIG_PATH)) {
-            instance = new BoulderSolverConfig();
-            return;
-        }
-        try {
-            String json = Files.readString(CONFIG_PATH, StandardCharsets.UTF_8);
-            JsonObject obj = JsonParser.parseString(json).getAsJsonObject();
-            BoulderSolverConfig cfg = new BoulderSolverConfig();
+        JsonObject obj = ConfigJson.readObject(CONFIG_PATH);
+        BoulderSolverConfig cfg = new BoulderSolverConfig();
+        if (obj != null) {
             cfg.enabled = ConfigJson.getBool(obj, "enabled", false);
             cfg.showAllClicks = ConfigJson.getBool(obj, "showAllClicks", false);
-            instance = cfg;
-        } catch (Exception e) {
-            instance = new BoulderSolverConfig();
         }
+        instance = cfg;
     }
 
     public void save() {
-        try {
-            Files.createDirectories(CONFIG_PATH.getParent());
-            JsonObject obj = new JsonObject();
+        ConfigJson.save(CONFIG_PATH, GSON, obj -> {
             obj.addProperty("enabled", enabled);
             obj.addProperty("showAllClicks", showAllClicks);
-            Files.writeString(CONFIG_PATH, GSON.toJson(obj), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {
-        }
+        });
     }
 
     public boolean isEnabled() {

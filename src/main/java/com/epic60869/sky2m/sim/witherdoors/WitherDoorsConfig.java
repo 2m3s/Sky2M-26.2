@@ -135,9 +135,7 @@ public final class WitherDoorsConfig {
     }
 
     public void save() {
-        try {
-            Files.createDirectories(CONFIG_PATH.getParent());
-            JsonObject obj = new JsonObject();
+        ConfigJson.save(CONFIG_PATH, GSON, obj -> {
             obj.addProperty("enabled", enabled);
             obj.addProperty("witherLockedColor", witherLockedColor);
             obj.addProperty("witherReadyColor", witherReadyColor);
@@ -152,9 +150,7 @@ public final class WitherDoorsConfig {
             obj.addProperty("throughWalls", throughWalls);
             obj.addProperty("fairyDoor", fairyDoor);
             obj.addProperty("fairyDoorColor", fairyDoorColor);
-            Files.writeString(CONFIG_PATH, GSON.toJson(obj), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {
-        }
+        });
         WitherDoorsFeature.invalidateCache();
     }
 

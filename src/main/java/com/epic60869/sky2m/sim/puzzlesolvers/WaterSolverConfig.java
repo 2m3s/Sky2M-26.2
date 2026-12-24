@@ -8,11 +8,8 @@ import com.epic60869.sky2m.sim.util.ModPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.epic60869.sky2m.sim.util.ConfigJson;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** Persisted Water Board Solver settings - see {@link WaterSolverFeature}'s class doc for the real
@@ -41,33 +38,22 @@ public final class WaterSolverConfig {
     }
 
     public static void load() {
-        if (!Files.exists(CONFIG_PATH)) {
-            instance = new WaterSolverConfig();
-            return;
-        }
-        try {
-            String json = Files.readString(CONFIG_PATH, StandardCharsets.UTF_8);
-            JsonObject obj = JsonParser.parseString(json).getAsJsonObject();
-            WaterSolverConfig cfg = new WaterSolverConfig();
+        JsonObject obj = ConfigJson.readObject(CONFIG_PATH);
+        WaterSolverConfig cfg = new WaterSolverConfig();
+        if (obj != null) {
             cfg.enabled = ConfigJson.getBool(obj, "enabled", false);
             cfg.optimizedPath = ConfigJson.getBool(obj, "optimizedPath", false);
             cfg.showTracer = ConfigJson.getBool(obj, "showTracer", true);
-            instance = cfg;
-        } catch (Exception e) {
-            instance = new WaterSolverConfig();
         }
+        instance = cfg;
     }
 
     public void save() {
-        try {
-            Files.createDirectories(CONFIG_PATH.getParent());
-            JsonObject obj = new JsonObject();
+        ConfigJson.save(CONFIG_PATH, GSON, obj -> {
             obj.addProperty("enabled", enabled);
             obj.addProperty("optimizedPath", optimizedPath);
             obj.addProperty("showTracer", showTracer);
-            Files.writeString(CONFIG_PATH, GSON.toJson(obj), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {
-        }
+        });
     }
 
     public boolean isEnabled() {

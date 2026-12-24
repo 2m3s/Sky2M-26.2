@@ -4,11 +4,17 @@
  */
 package com.epic60869.sky2m.sim.util;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * Per-key, never-throwing readers for the mod's {@code killer560smod-*.json} config files (2026-09-15
@@ -129,5 +135,28 @@ public final class ConfigJson {
         }
         JsonElement el = obj.get(key);
         return el != null && el.isJsonArray() ? el.getAsJsonArray() : null;
+    }
+
+    /** The config file's JSON object, or null when the file is missing or can't be read. */
+    public static JsonObject readObject(Path path) {
+        if (!Files.exists(path)) {
+            return null;
+        }
+        try {
+            return JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Makes the file's folder, fills a new JSON object and writes it to the file; any failure is ignored. */
+    public static void save(Path path, Gson gson, Consumer<JsonObject> fill) {
+        try {
+            Files.createDirectories(path.getParent());
+            JsonObject obj = new JsonObject();
+            fill.accept(obj);
+            Files.writeString(path, gson.toJson(obj), StandardCharsets.UTF_8);
+        } catch (Exception ignored) {
+        }
     }
 }
