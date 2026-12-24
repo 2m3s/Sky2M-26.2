@@ -47,7 +47,7 @@ All notable changes to Sky2M are listed here, newest first.
 ### Changed
 - Rename the ordered waypoints command /sho to /s2o, so it no longer clashes with SkyHanni (/shordered is gone too; /s2 sho still works).
 - Make Crystal Hollows waypoints stand out: a wide coloured column over each one, a thick outline, names and distances that grow with distance so they stay readable from far away, the one under your crosshair getting bigger and showing its coordinates, and an optional line to the nearest waypoint (Line To Nearest Waypoint).
-- Make the Crystal Hollows map easier to read: a bigger map with darker zones and zone names, bigger markers, names on a dark backing that no longer print over each other, an arrow showing which way you face, and a list under the map of every place on it, nearest first, with its distance and an arrow pointing the way (Map Place List).
+- Make the Crystal Hollows map easier to read: a bigger map with darker zones and zone names, bigger markers, names on a dark backing that no longer print over each other, and an arrow showing which way you face.
 - Tidy up duplicated code (no change to features).
 - Count Crystal Nucleus loot only once you pick the bundle up, so the tracker no longer spoils what's in it.
 - Speed up the slowest HUDs: the Profit Tracker no longer re-reads its text and rebuilds every item icon each frame, the Craft Helper finds item names straight away instead of searching the whole item list for every line each tick and keeps its lines until the recipe changes, and Skill Progress, Skill ETA, the Crystal Hollows Map and HUDs with a HUD theme reuse their text between frames.
@@ -101,6 +101,7 @@ All notable changes to Sky2M are listed here, newest first.
 - `/s2 greenhouse paste` shows the SkyMutations layout on your greenhouse plot instead of a screen, like Skyblocker's: each spot still to plant gets a box in the crop's colour with its name, a wrong crop a red box and a mutation spot a green outline, and spots planted right show nothing. `/s2 greenhouse rotate left|right`, `mirror` and `clear`; `/s2 greenhouse` still opens the grid. Turn off Greenhouse Paste In World (Garden) for the screen as before.
 
 ### Removed
+- Remove the place list under the Crystal Hollows map.
 - Remove the status bars (the health, mana, defense, XP and speed bars, Bar Width, Show Numbers and Hide Action Bar Stats); Custom Stats replaces them.
 - Remove Recipe HUD Click To Get From Sacks (clicking a Craft Helper ingredient ran /gfs).
 - Remove the Metal Detector Solver's "You found the treasure in N seconds" message and its Show Time Taken setting.

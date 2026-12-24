@@ -162,37 +162,19 @@ public final class MiningFeatures {
             kv("Freeze in: ", freeze));
     }
 
-    /** Which way to turn to face a place dx/dz blocks away, as one of eight arrows (up = straight ahead). */
-    public static String mapArrow(double dx, double dz, float yaw) {
-        double bearing = Math.toDegrees(Math.atan2(-dx, dz)); // Minecraft yaw of the direction to the place
-        double relative = ((bearing - yaw) % 360 + 540) % 360 - 180;
-        String[] arrows = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
-        return arrows[Math.floorMod(Math.round(relative / 45.0), 8)];
-    }
-
     /**
      * Top-down Crystal Hollows map: the four zones, the nucleus, you, and every structure and NPC found this lobby: the
      * ones you walked into, plus what the Crystal Hollows waypoints know (Wishing Compass, chat coordinates, NPCs).
      */
     private static final class CrystalHollowsMap implements Sky2MHuds.CustomHud {
-        private static final int LIST_MAX = 8, LINE = 10;
-        /** The markers drawn this frame (Sky2M Personal can hide some), for the place list under the map. */
-        private static final List<Marker> SHOWN = new java.util.ArrayList<>();
         /** Label boxes placed this frame, so names don't print over each other. */
         private static final List<int[]> PLACED = new java.util.ArrayList<>();
-        private static int listLines;
 
         @Override
         public int width() { return MAP_SIZE; }
 
         @Override
-        public int height() {
-            return MAP_SIZE + (listOn() && listLines > 0 ? 2 + listLines * LINE : 0);
-        }
-
-        private static boolean listOn() {
-            return config() != null && config().crystalHollowsMapList;
-        }
+        public int height() { return MAP_SIZE; }
 
         @Override
         public boolean visible() {
@@ -216,7 +198,6 @@ public final class MiningFeatures {
             zoneName(g, font, "Goblin", 2, half + 2);
             zoneName(g, font, "Precursor", MAP_SIZE - 2 - (int) (font.width("Precursor") * 0.6f), half + 2);
 
-            SHOWN.clear();
             PLACED.clear();
             PLACED.add(new int[]{0, 0, font.width("Crystal Hollows") + 4, 11}); // the title
             for (Marker m : markers(font)) marker(g, font, m.name(), m.worldX(), m.worldZ(), m.colour());
@@ -227,7 +208,6 @@ public final class MiningFeatures {
                 playerArrow(g, toMap(player.getX()), toMap(player.getZ()), player.getYRot(), colour);
             }
             g.text(font, "Crystal Hollows", 2, 2, 0xFFFFFFFF, true);
-            if (listOn()) placeList(g, font, player, preview);
         }
 
         private static void zoneName(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, String name, int x, int y) {
@@ -254,31 +234,6 @@ public final class MiningFeatures {
                 }
             }
             g.pose().popMatrix();
-        }
-
-        /** The places drawn on the map, nearest first, with how far and which way they are. */
-        private static void placeList(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, net.minecraft.world.entity.player.Player player, boolean preview) {
-            List<Marker> places = new java.util.ArrayList<>(SHOWN);
-            if (places.isEmpty() && preview) {
-                places.add(new Marker("Mines of Divan", 340, 340, 0xFF55FF55));
-                places.add(new Marker("Jungle Temple", 300, 420, 0xFFAA00AA));
-            }
-            double px = player == null ? 513 : player.getX(), pz = player == null ? 513 : player.getZ();
-            float yaw = player == null ? 0 : player.getYRot();
-            places.sort(java.util.Comparator.comparingDouble(m -> Math.hypot(m.worldX() - px, m.worldZ() - pz)));
-            listLines = Math.min(LIST_MAX, places.size());
-            int y = MAP_SIZE + 2;
-            if (listLines > 0) g.fill(-1, MAP_SIZE + 1, MAP_SIZE + 1, MAP_SIZE + 2 + listLines * LINE, 0xA0000000);
-            for (int i = 0; i < listLines; i++) {
-                Marker m = places.get(i);
-                double dx = m.worldX() - px, dz = m.worldZ() - pz;
-                String right = Math.round(Math.hypot(dx, dz)) + "m " + mapArrow(dx, dz, yaw);
-                int rightWidth = font.width(right);
-                String name = font.plainSubstrByWidth(m.name(), MAP_SIZE - rightWidth - 8);
-                g.text(font, name, 2, y + 1, m.colour(), true);
-                g.text(font, right, MAP_SIZE - 2 - rightWidth, y + 1, 0xFFFFFF55, true);
-                y += LINE;
-            }
         }
 
 
@@ -326,7 +281,6 @@ public final class MiningFeatures {
             int z = toMap(worldZ);
             g.fill(x - 3, z - 3, x + 3, z + 3, 0xFF000000);
             g.fill(x - 2, z - 2, x + 2, z + 2, colour);
-            SHOWN.add(new Marker(label, worldX, worldZ, colour));
             if (LABELS.size() > 256) LABELS.clear();
             Label text = LABELS.computeIfAbsent(label, l -> new Label(net.minecraft.network.chat.Component.literal(l).getVisualOrderText(), font.width(l)));
             float scale = 0.75f;

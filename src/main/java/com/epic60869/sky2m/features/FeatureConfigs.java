@@ -2115,11 +2115,6 @@ public final class FeatureConfigs {
         public boolean crystalHollowsMap = true;
 
         @Expose
-        @ConfigOption(name = "Map Place List", desc = "Under the Crystal Hollows map, list the places on it nearest first, with how far away they are and an arrow pointing the way.")
-        @ConfigEditorBoolean
-        public boolean crystalHollowsMapList = true;
-
-        @Expose
         @ConfigOption(name = "Crystal Hollows Waypoints", desc = "Mark Mines of Divan, Jungle Temple, Goblin Queen's Den and other places when you find them. /s2 crystalwaypoints add|share|remove|clear.")
         @ConfigEditorBoolean
         public boolean crystalWaypoints = true;
