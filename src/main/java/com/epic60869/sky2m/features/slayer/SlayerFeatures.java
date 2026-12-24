@@ -332,7 +332,7 @@ public final class SlayerFeatures {
     }
 
     /** The mob nearest your boss's nametags: players, armor stands and text displays aren't it. */
-    private static LivingEntity mobNear(Minecraft mc, Entity tag) {
+    static LivingEntity mobNear(Minecraft mc, Entity tag) {
         AABB area = tag.getBoundingBox().inflate(1.5, 3, 1.5);
         LivingEntity best = null;
         double bestDistance = Double.MAX_VALUE;

@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.sim.roomsim;
 
+import static com.epic60869.sky2m.sim.util.SimGeom.distanceToSegment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -632,7 +633,7 @@ final class SimNecronDragons {
             SimNecron.beam(level, new DustParticleOptions(0x8800FF, 1.6f), from, to, 1.0);
         }
         for (ServerPlayer p : fight.players(level)) {
-            if (now >= beamHitAt.getOrDefault(p.getUUID(), 0) && segmentDistance(p.position().add(0, 0.9, 0), from, to) < 1.2) {
+            if (now >= beamHitAt.getOrDefault(p.getUUID(), 0) && distanceToSegment(p.position().add(0, 0.9, 0), from, to) < 1.2) {
                 beamHitAt.put(p.getUUID(), now + 20);
                 SimNecron.hurtPlayer(level, p, KING_HIT_X * SimNecron.witherDamage(), p.getX() - from.x, p.getZ() - from.z, 0.8, 0.4);
             }
@@ -643,13 +644,6 @@ final class SimNecronDragons {
             }
             nextLightning = now + 120;
         }
-    }
-
-    private static double segmentDistance(Vec3 p, Vec3 a, Vec3 b) {
-        Vec3 ab = b.subtract(a);
-        double len2 = ab.lengthSqr();
-        double t = len2 < 1e-6 ? 0 : Math.max(0, Math.min(1, p.subtract(a).dot(ab) / len2));
-        return p.distanceTo(a.add(ab.scale(t)));
     }
 
     // ---------------------------------------------------------------------------------------------- relics

@@ -22,11 +22,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -232,29 +229,13 @@ public final class BlazeSlayer {
             if (!text.contains("♨")) continue;
             Matcher m = SHIELD_TAG.matcher(Sky2MLocation.strip(text));
             if (!m.find()) continue;
-            LivingEntity mob = mobBelow(mc, entity);
+            LivingEntity mob = com.epic60869.sky2m.features.combat.extra.CombatExtras.mobBelow(mc, entity);
             if (mob == null) continue;
             mobs.put(mob, Shield.valueOf(m.group(1)));
             charges.put(mob, m.group(2));
         }
         shieldMobs = mobs;
         shieldCharges = charges;
-    }
-
-    /** As SkyHanni's getNameTagWith(3, ...): the shield line is a nametag within three blocks above the mob. */
-    private static LivingEntity mobBelow(Minecraft mc, Entity tag) {
-        AABB search = new AABB(tag.getX() - 1.5, tag.getY() - 3.5, tag.getZ() - 1.5, tag.getX() + 1.5, tag.getY() + 0.5, tag.getZ() + 1.5);
-        LivingEntity best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (LivingEntity mob : mc.level.getEntitiesOfClass(LivingEntity.class, search,
-                e -> !(e instanceof ArmorStand) && !(e instanceof Player) && e.isAlive())) {
-            double distance = mob.distanceToSqr(tag);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                best = mob;
-            }
-        }
-        return best;
     }
 
     /** The shield of the nearest shielded mob within ten blocks, for Mark Right Dagger. */

@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.sim.roomsim;
 
+import static com.epic60869.sky2m.sim.util.SimGeom.nearest;
 import com.epic60869.sky2m.sim.util.SimItemIds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -1213,19 +1214,6 @@ final class SimThorn extends SimBoss.Fight {
     }
 
     // ------------------------------------------------------------------ shared
-
-    private static ServerPlayer nearest(List<ServerPlayer> players, Vec3 from) {
-        ServerPlayer best = null;
-        double bestD = Double.MAX_VALUE;
-        for (ServerPlayer p : players) {
-            double d = p.position().distanceToSqr(from);
-            if (d < bestD) {
-                bestD = d;
-                best = p;
-            }
-        }
-        return best;
-    }
 
     private static double horizontal(Vec3 a, Vec3 b) {
         double dx = a.x - b.x;

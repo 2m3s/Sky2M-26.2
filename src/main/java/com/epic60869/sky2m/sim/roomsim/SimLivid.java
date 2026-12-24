@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.sim.roomsim;
 
+import static com.epic60869.sky2m.sim.util.SimGeom.nearest;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.ChatFormatting;
@@ -905,19 +906,6 @@ public final class SimLivid extends SimBoss.Fight {
             }
         }
         return c.getY();
-    }
-
-    private static ServerPlayer nearest(List<ServerPlayer> players, Vec3 from) {
-        ServerPlayer best = null;
-        double bestD = Double.MAX_VALUE;
-        for (ServerPlayer p : players) {
-            double d = p.position().distanceToSqr(from);
-            if (d < bestD) {
-                bestD = d;
-                best = p;
-            }
-        }
-        return best;
     }
 
     /**

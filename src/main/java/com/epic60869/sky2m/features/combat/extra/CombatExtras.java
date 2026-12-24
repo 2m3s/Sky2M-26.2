@@ -51,7 +51,7 @@ public final class CombatExtras {
     }
 
     /** The mob a nametag floats above: the nearest living entity below it that is not a player or an armor stand. */
-    static LivingEntity mobBelow(Minecraft mc, Entity tag) {
+    public static LivingEntity mobBelow(Minecraft mc, Entity tag) {
         AABB search = new AABB(tag.getX() - 1.5, tag.getY() - 3.5, tag.getZ() - 1.5, tag.getX() + 1.5, tag.getY() + 0.5, tag.getZ() + 1.5);
         LivingEntity best = null;
         double bestDistance = Double.MAX_VALUE;

@@ -13,10 +13,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
@@ -167,26 +165,10 @@ public final class SlayerTargetHighlight {
                 }
             }
             if (!matches) continue;
-            LivingEntity mob = mobNear(mc, tag);
+            LivingEntity mob = SlayerFeatures.mobNear(mc, tag);
             if (mob != null && !found.contains(mob)) found.add(mob);
         }
         return found;
-    }
-
-    /** The mob nearest a nametag: players, armor stands and text displays aren't it. */
-    private static LivingEntity mobNear(Minecraft mc, Entity tag) {
-        AABB area = tag.getBoundingBox().inflate(1.5, 3, 1.5);
-        LivingEntity best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (LivingEntity mob : mc.level.getEntitiesOfClass(LivingEntity.class, area,
-                e -> !(e instanceof ArmorStand) && !(e instanceof Player) && e.isAlive())) {
-            double distance = mob.distanceToSqr(tag);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                best = mob;
-            }
-        }
-        return best;
     }
 
     private static void clear() {

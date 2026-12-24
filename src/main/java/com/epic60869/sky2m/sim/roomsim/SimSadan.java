@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.sim.roomsim;
 
+import static com.epic60869.sky2m.sim.util.SimGeom.nearest;
+import static com.epic60869.sky2m.sim.util.SimGeom.distanceToSegment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -862,13 +864,6 @@ final class SimSadan extends SimBoss.Fight {
         }
     }
 
-    private static double distanceToSegment(Vec3 p, Vec3 a, Vec3 b) {
-        Vec3 ab = b.subtract(a);
-        double len2 = ab.lengthSqr();
-        double t = len2 < 1e-6 ? 0 : Math.max(0, Math.min(1, p.subtract(a).dot(ab) / len2));
-        return p.distanceTo(a.add(ab.scale(t)));
-    }
-
     /**
      * The Jolly Pink Giant's boulders: a pink ring at each player's feet (and one beside), then a blast that hurts
      * less away from the middle (the wiki's "up to"; APPROXIMATE: half at the edge).
@@ -1260,19 +1255,6 @@ final class SimSadan extends SimBoss.Fight {
             }
         }
         return c.getY();
-    }
-
-    private static ServerPlayer nearest(List<ServerPlayer> players, Vec3 from) {
-        ServerPlayer best = null;
-        double bestD = Double.MAX_VALUE;
-        for (ServerPlayer p : players) {
-            double d = p.position().distanceToSqr(from);
-            if (d < bestD) {
-                bestD = d;
-                best = p;
-            }
-        }
-        return best;
     }
 
     /** Damage plus knockback: {@code damage} is Hypixel damage before Defense ({@link SimVitals#dealHypixel}). */

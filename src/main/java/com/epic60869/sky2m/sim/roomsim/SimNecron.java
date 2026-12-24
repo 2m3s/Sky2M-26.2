@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.sim.roomsim;
 
+import static com.epic60869.sky2m.sim.util.SimGeom.distanceToSegment;
 import com.epic60869.sky2m.sim.compat.McEntities;
 import com.epic60869.sky2m.sim.util.ModChat;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -2839,13 +2840,6 @@ final class SimNecron extends SimBoss.Fight {
             Vec3 p = from.add(d.scale(s / len));
             level.sendParticles(particle, p.x, p.y, p.z, 1, 0, 0, 0, 0);
         }
-    }
-
-    private static double distanceToSegment(Vec3 p, Vec3 a, Vec3 b) {
-        Vec3 ab = b.subtract(a);
-        double len2 = ab.lengthSqr();
-        double t = len2 < 1e-6 ? 0 : Math.max(0, Math.min(1, p.subtract(a).dot(ab) / len2));
-        return p.distanceTo(a.add(ab.scale(t)));
     }
 
     /** A lightning bolt for show (no fire, no vanilla damage: the hit is the fight's). */

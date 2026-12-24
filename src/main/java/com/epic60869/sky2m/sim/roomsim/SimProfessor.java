@@ -1,5 +1,7 @@
 package com.epic60869.sky2m.sim.roomsim;
 
+import static com.epic60869.sky2m.sim.util.SimGeom.nearest;
+import static com.epic60869.sky2m.sim.util.SimGeom.distanceToSegment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -1476,13 +1478,6 @@ final class SimProfessor extends SimBoss.Fight {
         }
     }
 
-    private static double distanceToSegment(Vec3 p, Vec3 a, Vec3 b) {
-        Vec3 ab = b.subtract(a);
-        double len2 = ab.lengthSqr();
-        double t = len2 < 1e-6 ? 0 : Math.max(0, Math.min(1, p.subtract(a).dot(ab) / len2));
-        return p.distanceTo(a.add(ab.scale(t)));
-    }
-
     /**
      * Damage plus knockback along {@code (dx, dz)}: {@code damage} is Hypixel damage before the player's Defense
      * ({@link SimVitals#dealHypixel}).
@@ -1505,19 +1500,6 @@ final class SimProfessor extends SimBoss.Fight {
         for (ServerPlayer p : SimBoss.playersInRing(level)) {
             p.sendSystemMessage(Component.literal(text).withStyle(colour), true);
         }
-    }
-
-    private static ServerPlayer nearest(List<ServerPlayer> players, Vec3 from) {
-        ServerPlayer best = null;
-        double bestD = Double.MAX_VALUE;
-        for (ServerPlayer p : players) {
-            double d = p.position().distanceToSqr(from);
-            if (d < bestD) {
-                bestD = d;
-                best = p;
-            }
-        }
-        return best;
     }
 
     private static ServerPlayer nearestWithin(List<ServerPlayer> players, Vec3 from, double reach) {
