@@ -163,6 +163,11 @@ public final class Sky2MGuiStyle {
         g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + SEARCH_HEIGHT - 1, 0xFF000000);
     }
 
+    /** Whether mx, my is inside the box at x, y of size w by h. */
+    public static boolean inside(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
     /** Whether a click at mx, my lands on a {@link #field} (including the padding the EditBox doesn't cover). */
     public static boolean inField(EditBox box, double mx, double my) {
         int y0 = box.getY() - (SEARCH_HEIGHT - 8) / 2;

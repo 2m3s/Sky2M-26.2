@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT
 package com.epic60869.sky2m.gui;
 
+import static com.epic60869.sky2m.gui.Sky2MGuiStyle.inside;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -386,10 +387,6 @@ public final class Sky2MStorageSearchScreen extends Screen {
     }
 
     // ---------------------------------------------------------------- helpers
-
-    private static boolean inside(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
-    }
 
     private void button(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean selected, int mouseX, int mouseY) {
         fillButton(g, x, y, w, h, selected ? PRIMARY : SLOT, mouseX, mouseY);

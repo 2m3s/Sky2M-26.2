@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.system;
 
+import static com.epic60869.sky2m.gui.Sky2MGuiStyle.inside;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.epic60869.sky2m.custom.RepoItems;
@@ -279,10 +280,6 @@ public final class SearchOverlay extends Screen {
             }
         }
         if (tooltip != null) g.setTooltipForNextFrame(font, tooltip, mouseX, mouseY);
-    }
-
-    private static boolean inside(double mouseX, double mouseY, int x, int y, int w, int h) {
-        return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
     }
 
     private static ItemStack icon(Entry entry) {

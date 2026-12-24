@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.items;
 
+import static com.epic60869.sky2m.gui.Sky2MGuiStyle.inside;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -251,7 +252,7 @@ public final class CustomWardrobe {
             String label = String.valueOf(p);
             int tw = font.width(label) + 10;
             tabX -= tw;
-            boolean current = p == page[0], over = in(mouseX, mouseY, tabX, py + PAD, tw, 13);
+            boolean current = p == page[0], over = inside(mouseX, mouseY, tabX, py + PAD, tw, 13);
             g.fill(tabX, py + PAD, tabX + tw, py + PAD + 13, current ? t.hover() : over ? t.hover() : t.card());
             g.outline(tabX, py + PAD, tw, 13, current ? t.accent() : t.border());
             centred(g, font, t, label, tabX + tw / 2, py + PAD + 3, current ? t.accent() : t.text());
@@ -296,7 +297,7 @@ public final class CustomWardrobe {
             },
         };
         for (int i = 0; i < buttonLabels.length; i++) {
-            boolean over = in(mouseX, mouseY, bx, by, buttonWidths[i], BUTTON_H);
+            boolean over = inside(mouseX, mouseY, bx, by, buttonWidths[i], BUTTON_H);
             boolean on = i == 2 && c.onlyFavourites;
             g.fill(bx, by, bx + buttonWidths[i], by + BUTTON_H, over ? t.hover() : t.card());
             g.outline(bx, by, buttonWidths[i], BUTTON_H, on ? t.favourite() : t.border());
@@ -319,7 +320,7 @@ public final class CustomWardrobe {
         toggleAt[0] = x;
         toggleAt[1] = y;
         int w = toggleWidth(font), colour = on ? TOGGLE_ON : TOGGLE_OFF;
-        boolean over = in(mouseX, mouseY, x, y, w, BUTTON_H);
+        boolean over = inside(mouseX, mouseY, x, y, w, BUTTON_H);
         g.fill(x, y, x + w, y + BUTTON_H, over ? hover : fill);
         g.outline(x, y, w, BUTTON_H, colour);
         g.text(font, TOGGLE, x + (w - font.width(TOGGLE)) / 2, y + 4, colour, shadow);
@@ -351,7 +352,7 @@ public final class CustomWardrobe {
     /** One armour set's card; returns the tooltip of the piece under the mouse, if any. */
     private static List<Component> card(GuiGraphicsExtractor g, Font font, Theme t, FeatureConfigs.CustomWardrobe c,
                                         AbstractContainerScreen<?> screen, SlotView s, int x, int y, int w, int h, int mouseX, int mouseY) {
-        boolean over = in(mouseX, mouseY, x, y, w, h);
+        boolean over = inside(mouseX, mouseY, x, y, w, h);
         boolean favourite = c.favourites.contains(s.number());
         g.fill(x, y, x + w, y + h, over && !s.locked() ? t.hover() : t.card());
         int edge = s.equipped() ? t.equipped() : favourite ? t.favourite() : t.border();
@@ -361,7 +362,7 @@ public final class CustomWardrobe {
         g.text(font, "#" + s.number(), x + 3, y + 3, t.accent(), t.shadow());
         if (!s.locked()) {
             int sx = x + w - 11, sy = y + 2;
-            boolean overStar = in(mouseX, mouseY, sx - 1, sy - 1, 11, 11);
+            boolean overStar = inside(mouseX, mouseY, sx - 1, sy - 1, 11, 11);
             g.text(font, "★", sx, sy, favourite ? t.favourite() : overStar ? t.text() : dim(t.text()), t.shadow());
             HITS.add(new Hit(sx - 1, sy - 1, 11, 11, () -> {
                 if (favourite) c.favourites.remove(Integer.valueOf(s.number()));
@@ -386,7 +387,7 @@ public final class CustomWardrobe {
         if (!s.empty() || s.equipped()) HITS.add(new Hit(x, y, w, h, () -> click(screen, FIRST_BUTTON + s.index())));
 
         // The piece under the mouse: the model's height in four parts, helmet at the top.
-        if (over && in(mouseX, mouseY, x, modelTop, w, modelH)) {
+        if (over && inside(mouseX, mouseY, x, modelTop, w, modelH)) {
             int piece = Mth.clamp((mouseY - modelTop) * 4 / Math.max(1, modelH), 0, 3);
             ItemStack stack = s.pieces()[piece];
             if (stack != null) return Screen.getTooltipFromItem(Minecraft.getInstance(), stack);
@@ -468,7 +469,7 @@ public final class CustomWardrobe {
     public static boolean clickToggle(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
         if (isActive(screen) || !isWardrobe(screen)) return false;
         int[] at = chestToggle(screen);
-        if (!in(mouseX, mouseY, at[0], at[1], toggleWidth(Minecraft.getInstance().font), BUTTON_H)) return false;
+        if (!inside(mouseX, mouseY, at[0], at[1], toggleWidth(Minecraft.getInstance().font), BUTTON_H)) return false;
         toggle();
         return true;
     }
@@ -484,7 +485,4 @@ public final class CustomWardrobe {
         if (c != null) Sky2MConfig.saveCurrent(c);
     }
 
-    private static boolean in(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
-    }
 }
