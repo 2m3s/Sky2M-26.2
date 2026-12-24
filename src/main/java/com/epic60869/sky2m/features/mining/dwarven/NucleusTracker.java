@@ -228,7 +228,7 @@ public final class NucleusTracker {
 
     /** Keeps a bundle's loot until it's picked up. One still waiting by now was picked up without being seen. */
     public static void hold(Map<String, Long> loot) {
-        if (!data.pending.isEmpty()) collect();
+        if (!data.pending.isEmpty()) collect(false);
         data.pending = new LinkedHashMap<>(loot);
         arrived.clear();
         lastInventory = null;
@@ -258,13 +258,18 @@ public final class NucleusTracker {
             arrived.add(match);
             if (arrived.size() < Math.min(3, fine)) return;
         }
-        collect();
+        collect(true);
     }
 
-    private static void collect() {
+    /** The bundle's rare loot, shown on the RNG HUD (like a RARE DROP!) when you pick the bundle up. */
+    private static final Set<String> RARE = Set.of("Divan's Alloy", "Quick Claw", "Jaderald", "Divan Fragment");
+
+    /** {@code seen}: picked up just now (not a bundle found still waiting when the next one came). */
+    private static void collect(boolean seen) {
         Map<String, Long> loot = data.pending;
         data.pending = new LinkedHashMap<>();
         arrived.clear();
+        if (seen) showRare(loot);
         if (tracking()) {
             data.runs++;
             for (Map.Entry<String, Long> e : loot.entrySet()) {
@@ -274,6 +279,25 @@ public final class NucleusTracker {
         }
         save();
         SessionTracker.nucleusRun(loot);
+    }
+
+    /** Divan's Alloy, Quick Claw, Jaderalds and Divan Fragments in a bundle you picked up, on the RNG HUD. */
+    private static void showRare(Map<String, Long> loot) {
+        DwarvenConfig.Nucleus c = DwarvenMining.nucleus();
+        if (c == null || !c.rareTitle) return;
+        for (Map.Entry<String, Long> e : loot.entrySet()) {
+            if (!isRare(e.getKey())) continue;
+            var rgb = net.minecraft.network.chat.TextColor.fromLegacyFormat(colour(e.getKey()));
+            com.epic60869.sky2m.features.misc.tools.RngHud.get().showDrop(e.getKey(), (int) Math.min(Integer.MAX_VALUE, e.getValue()),
+                rgb == null ? 0xFFFFFFFF : 0xFF000000 | rgb.getValue());
+        }
+    }
+
+    /** Whether a loot name is one of the rare drops shown on the RNG HUD ("Divan Fragments" counts too). Public for the game tests. */
+    public static boolean isRare(String name) {
+        String plain = Sky2MLocation.strip(name).trim();
+        if (plain.endsWith("s") && RARE.contains(plain.substring(0, plain.length() - 1))) return true;
+        return RARE.contains(plain);
     }
 
     /** For players without the sacks: a pending item turning up in the inventory. */

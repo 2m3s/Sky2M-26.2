@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Show Divan's Alloy, Quick Claw, Jaderalds and Divan Fragments from a Crystal Nucleus bundle on the RNG HUD like a RARE DROP! when you pick the bundle up, in their rarity colour with their price (Mining > Crystal Nucleus > Rare Loot on RNG HUD, on by default).
 - Add a Crystal Nucleus button to /s2 tracker's Mining tab with every Crystal Nucleus bundle's loot you picked up and how many runs; All shows it with the rest of Mining.
 - Add a Nucleus tab to /s2 session with the day's Crystal Nucleus runs, loot (rarest first) and profit, counted apart from Mining.
 - Let Sky2M Personal show scanner waypoints on the Crystal Hollows map.

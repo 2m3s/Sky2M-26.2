@@ -112,6 +112,23 @@ public final class RngHud {
         ItemPriceResolver.valueByNameAsync(item).thenAccept(ignored -> priceWithRetries(item, colour, amount, rng, 0));
     }
 
+    /**
+     * A rare drop that has no RARE DROP! line (Crystal Nucleus bundle loot like Divan's Alloy): always shown, whatever
+     * it's worth, with its price once it's known. {@code colour} is its rarity colour (ARGB).
+     */
+    public void showDrop(String item, int amount, int colour) {
+        if (item == null || item.isBlank() || amount <= 0) return;
+        String key = item.toLowerCase(Locale.ROOT);
+        long shownUntil = System.currentTimeMillis() + SHOW_MILLIS;
+        activeDrops.merge(key, new Drop(amount, item, "BIG", 0L, shownUntil, colour),
+            (current, added) -> new Drop(current.amount() + amount, current.name(), current.rarity(), current.unitPrice(), shownUntil, colour));
+        ItemPriceResolver.valueByNameAsync(item).thenAccept(ignored -> {
+            long unit = Math.round(bigDropPrice(item, colour));
+            if (unit > 0) activeDrops.computeIfPresent(key, (k, current) ->
+                new Drop(current.amount(), current.name(), current.rarity(), unit, current.shownUntil(), current.colour()));
+        });
+    }
+
     /** Waits before each retry, for prices that haven't loaded yet (just joined, or the price APIs were slow). */
     private static final long[] RETRY_MILLIS = {2000L, 5000L, 10000L};
 

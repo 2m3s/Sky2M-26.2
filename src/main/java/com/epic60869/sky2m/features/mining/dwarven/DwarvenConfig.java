@@ -50,6 +50,11 @@ public final class DwarvenConfig {
         @ConfigOption(name = "Hide Loot Bundle Chat", desc = "Hide the Crystal Nucleus Loot Bundle message from chat and show one short line with the loot instead.")
         @ConfigEditorBoolean
         public boolean compactChat = false;
+
+        @Expose
+        @ConfigOption(name = "Rare Loot on RNG HUD", desc = "When you pick up a Loot Bundle with a Divan's Alloy, Quick Claw, Jaderald or Divan Fragment in it, show it on the RNG HUD like a RARE DROP!, in its rarity colour with its price. Needs the RNG HUD on, and Run Tracker (or /s2 session) to know the loot.")
+        @ConfigEditorBoolean
+        public boolean rareTitle = true;
     }
 
     public static final class Glacite {
