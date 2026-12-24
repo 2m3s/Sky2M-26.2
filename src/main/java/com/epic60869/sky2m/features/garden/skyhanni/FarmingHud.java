@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.garden.skyhanni;
 
+import com.epic60869.sky2m.features.combat.CombatFeatures;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -461,10 +462,7 @@ public final class FarmingHud {
     }
 
     public static String coins(double value) {
-        if (value >= 1_000_000_000) return String.format(Locale.US, "%.2fB", value / 1_000_000_000);
-        if (value >= 1_000_000) return String.format(Locale.US, "%.2fM", value / 1_000_000);
-        if (value >= 1_000) return String.format(Locale.US, "%.1fk", value / 1_000);
-        return String.format(Locale.US, "%.0f", value);
+        return CombatFeatures.formatCoins(value);
     }
 
     public static String number(double value) {

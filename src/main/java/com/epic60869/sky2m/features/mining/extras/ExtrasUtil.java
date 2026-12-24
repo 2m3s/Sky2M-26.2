@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.mining.extras;
 
+import com.epic60869.sky2m.features.core.Sky2MFormat;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
@@ -97,12 +98,7 @@ final class ExtrasUtil {
     }
 
     static String coins(double value) {
-        double abs = Math.abs(value);
-        String sign = value < 0 ? "-" : "";
-        if (abs >= 1_000_000_000) return sign + String.format(Locale.US, "%.2fB", abs / 1_000_000_000);
-        if (abs >= 1_000_000) return sign + String.format(Locale.US, "%.2fM", abs / 1_000_000);
-        if (abs >= 1_000) return sign + String.format(Locale.US, "%.1fk", abs / 1_000);
-        return sign + String.format(Locale.US, "%.0f", abs);
+        return Sky2MFormat.signed(value);
     }
 
     /** The plain text of every tab list entry. */

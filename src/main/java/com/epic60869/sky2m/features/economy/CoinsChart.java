@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.economy;
 
+import com.epic60869.sky2m.features.core.Sky2MFormat;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.Sky2MHuds;
@@ -82,12 +83,7 @@ public final class CoinsChart {
     }
 
     private static String coins(double v) {
-        String sign = v < 0 ? "-" : "";
-        v = Math.abs(v);
-        if (v >= 1_000_000_000) return sign + String.format(Locale.US, "%.2fb", v / 1_000_000_000);
-        if (v >= 1_000_000) return sign + String.format(Locale.US, "%.2fm", v / 1_000_000);
-        if (v >= 1_000) return sign + String.format(Locale.US, "%.1fk", v / 1_000);
-        return sign + String.format(Locale.US, "%.0f", v);
+        return Sky2MFormat.signed(v, "b", "m", "k");
     }
 
     private static List<Component> lines() {

@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.dungeons;
 
+import com.epic60869.sky2m.features.core.Sky2MFormat;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.custom.util.Compat;
@@ -251,8 +252,6 @@ public final class RunSummary {
     }
 
     static String coins(double v) {
-        double a = Math.abs(v);
-        String s = a >= 1_000_000 ? String.format(Locale.ROOT, "%.2fM", a / 1_000_000) : a >= 1_000 ? String.format(Locale.ROOT, "%.1fK", a / 1_000) : String.format(Locale.ROOT, "%.0f", a);
-        return (v < 0 ? "-" : "+") + s;
+        return (v < 0 ? "-" : "+") + Sky2MFormat.compact(Math.abs(v), null, "M", "K");
     }
 }

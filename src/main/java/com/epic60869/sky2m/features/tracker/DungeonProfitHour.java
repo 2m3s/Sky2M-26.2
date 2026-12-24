@@ -1,10 +1,10 @@
 package com.epic60869.sky2m.features.tracker;
 
+import com.epic60869.sky2m.features.core.Sky2MFormat;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.custom.RepoItems;
 import com.epic60869.sky2m.custom.util.Compat;
-import com.epic60869.sky2m.features.combat.CombatFeatures;
 import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.google.gson.Gson;
@@ -750,7 +750,7 @@ public final class DungeonProfitHour {
     }
 
     static String coins(double value) {
-        return (value < 0 ? "-" : "") + CombatFeatures.formatCoins(Math.abs(value));
+        return Sky2MFormat.signed(value);
     }
 
     public static String whole(double value) {

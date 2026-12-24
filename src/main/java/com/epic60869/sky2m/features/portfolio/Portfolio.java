@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.portfolio;
 
+import com.epic60869.sky2m.features.core.Sky2MFormat;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.price.PriceService;
@@ -918,12 +919,7 @@ public final class Portfolio {
     // ----- Helpers -----
 
     public static String coins(double value) {
-        String sign = value < 0 ? "-" : "";
-        double v = Math.abs(value);
-        if (v >= 1_000_000_000) return sign + String.format(Locale.US, "%.2fB", v / 1_000_000_000);
-        if (v >= 1_000_000) return sign + String.format(Locale.US, "%.2fM", v / 1_000_000);
-        if (v >= 1_000) return sign + String.format(Locale.US, "%.1fk", v / 1_000);
-        return sign + String.format(Locale.US, "%.0f", v);
+        return Sky2MFormat.signed(value);
     }
 
     /** Parses "1,234", "1.5m", "200k", "2b". Returns -1 when invalid. */

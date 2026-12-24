@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.combat;
 
+import com.epic60869.sky2m.features.core.Sky2MFormat;
 import com.epic60869.sky2m.features.core.RepoTable;
 
 import com.epic60869.sky2m.features.core.RepoPattern;
@@ -365,10 +366,7 @@ public final class CombatFeatures {
     }
 
     public static String formatCoins(double value) {
-        if (value >= 1_000_000_000) return String.format(Locale.US, "%.2fB", value / 1_000_000_000);
-        if (value >= 1_000_000) return String.format(Locale.US, "%.2fM", value / 1_000_000);
-        if (value >= 1_000) return String.format(Locale.US, "%.1fk", value / 1_000);
-        return String.format(Locale.US, "%.0f", value);
+        return Sky2MFormat.compact(value, "B", "M", "k");
     }
 
     static List<Component> list(Component... lines) {
