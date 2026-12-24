@@ -2,7 +2,7 @@ package com.epic60869.sky2m.features.core;
 
 import java.util.Locale;
 
-/** Short coin formats shared by the HUDs and screens: 1.23B, 4.56M, 7.8k. */
+/** Number formats shared by the HUDs and screens: short coins (1.23B, 4.56M, 7.8k) and roman numerals. */
 public final class Sky2MFormat {
     private Sky2MFormat() {}
 
@@ -22,5 +22,19 @@ public final class Sky2MFormat {
     /** -1.23B / 4.56M / -7.8k / 999. */
     public static String signed(double value) {
         return signed(value, "B", "M", "k");
+    }
+
+    /** 1994 -> "MCMXCIV"; 0 and negatives give "". */
+    public static String roman(int number) {
+        int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
+        String[] numerals = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < values.length; i++) {
+            while (number >= values[i]) {
+                out.append(numerals[i]);
+                number -= values[i];
+            }
+        }
+        return out.toString();
     }
 }

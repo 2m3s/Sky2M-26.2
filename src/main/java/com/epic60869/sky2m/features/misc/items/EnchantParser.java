@@ -339,16 +339,7 @@ public final class EnchantParser {
     }
 
     static String toRoman(int number) {
-        int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
-        String[] numerals = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < values.length && number > 0; i++) {
-            while (number >= values[i]) {
-                out.append(numerals[i]);
-                number -= values[i];
-            }
-        }
-        return out.toString();
+        return com.epic60869.sky2m.features.core.Sky2MFormat.roman(number);
     }
 
     /** SkyHanni's shortFormat: 1,500 -> 1.5k, 25,000,000 -> 25M. */
