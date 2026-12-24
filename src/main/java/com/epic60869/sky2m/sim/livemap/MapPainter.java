@@ -4,12 +4,9 @@
  */
 package com.epic60869.sky2m.sim.livemap;
 
-import com.epic60869.sky2m.sim.dungeonclass.DungeonClass;
-import com.epic60869.sky2m.sim.roomdatabase.RoomDatabase;
 import com.epic60869.sky2m.sim.roomdatabase.RoomEntry;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -217,10 +214,6 @@ public final class MapPainter {
         return g % 2 == 0 ? ROOM_UNITS : GAP_UNITS;
     }
 
-    private static int px(float origin, double units, float ppu) {
-        return Math.round(origin + (float) units * ppu);
-    }
-
     // ------------------------------------------------------------------------------------------- colours
 
     static int multiply(int argb, float f) {
@@ -269,11 +262,6 @@ public final class MapPainter {
         };
     }
 
-    // ------------------------------------------------------------------------------------------- rooms
-
-    /** Scratch for {@link #drawRoom}'s cell rectangles (render thread only): x0, y0, x1, y1 per cell. */
-    private static final int[] ROOM_RECTS = new int[4 * 64];
-
     // ------------------------------------------------------------------------------------------- doors
 
     /**
@@ -296,39 +284,6 @@ public final class MapPainter {
 
     // ------------------------------------------------------------------------------------------- checkmarks
 
-    // The real map draws bitmap sprites, not font glyphs (killer560's screenshot: fat white/green checks, a red
-    // cross, a black '?'). These are the same shapes drawn as run-length filled rows so no texture is needed.
-    private static final String[] CHECK = {
-            "........##",
-            ".......##.",
-            "......##..",
-            "#....##...",
-            "##..##....",
-            ".##.##....",
-            "..####....",
-            "...##.....",
-    };
-    private static final String[] CROSS = {
-            "##....##",
-            "###..###",
-            ".######.",
-            "..####..",
-            "..####..",
-            ".######.",
-            "###..###",
-            "##....##",
-    };
-    private static final String[] QUESTION = {
-            ".#####..",
-            "##...##.",
-            "##...##.",
-            "....##..",
-            "...##...",
-            "...##...",
-            "........",
-            "...##...",
-    };
-
     static int stateColor(int state) {
         return switch (state) {
             case DungeonMapScanner.STATE_GREEN -> 0xFF55FF55;
@@ -336,33 +291,6 @@ public final class MapPainter {
             case DungeonMapScanner.STATE_FAILED -> 0xFFFF5555;
             default -> 0xFFAAAAAA;
         };
-    }
-
-    private static void drawSprite(GuiGraphicsExtractor graphics, String[] rows, float cx, float cy, float size, int color) {
-        int h = rows.length;
-        int w = rows[0].length();
-        float unit = size / w;
-        float x0 = cx - size / 2f;
-        float y0 = cy - h * unit / 2f;
-        for (int r = 0; r < h; r++) {
-            String row = rows[r];
-            int c = 0;
-            while (c < w) {
-                if (row.charAt(c) != '#') {
-                    c++;
-                    continue;
-                }
-                int start = c;
-                while (c < w && row.charAt(c) == '#') {
-                    c++;
-                }
-                int ry0 = Math.round(y0 + r * unit);
-                int ry1 = Math.max(ry0 + 1, Math.round(y0 + (r + 1) * unit));
-                int rx0 = Math.round(x0 + start * unit);
-                int rx1 = Math.max(rx0 + 1, Math.round(x0 + c * unit));
-                graphics.fill(rx0, ry0, rx1, ry1, color);
-            }
-        }
     }
 
     // ------------------------------------------------------------------------------------------- labels
@@ -489,62 +417,6 @@ public final class MapPainter {
 
     /** His own marker's fill. Unchanged green; what keeps it off a green room is the contrast outline below. */
     static final int SELF_MARKER_COLOR = 0xFF55FF55;
-    /** Outline thickness of an arrow / heading tick, in marker units (one unit = one skin pixel on a head). */
-    private static final float MARKER_OUTLINE = 1f;
-    /** Sub-rows per unit a triangle is filled at, so a one-unit outline stays one unit at any rotation. */
-    private static final int TRI_RES = 2;
-
-    /** Map marker pointing towards local -y (rotated to the player's heading by the caller).
-     *  <p>
-     *  killer560, 2026-09-20 (screenshot 14.52.05): "the player arrow should read as an arrow at small scale" - a
-     *  plain triangle, width non-decreasing from the tip (the heading) to a flat back edge, at any size.
-     *  <p>
-     *  killer560, 2026-10-07: "don't make the green blend in so well with green room for the arrow pointer". The old
-     *  arrow's dark edge was one-unit side strips drawn row by row: the tip rows were all edge, the back edge had none,
-     *  and under the heading rotation the thin strips break up, so on the Entrance's #00FF00 his #55FF55 arrow had
-     *  next to nothing around it. It is now two solid triangles: an outline triangle {@link #MARKER_OUTLINE} unit
-     *  bigger on every side, then the fill. Same point, same back edge, same size setting. */
-    private static void drawArrow(GuiGraphicsExtractor graphics, int size, int color) {
-        int half = Math.max(3, size / 2);
-        outlinedTriangle(graphics, -half, half, color);
-    }
-
-    /** A filled triangle from {@code tipY} (point, x = 0) down to a flat edge at {@code baseY}, half as wide as it is
-     *  tall on each side, inside a solid outline {@link #MARKER_OUTLINE} unit thick on all three sides. */
-    private static void outlinedTriangle(GuiGraphicsExtractor graphics, float tipY, float baseY, int color) {
-        float t = MARKER_OUTLINE;
-        // Offsetting the two slanted sides (half-angle atan(0.5)) outward by t moves the point by t / sin = t * sqrt 5.
-        fillTriangle(graphics, tipY - t * 2.2360680f, baseY + t, outlineFor(color));
-        fillTriangle(graphics, tipY, baseY, color);
-    }
-
-    /** Rows of a point-up triangle at {@link #TRI_RES} sub-rows per unit, rows of equal width merged into one fill
-     *  (every GUI fill costs a render-state element; docs/LESSONS.md "Every GUI fill"). Full-width rows abut
-     *  exactly, so the shape has no gaps under any rotation. */
-    private static void fillTriangle(GuiGraphicsExtractor graphics, float tipY, float baseY, int color) {
-        int top = Math.round(tipY * TRI_RES);
-        int bottom = Math.round(baseY * TRI_RES);
-        if (bottom <= top) {
-            return;
-        }
-        graphics.pose().pushMatrix();
-        graphics.pose().scale(1f / TRI_RES, 1f / TRI_RES);
-        int runStart = top;
-        int runW = -1;
-        for (int r = top; r < bottom; r++) {
-            // Half-width = half the distance from the point, at the row's middle; never less than one sub-unit.
-            int w = Math.max(1, Math.round((r + 0.5f - tipY * TRI_RES) * 0.5f));
-            if (w != runW) {
-                if (runW > 0) {
-                    graphics.fill(-runW, runStart, runW, r, color);
-                }
-                runStart = r;
-                runW = w;
-            }
-        }
-        graphics.fill(-runW, runStart, runW, bottom, color);
-        graphics.pose().popMatrix();
-    }
 
     /** Black around a light fill, white around a dark one. Either way the outline is far from the fill, so whatever
      *  colour a room is (and every room colour is a picker), it cannot match both: the marker always has an edge. */

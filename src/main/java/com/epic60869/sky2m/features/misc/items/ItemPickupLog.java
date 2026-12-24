@@ -65,7 +65,6 @@ public final class ItemPickupLog {
     private static String hatchTier;
     private static long hatchedAt;
     private static final RepoPattern PET_LEVEL = RepoPattern.of("misc.items.ItemPickupLog.PET_LEVEL", "^\\[Lvl \\d+] ");
-    private static final List<String> PET_TIERS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
     private static final String COINS = "coins";
     /** No changes are logged this long after a world change, like SkyHanni (the inventory is still loading). */
     private static final long WORLD_CHANGE_COOLDOWN = 2000;

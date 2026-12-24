@@ -23,11 +23,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * End > Ender Node Tracker, ported from SkyHanni's EnderNodeTracker (https://github.com/hannibal002/SkyHanni, LGPL-2.1):
@@ -42,7 +40,6 @@ public final class EnderNodeTracker {
         "Titanic Experience Bottle", "End Stone Shulker", "End Stone Geode", "Magical Rune I", "Mite Gel", "Shrimp the Fish"));
     private static final List<String> ARMOUR = RepoTable.list("combat.extra.EnderNodeTracker.ARMOUR", List.of("Ender Helmet", "Ender Chestplate", "Ender Leggings", "Ender Boots", "Ender Necklace", "Ender Gauntlet"));
     private static final double[] PET_PRICES = {100, 500, 2_000, 10_000, 1_000_000};
-    private static final String[] PET_RARITY = {"Common", "Uncommon", "Rare", "Epic", "Legendary"};
 
     private static final class Data {
         long nodes, nests;

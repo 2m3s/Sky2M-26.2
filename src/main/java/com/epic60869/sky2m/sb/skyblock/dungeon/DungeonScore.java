@@ -5,11 +5,7 @@ import com.epic60869.sky2m.features.core.RepoPattern;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,7 +25,6 @@ import com.epic60869.sky2m.sb.skyblock.dungeon.secrets.DungeonManager;
 import com.epic60869.sky2m.sb.skyblock.tabhud.util.PlayerListManager;
 import com.epic60869.sky2m.sb.utils.Constants;
 import com.epic60869.sky2m.sb.utils.ItemUtils;
-import com.epic60869.sky2m.sb.utils.ProfileUtils;
 import com.epic60869.sky2m.sb.utils.Utils;
 import com.epic60869.sky2m.sb.utils.scheduler.MessageScheduler;
 import com.epic60869.sky2m.sb.utils.scheduler.Scheduler;
@@ -420,25 +415,6 @@ public class DungeonScore {
 		Matcher matcher = PlayerListManager.regexAt(33, CRYPTS_PATTERN);
 		if (matcher == null) matcher = PlayerListManager.regexAt(32, CRYPTS_PATTERN); //If class milestone 9 is reached, crypts goes up by 1
 		return matcher != null ? Integer.parseInt(matcher.group("crypts")) : 0;
-	}
-
-	private static boolean hasSpiritPet(@Nullable JsonObject player, String name) {
-		if (player == null) {
-			LOGGER.error("[Skyblocker] Spirit pet lookup by name failed! (likely due to an earlier error!) Name: {}", name);
-			return false;
-		}
-
-		try {
-			for (JsonElement pet : player.getAsJsonObject("pets_data").getAsJsonArray("pets")) {
-				if (!pet.getAsJsonObject().get("type").getAsString().equals("SPIRIT")) continue;
-				if (!pet.getAsJsonObject().get("tier").getAsString().equals("LEGENDARY")) continue;
-
-				return true;
-			}
-		} catch (Exception e) {
-			LOGGER.error("[Skyblocker] Spirit pet lookup by name failed! Name: {}", name, e);
-		}
-		return false;
 	}
 
 	private static void checkMessageForDeaths(String message) {

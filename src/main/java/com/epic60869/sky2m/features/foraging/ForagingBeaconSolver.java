@@ -23,7 +23,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Moonglade Beacon solver (SkyHanni's ForagingBeaconSolver, LGPL-2.1): in the Tune Frequency and Upgrade Signal
@@ -52,7 +51,6 @@ public final class ForagingBeaconSolver {
     private static final int COLOR_SLOT = 46;
     private static final int SPEED_SLOT = 48;
     private static final int PITCH_SLOT = 50;
-    private static final int PAUSE_SLOT = 52;
 
     private static final long PITCH_MARGIN_MS = 50;
     private static final int GREEN = 0xC855FF55;
@@ -310,7 +308,6 @@ public final class ForagingBeaconSolver {
         private int colorSlot() { return COLOR_SLOT + slotOffsetValue(); }
         private int speedSlot() { return SPEED_SLOT + slotOffsetValue(); }
         private int pitchSlot() { return PITCH_SLOT + slotOffsetValue(); }
-        private int pauseSlot() { return PAUSE_SLOT + slotOffsetValue(); }
 
         private int slotOffsetValue() {
             return upgradingStrength && !isEnchanted ? -9 : 0;
