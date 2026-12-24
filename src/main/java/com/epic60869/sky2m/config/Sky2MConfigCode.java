@@ -312,11 +312,7 @@ public final class Sky2MConfigCode {
     }
 
     private static void say(Component message) {
-        Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> {
-            if (mc.player != null) mc.gui.hud.getChat().addClientSystemMessage(
-                Component.literal("[S2M] ").withStyle(ChatFormatting.LIGHT_PURPLE).append(message));
-        });
+        com.epic60869.sky2m.features.core.Sky2MAlerts.say(message);
     }
 
     private static void error(String text) {

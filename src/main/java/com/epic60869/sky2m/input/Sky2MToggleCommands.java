@@ -7,7 +7,6 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -174,12 +173,7 @@ public final class Sky2MToggleCommands {
     }
 
     private static int say(Component message) {
-        Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> {
-            if (mc.player != null) mc.gui.hud.getChat().addClientSystemMessage(
-                Component.literal("[S2M] ").withStyle(ChatFormatting.LIGHT_PURPLE).append(message));
-        });
-        return 1;
+        return com.epic60869.sky2m.features.core.Sky2MAlerts.say(message);
     }
 
     @SuppressWarnings("unused")

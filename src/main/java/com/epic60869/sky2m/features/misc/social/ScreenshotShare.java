@@ -317,11 +317,6 @@ public final class ScreenshotShare {
     }
 
     private static int say(Component message) {
-        Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> {
-            if (mc.player != null) mc.gui.hud.getChat().addClientSystemMessage(
-                Component.literal("[S2M] ").withStyle(ChatFormatting.LIGHT_PURPLE).append(message));
-        });
-        return 1;
+        return com.epic60869.sky2m.features.core.Sky2MAlerts.say(message);
     }
 }

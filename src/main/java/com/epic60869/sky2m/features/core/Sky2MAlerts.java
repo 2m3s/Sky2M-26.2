@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.core;
 
+import net.minecraft.ChatFormatting;
 import com.epic60869.sky2m.custom.util.Compat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -42,6 +43,16 @@ public final class Sky2MAlerts {
         mc.execute(() -> {
             if (mc.player != null) mc.gui.hud.getChat().addClientSystemMessage(Compat.PREFIX.get().append(message));
         });
+    }
+
+    /** Shows the message in chat after a light purple "[S2M] ". Returns 1, for command handlers. */
+    public static int say(Component message) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.player != null) mc.gui.hud.getChat().addClientSystemMessage(
+                Component.literal("[S2M] ").withStyle(ChatFormatting.LIGHT_PURPLE).append(message));
+        });
+        return 1;
     }
 
     public static void ding() {

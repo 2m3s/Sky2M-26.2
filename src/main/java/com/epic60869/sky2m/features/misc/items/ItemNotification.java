@@ -16,7 +16,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
@@ -220,31 +219,8 @@ public final class ItemNotification {
         remember(nowCounts, now);
     }
 
-
     /** One line of a "[Sacks]" hover: "+64 Gold Ingot (Mining Sack)" or "-64 Gold Ingot (Mining Sack)". */
     private static final RepoPattern SACK_CHANGE = RepoPattern.of("misc.items.ItemNotification.SACK_CHANGE", "^ *([+-])([0-9,]+) (.+?) [(].*[)] *$");
-
-    /**
-     * What one "[Sacks]" message added (positive) or took out (negative), per item name. Hypixel puts the same hover on
-     * several parts of the message; each hover is read once (reading it twice counted everything double).
-     */
-    private static Map<String, Long> sackGains(Component component) {
-        Map<String, Long> net = new java.util.LinkedHashMap<>();
-        Set<String> seen = new java.util.HashSet<>();
-        for (Component part : flatten(component)) {
-            if (!(part.getStyle().getHoverEvent() instanceof HoverEvent.ShowText(Component hover))) continue;
-            String text = ChatFormatting.stripFormatting(hover.getString());
-            if (!seen.add(text)) continue;
-            for (String line : text.split("\n")) {
-                Matcher m = SACK_CHANGE.matcher(line);
-                if (!m.matches()) continue;
-                long amount = Long.parseLong(m.group(2).replace(",", ""));
-                net.merge(m.group(3).trim(), m.group(1).equals("-") ? -amount : amount, Long::sum);
-            }
-        }
-        net.values().removeIf(v -> v == 0);
-        return net;
-    }
 
     /** Remembers this tick's counts (only when they change), keeping the last minute. */
     private static void remember(Map<String, Integer> counts, long now) {
@@ -283,7 +259,7 @@ public final class ItemNotification {
     private static void onSacksMessage(Component component) {
         FeatureConfigs.ItemNotification c = config();
         if (!enabled() || !c.checkSacks || !component.getString().contains("[Sacks]")) return;
-        for (Map.Entry<String, Long> e : sackGains(component).entrySet()) {
+        for (Map.Entry<String, Long> e : SackTracker.sackGains(component, SACK_CHANGE).entrySet()) {
             if (e.getValue() <= 0) continue; // taken out of your sacks
             String name = e.getKey();
             String id = RepoItems.idByName(name);
@@ -296,13 +272,6 @@ public final class ItemNotification {
             long amount = e.getValue() - (id == null ? 0 : leftInventory(id));
             if (amount > 0) show(id == null ? name : id, shownName, amount);
         }
-    }
-
-    private static List<Component> flatten(Component component) {
-        List<Component> out = new ArrayList<>();
-        out.add(component);
-        for (Component sibling : component.getSiblings()) out.addAll(flatten(sibling));
-        return out;
     }
 
     private static void show(String id, String name, long amount) {
@@ -383,12 +352,7 @@ public final class ItemNotification {
     }
 
     private static int say(Component message) {
-        Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> {
-            if (mc.player != null) mc.gui.hud.getChat().addClientSystemMessage(
-                Component.literal("[S2M] ").withStyle(ChatFormatting.LIGHT_PURPLE).append(message));
-        });
-        return 1;
+        return com.epic60869.sky2m.features.core.Sky2MAlerts.say(message);
     }
 
     // ---------------------------------------------------------------- HUD (laid out like the farming RNG HUD)

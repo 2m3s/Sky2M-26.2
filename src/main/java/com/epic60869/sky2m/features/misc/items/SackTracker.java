@@ -264,7 +264,31 @@ public final class SackTracker {
         changed();
     }
 
-    private static List<Component> flatten(Component component) {
+    /**
+     * What one "[Sacks]" message added (positive) or took out (negative), per item name, matched with {@code change}.
+     * Hypixel puts the same hover on several parts of the message; each hover is read once (reading it twice counted
+     * everything double).
+     */
+    public static Map<String, Long> sackGains(Component component, RepoPattern change) {
+        Map<String, Long> net = new java.util.LinkedHashMap<>();
+        Set<String> seen = new HashSet<>();
+        for (Component part : flatten(component)) {
+            if (!(part.getStyle().getHoverEvent() instanceof HoverEvent.ShowText(Component hover))) continue;
+            String text = ChatFormatting.stripFormatting(hover.getString());
+            if (!seen.add(text)) continue;
+            for (String line : text.split("\n")) {
+                Matcher m = change.matcher(line);
+                if (!m.matches()) continue;
+                long amount = Long.parseLong(m.group(2).replace(",", ""));
+                net.merge(m.group(3).trim(), m.group(1).equals("-") ? -amount : amount, Long::sum);
+            }
+        }
+        net.values().removeIf(v -> v == 0);
+        return net;
+    }
+
+    /** The component and all its siblings, depth first. */
+    public static List<Component> flatten(Component component) {
         List<Component> out = new ArrayList<>();
         out.add(component);
         for (Component sibling : component.getSiblings()) out.addAll(flatten(sibling));
