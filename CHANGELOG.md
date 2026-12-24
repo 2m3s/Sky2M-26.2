@@ -45,6 +45,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Zombie Shootout lamp timer (Events > Carnival > Zombie Shootout, on with Zombie Shootout): a HUD with how long a lit Redstone Lamp stays lit, the lamp highlighted in red, and an optional line to it.
 
 ### Changed
+- Rename the ordered waypoints command /sho to /s2o, so it no longer clashes with SkyHanni (/shordered is gone too; /s2 sho still works).
 - Make Crystal Hollows waypoints stand out: a wide coloured column over each one, a thick outline, names and distances that grow with distance so they stay readable from far away, the one under your crosshair getting bigger and showing its coordinates, and an optional line to the nearest waypoint (Line To Nearest Waypoint).
 - Make the Crystal Hollows map easier to read: a bigger map with darker zones and zone names, bigger markers, names on a dark backing that no longer print over each other, an arrow showing which way you face, and a list under the map of every place on it, nearest first, with its distance and an arrow pointing the way (Map Place List).
 - Tidy up duplicated code (no change to features).

@@ -26,7 +26,6 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -52,8 +51,8 @@ import java.util.zip.GZIPInputStream;
  * https://github.com/hannibal002/SkyHanni, features/mining/OrderedWaypoints.kt and data/model/waypoints/), which is
  * itself from Coleweight and SoopyV2. A route is a numbered list of block waypoints: the previous, current and next
  * few are drawn, and reaching the next one moves the route along. Routes load from the clipboard in Coleweight's or
- * Skytils' format and can be saved by name in {@code sky2m/ordered-waypoints.json}. Commands are SkyHanni's: /sho
- * (or /shordered, and /s2 sho when SkyHanni itself is installed).
+ * Skytils' format and can be saved by name in {@code sky2m/ordered-waypoints.json}. Commands are SkyHanni's, under /s2o
+ * (also /s2 sho).
  */
 public final class OrderedWaypoints {
     private static final String SKYTILS_V1 = "<Skytils-Waypoint-Data>(V1):";
@@ -122,13 +121,9 @@ public final class OrderedWaypoints {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (shaftCheckTicks > 0 && --shaftCheckTicks == 0) loadShaftRoute();
         });
-        boolean skyHanni = FabricLoader.getInstance().isModLoaded("skyhanni");
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
             for (String root : Compat.COMMAND_ROOTS) dispatcher.register(ClientCommands.literal(root).then(tree("sho")));
-            if (!skyHanni) {
-                dispatcher.register(tree("sho"));
-                dispatcher.register(tree("shordered"));
-            }
+            dispatcher.register(tree("s2o"));
         });
     }
 
@@ -183,7 +178,7 @@ public final class OrderedWaypoints {
     }
 
     private static int help() {
-        say(Component.literal("/sho list, load [name], unload, save <name>, erase <name>, skip [n], skipto <n>, unskip [n], add <n>, delete <n>, export [coleweight|skytils], setupmode").withStyle(ChatFormatting.GRAY));
+        say(Component.literal("/s2o list, load [name], unload, save <name>, erase <name>, skip [n], skipto <n>, unskip [n], add <n>, delete <n>, export [coleweight|skytils], setupmode").withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
@@ -197,17 +192,17 @@ public final class OrderedWaypoints {
 
     // ------------------------------------------------------------------------------------------------ commands
 
-    /** /sho list (and the Routes tab of /s2 wp): the saved routes, each with a [Load] button. */
+    /** /s2o list (and the Routes tab of /s2 wp): the saved routes, each with a [Load] button. */
     public static void listRoutes() {
         if (saved.isEmpty()) {
-            say(Component.literal("No saved routes yet. Copy a route and use /sho load, then /sho save <name>.").withStyle(ChatFormatting.GRAY));
+            say(Component.literal("No saved routes yet. Copy a route and use /s2o load, then /s2o save <name>.").withStyle(ChatFormatting.GRAY));
             return;
         }
         net.minecraft.network.chat.MutableComponent text = Component.literal("Saved routes:").withStyle(ChatFormatting.GOLD);
         for (Map.Entry<String, List<Wp>> e : saved.entrySet()) {
             text.append(Component.literal("\n  " + e.getKey() + " (" + e.getValue().size() + ") ").withStyle(ChatFormatting.WHITE))
                 .append(Component.literal("[Load]").withStyle(s -> s.withColor(ChatFormatting.GREEN)
-                    .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/s2 sho load " + e.getKey()))
+                    .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/s2o load " + e.getKey()))
                     .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Load " + e.getKey())))));
         }
         say(text);
@@ -358,7 +353,7 @@ public final class OrderedWaypoints {
         for (Wp w : route) copy.add(w.copy());
         saved.put(name, copy);
         saveFile();
-        say(Component.literal("Route saved as " + name + ". Do /sho load " + name + " to import it.").withStyle(ChatFormatting.GREEN));
+        say(Component.literal("Route saved as " + name + ". Do /s2o load " + name + " to import it.").withStyle(ChatFormatting.GREEN));
     }
 
     private static void erase(String name) {

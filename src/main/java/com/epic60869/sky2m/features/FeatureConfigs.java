@@ -6437,7 +6437,7 @@ public final class FeatureConfigs {
     /** SkyHanni's OrderedWaypointsConfig (LGPL-2.1), which credits Coleweight and SoopyV2. */
     public static final class OrderedWaypoints {
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Ordered waypoints: load a route from your clipboard with /sho load, and the waypoints show one after another as you reach them. /sho load, unload, save, skip, skipto, unskip, add, delete, export, erase, setupmode. Also /s2 sho.")
+        @ConfigOption(name = "Enabled", desc = "Ordered waypoints: load a route from your clipboard with /s2o load, and the waypoints show one after another as you reach them. /s2o load, unload, save, skip, skipto, unskip, add, delete, export, erase, setupmode. Also /s2 sho.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
@@ -6502,7 +6502,7 @@ public final class FeatureConfigs {
         public boolean showAll = false;
 
         @Expose
-        @ConfigOption(name = "Setup Mode", desc = "For building routes: also show every waypoint within the range below, and a line of sight from the current waypoint to the next. Also /sho setupmode.")
+        @ConfigOption(name = "Setup Mode", desc = "For building routes: also show every waypoint within the range below, and a line of sight from the current waypoint to the next. Also /s2o setupmode.")
         @ConfigEditorBoolean
         public boolean setupMode = false;
 
@@ -6789,7 +6789,7 @@ public final class FeatureConfigs {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Ordered Waypoints", desc = "Ordered waypoints (/sho): routes that show one waypoint after another.")
+        @ConfigOption(name = "Ordered Waypoints", desc = "Ordered waypoints (/s2o): routes that show one waypoint after another.")
         public OrderedWaypoints ordered = new OrderedWaypoints();
     }
 

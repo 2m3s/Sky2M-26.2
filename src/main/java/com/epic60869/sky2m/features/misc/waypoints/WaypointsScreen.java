@@ -18,7 +18,7 @@ import java.util.Locale;
  * /s2w: the Area Waypoints manager, laid out like Odin's: the areas on the left (search them, ● marks where you are,
  * the number is how many waypoints it has), the selected area's waypoints on the right (switch, colour, label and
  * position; click one to edit it, X to delete it), and Add Waypoint, Import, Export and Done along the bottom. The tabs
- * at the top switch to the other two waypoint managers: Groups (/s2 waypoints) and Ordered Routes (/sho).
+ * at the top switch to the other two waypoint managers: Groups (/s2 waypoints) and Ordered Routes (/s2o).
  */
 public final class WaypointsScreen extends Screen {
     private static final int DIALOG_W = 440, PAD = 10, AREA_W = 140, SEARCH_Y = 24, SEARCH_H = 18, LIST_Y = 48;
@@ -194,7 +194,7 @@ public final class WaypointsScreen extends Screen {
     private static final int TAB_Y = 4, TAB_H = 16;
     private static final String TAB_AREA = "Area Waypoints";
 
-    /** The three waypoint managers as tabs: Area Waypoints (this screen), Groups (/s2 waypoints), Routes (/sho). */
+    /** The three waypoint managers as tabs: Area Waypoints (this screen), Groups (/s2 waypoints), Routes (/s2o). */
     private List<Footer> tabs() {
         String[] labels = {TAB_AREA, "Groups", "Ordered Routes"};
         int gap = 4, total = -gap;

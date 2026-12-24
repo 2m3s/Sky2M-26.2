@@ -1237,7 +1237,7 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
-        @ConfigOption(name = "Waypoints", desc = "Chat waypoints, Area Waypoints (/s2w) and Ordered Waypoints (/sho). The waypoint groups manager is /s2 waypoints.")
+        @ConfigOption(name = "Waypoints", desc = "Chat waypoints, Area Waypoints (/s2w) and Ordered Waypoints (/s2o). The waypoint groups manager is /s2 waypoints.")
         @ConfigAccordionId(id = 2309)
         public com.epic60869.sky2m.features.FeatureConfigs.Waypoints waypoints = new com.epic60869.sky2m.features.FeatureConfigs.Waypoints();
 
