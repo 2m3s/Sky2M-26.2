@@ -2125,6 +2125,11 @@ public final class FeatureConfigs {
         public boolean crystalWaypointsFromChat = true;
 
         @Expose
+        @ConfigOption(name = "Line To Nearest Waypoint", desc = "Draw a line from your crosshair to the nearest Crystal Hollows waypoint.")
+        @ConfigEditorBoolean
+        public boolean crystalWaypointsLine = false;
+
+        @Expose
         @ConfigOption(name = "Auto-Find From Nametags", desc = "Mark King Yolkar, Odawa, Xalx, Corleone, the Key Guardian and the Jungle Temple door guardian as soon as their nametags load, even from a distance.")
         @ConfigEditorBoolean
         public boolean crystalWaypointsNametags = false;

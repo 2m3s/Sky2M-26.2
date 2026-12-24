@@ -45,6 +45,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Zombie Shootout lamp timer (Events > Carnival > Zombie Shootout, on with Zombie Shootout): a HUD with how long a lit Redstone Lamp stays lit, the lamp highlighted in red, and an optional line to it.
 
 ### Changed
+- Make Crystal Hollows waypoints stand out: a wide coloured column over each one, a thick outline, names and distances that grow with distance so they stay readable from far away, the one under your crosshair getting bigger and showing its coordinates, and an optional line to the nearest waypoint (Line To Nearest Waypoint).
 - Tidy up duplicated code (no change to features).
 - Count Crystal Nucleus loot only once you pick the bundle up, so the tracker no longer spoils what's in it.
 - Speed up the slowest HUDs: the Profit Tracker no longer re-reads its text and rebuilds every item icon each frame, the Craft Helper finds item names straight away instead of searching the whole item list for every line each tick and keeps its lines until the recipe changes, and Skill Progress, Skill ETA, the Crystal Hollows Map and HUDs with a HUD theme reuse their text between frames.

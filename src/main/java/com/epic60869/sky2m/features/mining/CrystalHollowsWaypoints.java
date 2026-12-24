@@ -26,6 +26,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedHashMap;
@@ -135,15 +136,27 @@ public final class CrystalHollowsWaypoints {
             if (!enabled()) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
+            Vec3 eyes = mc.player.getEyePosition();
+            BlockPos nearest = config().crystalWaypointsLine ? nearest(eyes) : null;
+            BlockPos hovered = hovered(eyes, mc.player.getLookAngle());
             for (var entry : ACTIVE.entrySet()) {
                 Place place = entry.getKey();
                 BlockPos pos = entry.getValue();
                 float[] rgb = {(place.colour >> 16 & 255) / 255f, (place.colour >> 8 & 255) / 255f, (place.colour & 255) / 255f};
                 collector.submitFilledBoxWithBeaconBeam(pos, rgb, 0.5f, true);
-                double distance = mc.player.position().distanceTo(Vec3.atCenterOf(pos));
-                Vec3 label = Vec3.atCenterOf(pos).add(0, 1.5, 0);
-                collector.submitText(Component.literal(place.label).withColor(place.colour), label, 2f, true);
-                collector.submitText(Component.literal(Math.round(distance) + "m").withStyle(ChatFormatting.YELLOW), label.add(0, -0.6, 0), 1.5f, true);
+                // A wide, see-through column on top of the thin beam, so it shows up from across the Hollows.
+                boolean hover = pos.equals(hovered);
+                collector.submitFilledBox(new AABB(pos.getX() - 0.5, pos.getY() + 1, pos.getZ() - 0.5, pos.getX() + 1.5, 256, pos.getZ() + 1.5), rgb, hover ? 0.35f : 0.18f, true);
+                collector.submitOutlinedBox(pos, rgb, hover ? 6f : 4f, true);
+                if (pos.equals(nearest)) collector.submitLineFromCursor(Vec3.atCenterOf(pos), rgb, 1f, 3f);
+                double distance = eyes.distanceTo(Vec3.atCenterOf(pos));
+                // Labels grow with distance (like Diana waypoints), so far places stay readable.
+                // The one under your crosshair grows, and shows its coordinates.
+                float scale = labelScale(distance) * (hover ? HOVER_SCALE : 1f);
+                Vec3 label = Vec3.atCenterOf(pos).add(0, 1.5 + scale * 0.3, 0);
+                collector.submitText(Component.literal(place.label).withColor(place.colour), label, scale, true);
+                collector.submitText(Component.literal(Math.round(distance) + "m").withStyle(ChatFormatting.YELLOW), label.add(0, -0.3 * scale, 0), scale * 0.8f, true);
+                if (hover) collector.submitText(Component.literal(pos.getX() + ", " + pos.getY() + ", " + pos.getZ()).withStyle(ChatFormatting.GRAY), label.add(0, -0.55 * scale, 0), scale * 0.6f, true);
             }
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
@@ -191,6 +204,53 @@ public final class CrystalHollowsWaypoints {
                     }))));
             }
         });
+    }
+
+    /** World text scale for a waypoint this far away: 2 close up, growing to 10 far off. */
+    public static float labelScale(double distance) {
+        return (float) Math.max(2, Math.min(10, distance / 12));
+    }
+
+    /** How much bigger the waypoint under your crosshair gets. */
+    static final float HOVER_SCALE = 1.6f;
+    /** How close (in degrees) your crosshair has to be to a waypoint or its name to count as on it. */
+    static final double HOVER_DEGREES = 4;
+
+    /** Degrees between where you look and the direction to a point. */
+    public static double lookAngle(Vec3 eyes, Vec3 look, Vec3 target) {
+        Vec3 to = target.subtract(eyes);
+        double length = to.length() * look.length();
+        if (length < 1e-6) return 0;
+        return Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, to.dot(look) / length))));
+    }
+
+    /** The waypoint your crosshair is on (its block or its name), the closest one to the crosshair if several are. */
+    private static BlockPos hovered(Vec3 eyes, Vec3 look) {
+        BlockPos best = null;
+        double bestAngle = HOVER_DEGREES;
+        for (BlockPos pos : ACTIVE.values()) {
+            Vec3 centre = Vec3.atCenterOf(pos);
+            float scale = labelScale(eyes.distanceTo(centre));
+            double angle = Math.min(lookAngle(eyes, look, centre), lookAngle(eyes, look, centre.add(0, 1.5 + scale * 0.3, 0)));
+            if (angle < bestAngle) {
+                bestAngle = angle;
+                best = pos;
+            }
+        }
+        return best;
+    }
+
+    private static BlockPos nearest(Vec3 from) {
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (BlockPos pos : ACTIVE.values()) {
+            double d = from.distanceToSqr(Vec3.atCenterOf(pos));
+            if (d < bestDistance) {
+                bestDistance = d;
+                best = pos;
+            }
+        }
+        return best;
     }
 
     private static java.util.List<String> labels() {
