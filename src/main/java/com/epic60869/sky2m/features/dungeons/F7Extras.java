@@ -567,11 +567,7 @@ public final class F7Extras {
     }
 
     private static int argb(String value, int fallback) {
-        try {
-            return com.epic60869.sky2m.custom.util.ChromaColours.parse(value).getEffectiveColourRGB();
-        } catch (Exception e) {
-            return fallback;
-        }
+        return com.epic60869.sky2m.custom.util.ChromaColours.argb(value, fallback);
     }
 
     private static float[] rgb(int argb) {

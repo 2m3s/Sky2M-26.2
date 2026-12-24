@@ -712,11 +712,7 @@ public final class FishingMore {
     // ------------------------------------------------------------------------------------------------ helpers
 
     private static int argb(String value, int fallback) {
-        try {
-            return ChromaColours.parse(value).getEffectiveColourRGB();
-        } catch (Exception e) {
-            return fallback;
-        }
+        return ChromaColours.argb(value, fallback);
     }
 
     private static String dur(long millis) {

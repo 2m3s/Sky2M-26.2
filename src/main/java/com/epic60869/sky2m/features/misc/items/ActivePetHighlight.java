@@ -133,10 +133,6 @@ public final class ActivePetHighlight {
     }
 
     private static int colour(String value) {
-        try {
-            return com.epic60869.sky2m.custom.util.ChromaColours.parse(value).getEffectiveColourRGB();
-        } catch (Exception e) {
-            return 0xAA55FF55;
-        }
+        return com.epic60869.sky2m.custom.util.ChromaColours.argb(value, 0xAA55FF55);
     }
 }

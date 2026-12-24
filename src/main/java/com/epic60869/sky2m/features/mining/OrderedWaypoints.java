@@ -526,12 +526,7 @@ public final class OrderedWaypoints {
     }
 
     private static float[] rgb(String colour) {
-        try {
-            int argb = ChromaColours.parse(colour).getEffectiveColourRGB();
-            return new float[]{((argb >> 16) & 0xFF) / 255f, ((argb >> 8) & 0xFF) / 255f, (argb & 0xFF) / 255f};
-        } catch (Exception e) {
-            return new float[]{1f, 1f, 1f};
-        }
+        return ChromaColours.rgb(colour, new float[]{1f, 1f, 1f});
     }
 
     private static float alpha(String colour) {

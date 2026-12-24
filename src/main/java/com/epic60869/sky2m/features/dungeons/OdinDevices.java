@@ -71,12 +71,7 @@ public final class OdinDevices {
     }
 
     private static float[] colour(String value, float[] fallback) {
-        try {
-            int argb = com.epic60869.sky2m.custom.util.ChromaColours.parse(value).getEffectiveColourRGB();
-            return new float[]{((argb >> 16) & 0xFF) / 255f, ((argb >> 8) & 0xFF) / 255f, (argb & 0xFF) / 255f, ((argb >>> 24) & 0xFF) / 255f};
-        } catch (Exception e) {
-            return fallback;
-        }
+        return com.epic60869.sky2m.custom.util.ChromaColours.rgba(value, fallback);
     }
 
     public static void init() {

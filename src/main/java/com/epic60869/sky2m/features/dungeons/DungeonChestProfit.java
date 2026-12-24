@@ -547,10 +547,6 @@ public final class DungeonChestProfit {
     }
 
     private static int colour(String value, int fallback) {
-        try {
-            return com.epic60869.sky2m.custom.util.ChromaColours.parse(value).getEffectiveColourRGB();
-        } catch (Exception e) {
-            return fallback;
-        }
+        return com.epic60869.sky2m.custom.util.ChromaColours.argb(value, fallback);
     }
 }

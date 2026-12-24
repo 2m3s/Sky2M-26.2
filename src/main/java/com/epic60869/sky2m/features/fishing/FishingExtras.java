@@ -393,12 +393,7 @@ public final class FishingExtras {
     }
 
     private static float[] colour(String value) {
-        try {
-            int argb = com.epic60869.sky2m.custom.util.ChromaColours.parse(value).getEffectiveColourRGB();
-            return new float[]{((argb >> 16) & 0xFF) / 255f, ((argb >> 8) & 0xFF) / 255f, (argb & 0xFF) / 255f, ((argb >>> 24) & 0xFF) / 255f};
-        } catch (Exception e) {
-            return new float[]{1f, 0.4f, 1f, 1f};
-        }
+        return com.epic60869.sky2m.custom.util.ChromaColours.rgba(value, new float[]{1f, 0.4f, 1f, 1f});
     }
 
     public static final class Config {

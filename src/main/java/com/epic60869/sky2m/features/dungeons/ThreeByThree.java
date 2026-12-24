@@ -38,11 +38,7 @@ public final class ThreeByThree {
     }
 
     private static int colour(String value) {
-        try {
-            return com.epic60869.sky2m.custom.util.ChromaColours.parse(value).getEffectiveColourRGB();
-        } catch (Exception e) {
-            return 0xFF55FF55;
-        }
+        return com.epic60869.sky2m.custom.util.ChromaColours.argb(value, 0xFF55FF55);
     }
 
     private static float[] rgb(int argb) {

@@ -48,11 +48,7 @@ public final class StorageOverlay {
     }
 
     public static int colour(String special) {
-        try {
-            return com.epic60869.sky2m.custom.util.ChromaColours.parse(special).getEffectiveColourRGB();
-        } catch (Exception e) {
-            return 0xFFFFFF00;
-        }
+        return com.epic60869.sky2m.custom.util.ChromaColours.argb(special, 0xFFFFFF00);
     }
 
     public static double adjustScrollSpeed(double amount) {
