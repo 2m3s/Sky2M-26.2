@@ -230,6 +230,7 @@ public final class NucleusTracker {
         if (!data.pending.isEmpty()) collect(false);
         data.pending = new LinkedHashMap<>(loot);
         arrived.clear();
+        rareShown = false;
         lastInventory = null;
         save();
         if (!SessionTracker.counting()) return;
@@ -251,6 +252,12 @@ public final class NucleusTracker {
             if (loose(name).equals(gain)) match = name;
         }
         if (match == null) return;
+        // The bundle's own rare loot (or its Pickonimbus) arriving means it was just picked up: show the rare loot
+        // now, rather than once the gemstones' [Sacks] message comes in up to 30 seconds later.
+        if (!rareShown && (isRare(match) || match.equals("Pickonimbus 2000"))) {
+            rareShown = true;
+            showRare(data.pending);
+        }
         // Three different Fine gemstones: one /gfs or a lucky drop on its own isn't the bundle.
         if (fine > 0) {
             if (!match.startsWith("Fine ")) return;
@@ -262,13 +269,18 @@ public final class NucleusTracker {
 
     /** The bundle's rare loot, shown on the RNG HUD (like a RARE DROP!) when you pick the bundle up. */
     private static final Set<String> RARE = Set.of("Divan's Alloy", "Quick Claw", "Jaderald", "Divan Fragment");
+    /** How long the rare loot stays on the RNG HUD (longer than a normal drop's 3 seconds). */
+    private static final long RARE_MILLIS = 8000L;
+    /** The pending bundle's rare loot is already on the RNG HUD. */
+    private static boolean rareShown;
 
     /** {@code seen}: picked up just now (not a bundle found still waiting when the next one came). */
     private static void collect(boolean seen) {
         Map<String, Long> loot = data.pending;
         data.pending = new LinkedHashMap<>();
         arrived.clear();
-        if (seen) showRare(loot);
+        if (seen && !rareShown) showRare(loot);
+        rareShown = false;
         if (tracking()) {
             data.runs++;
             for (Map.Entry<String, Long> e : loot.entrySet()) {
@@ -288,7 +300,7 @@ public final class NucleusTracker {
             if (!isRare(e.getKey())) continue;
             var rgb = net.minecraft.network.chat.TextColor.fromLegacyFormat(colour(e.getKey()));
             com.epic60869.sky2m.features.misc.tools.RngHud.get().showDrop(e.getKey(), (int) Math.min(Integer.MAX_VALUE, e.getValue()),
-                rgb == null ? 0xFFFFFFFF : 0xFF000000 | rgb.getValue());
+                rgb == null ? 0xFFFFFFFF : 0xFF000000 | rgb.getValue(), RARE_MILLIS);
         }
     }
 

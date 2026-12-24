@@ -117,9 +117,14 @@ public final class RngHud {
      * it's worth, with its price once it's known. {@code colour} is its rarity colour (ARGB).
      */
     public void showDrop(String item, int amount, int colour) {
+        showDrop(item, amount, colour, SHOW_MILLIS);
+    }
+
+    /** {@link #showDrop(String, int, int)}, shown for {@code millis}. */
+    public void showDrop(String item, int amount, int colour, long millis) {
         if (item == null || item.isBlank() || amount <= 0) return;
         String key = item.toLowerCase(Locale.ROOT);
-        long shownUntil = System.currentTimeMillis() + SHOW_MILLIS;
+        long shownUntil = System.currentTimeMillis() + millis;
         activeDrops.merge(key, new Drop(amount, item, "BIG", 0L, shownUntil, colour),
             (current, added) -> new Drop(current.amount() + amount, current.name(), current.rarity(), current.unitPrice(), shownUntil, colour));
         ItemPriceResolver.valueByNameAsync(item).thenAccept(ignored -> {

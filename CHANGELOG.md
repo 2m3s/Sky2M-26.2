@@ -110,6 +110,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix rare Crystal Nucleus loot (Jaderald, Divan Fragments, Divan's Alloy, Quick Claw) being easy to miss on the RNG HUD: it now shows the moment you pick the bundle up instead of when the gemstones' [Sacks] message arrives, and stays for 8 seconds.
 - Fix the Crystal Nucleus Tracker HUD costing several milliseconds a frame (it looked up every item's rarity on each frame).
 - Fix the Sea Creature Tracker still showing or counting when turned off: off now turns off its HUD, its copy over menus, its clickable lines and its counting (its description no longer promises catches per hour).
 - Fix the profit trackers counting items again when you take them out of your sacks (/gfs) or put them back (dropping them, a sack menu), and counting armor you swap or gear you craft (like an Ember Ash Chestplate on the Mining tracker) as drops.
