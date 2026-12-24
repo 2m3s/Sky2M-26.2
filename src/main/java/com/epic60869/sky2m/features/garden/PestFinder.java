@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.garden;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -695,12 +696,7 @@ public final class PestFinder {
     private static void save() {
         if (!dirty) return;
         dirty = false;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(storage), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save garden-plots.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(storage), "[Sky2M] Could not save garden-plots.json: ");
     }
 
     // ---------------------------------------------------------------------------------------------- helpers

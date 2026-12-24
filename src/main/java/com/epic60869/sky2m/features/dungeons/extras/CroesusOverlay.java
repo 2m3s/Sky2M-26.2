@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.dungeons.extras;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
@@ -156,12 +157,7 @@ public final class CroesusOverlay {
         String json = GSON.toJson(runs());
         Path file = file(loadedProfile);
         CompletableFuture.runAsync(() -> {
-            try {
-                Files.createDirectories(file.getParent());
-                Files.writeString(file, json);
-            } catch (Exception e) {
-                System.err.println("[Sky2M] Croesus Overlay couldn't save its runs: " + e.getMessage());
-            }
+            Sky2MFiles.write(file, () -> json, "[Sky2M] Croesus Overlay couldn't save its runs: ");
         });
     }
 

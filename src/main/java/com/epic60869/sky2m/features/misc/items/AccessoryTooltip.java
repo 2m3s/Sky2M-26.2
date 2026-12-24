@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.items;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -352,12 +353,7 @@ public final class AccessoryTooltip {
             o.add("recombobulatedAccessories", recombobulated);
             root.add(profile, o);
         });
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(root), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save accessory-bag.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(root), "[Sky2M] Could not save accessory-bag.json: ");
     }
 
     // ---------------------------------------------------------------- types

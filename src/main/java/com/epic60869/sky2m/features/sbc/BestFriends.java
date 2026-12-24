@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.sbc;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.Sky2MLocation;
 import com.epic60869.sky2m.features.misc.chat.PartyCommands;
@@ -215,12 +216,7 @@ public final class BestFriends {
 
     private static synchronized void save() {
         savedAt = System.currentTimeMillis();
-        try {
-            Files.createDirectories(FILE.getParent());
-            Files.writeString(FILE, GSON.toJson(records()));
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Best Friends couldn't save: " + e.getMessage());
-        }
+        Sky2MFiles.write(FILE, () -> GSON.toJson(records()), "[Sky2M] Best Friends couldn't save: ");
     }
 
     /** Everyone, most time first, counting the stretch running now. */

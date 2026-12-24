@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.system;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.FeatureConfigs;
@@ -171,9 +172,6 @@ public final class NetworthHistory {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(new ArrayList<>(history)), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {}
+        Sky2MFiles.writeQuietly(file, () -> GSON.toJson(new ArrayList<>(history)));
     }
 }

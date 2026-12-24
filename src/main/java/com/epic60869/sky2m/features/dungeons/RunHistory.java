@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.dungeons;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -297,12 +298,7 @@ public final class RunHistory {
             return;
         }
         WRITER.execute(() -> {
-            try {
-                Files.createDirectories(FILE.getParent());
-                Files.writeString(FILE, json);
-            } catch (Exception e) {
-                System.err.println("[Sky2M] Run History couldn't save its runs: " + e.getMessage());
-            }
+            Sky2MFiles.write(FILE, () -> json, "[Sky2M] Run History couldn't save its runs: ");
         });
     }
 

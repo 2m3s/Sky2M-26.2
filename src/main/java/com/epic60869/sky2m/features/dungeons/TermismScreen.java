@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.dungeons;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import net.fabricmc.loader.api.FabricLoader;
@@ -384,10 +385,7 @@ public final class TermismScreen extends Screen {
     }
 
     private static void savePbs(JsonObject pbs) {
-        try {
-            Files.createDirectories(PB_FILE.getParent());
-            Files.writeString(PB_FILE, pbs.toString());
-        } catch (Exception ignored) {}
+        Sky2MFiles.writeQuietly(PB_FILE, () -> pbs.toString());
     }
 
     // ------------------------------------------------------------------------------------------------ drawing

@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.price;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -259,10 +260,7 @@ public final class PriceService {
             if (response.statusCode() == 200) {
                 JsonObject parsed = JsonParser.parseString(response.body()).getAsJsonObject();
                 if (parsed.has("items")) {
-                    try {
-                        java.nio.file.Files.createDirectories(file.getParent());
-                        java.nio.file.Files.writeString(file, response.body());
-                    } catch (Exception ignored) {}
+                    Sky2MFiles.writeQuietly(file, () -> response.body());
                     return parsed;
                 }
             } else {

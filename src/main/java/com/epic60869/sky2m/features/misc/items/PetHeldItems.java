@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.items;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.custom.RepoItems;
@@ -141,11 +142,6 @@ public final class PetHeldItems {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(Map.copyOf(HELD)), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save pet-held-items.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(Map.copyOf(HELD)), "[Sky2M] Could not save pet-held-items.json: ");
     }
 }

@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.fishing;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -238,12 +239,7 @@ public final class RareSc {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(file().getParent());
-            Files.writeString(file(), GSON.toJson(RECORDS), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save rare sea creature stats: " + e.getMessage());
-        }
+        Sky2MFiles.write(file(), () -> GSON.toJson(RECORDS), "[Sky2M] Couldn't save rare sea creature stats: ");
     }
 
     /**
@@ -311,12 +307,7 @@ public final class RareSc {
     }
 
     private static void saveDrops() {
-        try {
-            Files.createDirectories(dropsFile().getParent());
-            Files.writeString(dropsFile(), GSON.toJson(DROPS), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save rare drop stats: " + e.getMessage());
-        }
+        Sky2MFiles.write(dropsFile(), () -> GSON.toJson(DROPS), "[Sky2M] Couldn't save rare drop stats: ");
     }
 
     /** {@code catches} sea creatures caught: one more for every rare drop's count. */

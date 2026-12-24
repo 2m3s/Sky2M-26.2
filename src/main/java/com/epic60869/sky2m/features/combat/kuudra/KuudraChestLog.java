@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.combat.kuudra;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.Sky2MChat;
 import com.epic60869.sky2m.features.tracker.DungeonDropTracker;
@@ -191,11 +192,6 @@ public final class KuudraChestLog {
 
     private static synchronized void save() {
         if (file == null) return;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(CHESTS), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save the Kuudra chests: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(CHESTS), "[Sky2M] Couldn't save the Kuudra chests: ");
     }
 }

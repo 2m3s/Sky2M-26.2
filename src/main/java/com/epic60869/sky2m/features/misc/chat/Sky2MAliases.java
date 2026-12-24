@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.chat;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -129,12 +130,7 @@ public final class Sky2MAliases {
     }
 
     private static synchronized void save() {
-        try {
-            Files.createDirectories(file().getParent());
-            Files.writeString(file(), GSON.toJson(aliases()), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save aliases.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file(), () -> GSON.toJson(aliases()), "[Sky2M] Couldn't save aliases.json: ");
     }
 
     private static void add(String name, String command) {

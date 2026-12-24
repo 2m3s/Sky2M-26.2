@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.profileviewer;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.RepoPattern;
 import com.google.gson.Gson;
@@ -82,9 +83,6 @@ public final class PetHeads {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(heads), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {}
+        Sky2MFiles.writeQuietly(file, () -> GSON.toJson(heads));
     }
 }

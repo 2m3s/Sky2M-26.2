@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.events;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.core.Sky2MAlerts;
@@ -130,12 +131,7 @@ public final class EventsFeatures {
 
     static void save() {
         if (file == null) return;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(store), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save sky2m-events.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(store), "[Sky2M] Could not save sky2m-events.json: ");
     }
 
     // ------------------------------------------------------------------------------------------------ chat

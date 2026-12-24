@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.profit;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
 import com.epic60869.sky2m.features.FeatureConfigs;
 import com.google.gson.Gson;
@@ -76,12 +77,7 @@ public final class ProfitItemPrices {
 
     private static void save() {
         if (file == null) return;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(CHOICES), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save the profit tracker item prices: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(CHOICES), "[Sky2M] Couldn't save the profit tracker item prices: ");
     }
 
     /** The price source the player picked for {@code id}, {@link Source#DEFAULT} if none. */

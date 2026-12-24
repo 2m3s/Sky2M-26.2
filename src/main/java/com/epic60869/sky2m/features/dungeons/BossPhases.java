@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.dungeons;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -386,10 +387,6 @@ public final class BossPhases {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(FILE.getParent());
-            Files.writeString(FILE, GSON.toJson(records), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {
-        }
+        Sky2MFiles.writeQuietly(FILE, () -> GSON.toJson(records));
     }
 }

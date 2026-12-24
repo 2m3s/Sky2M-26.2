@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.combat;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -641,11 +642,6 @@ public final class DianaAchievements {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(saved), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save the Diana achievements: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(saved), "[Sky2M] Couldn't save the Diana achievements: ");
     }
 }

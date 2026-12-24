@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.social;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -87,12 +88,7 @@ public final class ScreenshotGallery extends Screen {
     /** ScreenshotShare uploaded {@code file}: remember its link. */
     static synchronized void uploaded(String file, String link) {
         links().put(file, link);
-        try {
-            Files.createDirectories(linksFile().getParent());
-            Files.writeString(linksFile(), GSON.toJson(links()), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save screenshot-links.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(linksFile(), () -> GSON.toJson(links()), "[Sky2M] Couldn't save screenshot-links.json: ");
     }
 
     private static synchronized String link(String file) {

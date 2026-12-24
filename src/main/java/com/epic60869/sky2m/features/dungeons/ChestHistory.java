@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.dungeons;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.price.ItemPriceResolver;
@@ -405,12 +406,7 @@ public final class ChestHistory {
         String json = GSON.toJson(chests());
         Path file = file(loadedProfile);
         CompletableFuture.runAsync(() -> {
-            try {
-                Files.createDirectories(file.getParent());
-                Files.writeString(file, json);
-            } catch (Exception e) {
-                System.err.println("[Sky2M] Chest History couldn't save its chests: " + e.getMessage());
-            }
+            Sky2MFiles.write(file, () -> json, "[Sky2M] Chest History couldn't save its chests: ");
         });
     }
 

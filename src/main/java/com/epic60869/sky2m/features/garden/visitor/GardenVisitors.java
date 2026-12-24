@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.garden.visitor;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoTable;
 
 import com.epic60869.sky2m.features.core.RepoPattern;
@@ -488,10 +489,7 @@ public final class GardenVisitors {
     private static void save() {
         if (!dirty || file == null) return;
         dirty = false;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(profiles), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {}
+        Sky2MFiles.writeQuietly(file, () -> GSON.toJson(profiles));
     }
 
     // ------------------------------------------------------------------------------------------------ tick

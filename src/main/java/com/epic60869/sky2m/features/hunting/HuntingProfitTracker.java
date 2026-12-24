@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.hunting;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.price.ItemPriceResolver;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.util.Compat;
@@ -20,7 +21,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -218,11 +218,6 @@ public final class HuntingProfitTracker {
 
     private static void save() {
         dirty = false;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(total), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save hunting-profit.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(total), "[Sky2M] Couldn't save hunting-profit.json: ");
     }
 }

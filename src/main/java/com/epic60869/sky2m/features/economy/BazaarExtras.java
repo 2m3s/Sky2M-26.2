@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.economy;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.price.Sky2MPriceTooltip;
@@ -120,12 +121,7 @@ final class BazaarExtras {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(state), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save bazaar-daily.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(state), "[Sky2M] Could not save bazaar-daily.json: ");
     }
 
     /** On a product page, the product icon's tooltip says which way of selling pays more. */

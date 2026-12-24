@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.hunting;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
@@ -24,7 +25,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -547,11 +547,6 @@ public final class AttributeShards {
 
     static void save() {
         dirty = false;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(saved), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save hunting.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(saved), "[Sky2M] Couldn't save hunting.json: ");
     }
 }

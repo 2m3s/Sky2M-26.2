@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.chat;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.features.core.Sky2MChat;
@@ -78,10 +79,7 @@ public final class Sky2MCurrentChat {
     private static void set(String newChannel, String player) {
         channel = newChannel;
         privatePlayer = player;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, channel, StandardCharsets.UTF_8);
-        } catch (Exception ignored) {}
+        Sky2MFiles.writeQuietly(file, () -> channel);
     }
 
     private static Component display() {

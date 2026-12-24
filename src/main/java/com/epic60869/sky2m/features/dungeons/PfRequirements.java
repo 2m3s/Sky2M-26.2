@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.dungeons;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.util.Compat;
 import com.epic60869.sky2m.features.FeatureConfigs;
@@ -162,12 +163,7 @@ public final class PfRequirements {
     }
 
     static synchronized void save() {
-        try {
-            Files.createDirectories(file().getParent());
-            Files.writeString(file(), GSON.toJson(all()), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save pf-requirements.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file(), () -> GSON.toJson(all()), "[Sky2M] Couldn't save pf-requirements.json: ");
     }
 
     // ------------------------------------------------------------------------------------------------ text

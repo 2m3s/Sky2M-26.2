@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.dungeons;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.social.Sky2MPlayerNotes;
 import com.epic60869.sky2m.custom.util.Compat;
@@ -100,12 +101,7 @@ public final class PfHistory {
     }
 
     private static synchronized void save() {
-        try {
-            Files.createDirectories(file().getParent());
-            Files.writeString(file(), GSON.toJson(seen()), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save pf-history.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file(), () -> GSON.toJson(seen()), "[Sky2M] Couldn't save pf-history.json: ");
     }
 
     /** Someone joined your group from the Party Finder: counts it, and says if you've played with them before. */

@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.dungeons;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -276,9 +277,6 @@ public final class CataCalculator {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(saved), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {}
+        Sky2MFiles.writeQuietly(file, () -> GSON.toJson(saved));
     }
 }

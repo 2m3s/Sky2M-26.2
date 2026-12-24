@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.slayer;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoTable;
 
 import com.epic60869.sky2m.features.core.RepoPattern;
@@ -417,11 +418,6 @@ public final class SlayerRngMeterDisplay {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(METERS), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save slayer-rng-meter.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(METERS), "[Sky2M] Could not save slayer-rng-meter.json: ");
     }
 }

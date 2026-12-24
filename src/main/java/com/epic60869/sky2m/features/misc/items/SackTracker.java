@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.items;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.features.misc.items.Sky2MStorageSearch;
@@ -289,9 +290,6 @@ public final class SackTracker {
         if (!dirty || file == null) return;
         awaitLoaded();
         dirty = false;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(PROFILES), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {}
+        Sky2MFiles.writeQuietly(file, () -> GSON.toJson(PROFILES));
     }
 }

@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.profit;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
@@ -87,11 +88,6 @@ final class SlayerPace {
         savedAt = now;
         Map<String, Best> out = new LinkedHashMap<>();
         BESTS.forEach((preset, best) -> out.put(preset.name(), best));
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(out), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save slayer-pace-bests.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(out), "[Sky2M] Could not save slayer-pace-bests.json: ");
     }
 }

@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.garden.skyhanni;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -355,11 +356,6 @@ public final class JacobContest {
     private static void save() {
         if (!dirty) return;
         dirty = false;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(contests), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save jacob-contests.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(contests), "[Sky2M] Could not save jacob-contests.json: ");
     }
 }

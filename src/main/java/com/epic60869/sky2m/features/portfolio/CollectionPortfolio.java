@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.portfolio;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.config.Sky2MConfig;
 import com.epic60869.sky2m.custom.RepoItems;
 import com.epic60869.sky2m.custom.util.Compat;
@@ -355,12 +356,7 @@ public final class CollectionPortfolio {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(history), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save collections.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(history), "[Sky2M] Could not save collections.json: ");
     }
 
     private static String playerUuid() {

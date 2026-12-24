@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.itemlist;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
@@ -48,12 +49,7 @@ public final class ItemListFavourites {
 
     private static void save() {
         version++;
-        try {
-            Files.createDirectories(FILE.getParent());
-            Files.writeString(FILE, GSON.toJson(saved()));
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Item List couldn't save its favourites: " + e.getMessage());
-        }
+        Sky2MFiles.write(FILE, () -> GSON.toJson(saved()), "[Sky2M] Item List couldn't save its favourites: ");
     }
 
     public static int version() {

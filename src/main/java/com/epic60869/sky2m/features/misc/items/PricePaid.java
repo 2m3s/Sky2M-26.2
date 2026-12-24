@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.misc.items;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -98,11 +99,6 @@ public final class PricePaid {
     }
 
     private static void save() {
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(paid), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save price-paid.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(paid), "[Sky2M] Could not save price-paid.json: ");
     }
 }

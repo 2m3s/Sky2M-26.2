@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.combat;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoTable;
 
 import com.epic60869.sky2m.features.core.RepoPattern;
@@ -797,11 +798,6 @@ public final class DianaTracker {
 
     static void save() {
         dirty = false;
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(saved), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Couldn't save the Diana tracker: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(saved), "[Sky2M] Couldn't save the Diana tracker: ");
     }
 }

@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.features.slayer;
 
+import com.epic60869.sky2m.features.core.Sky2MFiles;
 import com.epic60869.sky2m.features.core.RepoPattern;
 
 import com.epic60869.sky2m.config.Sky2MConfig;
@@ -388,31 +389,16 @@ public final class SlayerTimes {
             removed |= bests.keySet().removeIf(boss -> boss.startsWith("Tarantula Broodfather") || boss.startsWith("Conjoined Brood"));
         }
         if (removed) save();
-        try {
-            Files.createDirectories(marker.getParent());
-            Files.writeString(marker, "Tarantula personal bests were reset once after the phase timing fix.", StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save the Tarantula reset marker: " + e.getMessage());
-        }
+        Sky2MFiles.write(marker, () -> "Tarantula personal bests were reset once after the phase timing fix.", "[Sky2M] Could not save the Tarantula reset marker: ");
     }
 
     private static void saveLastBoss() {
         String boss = lastBoss;
-        try {
-            Files.createDirectories(lastBossFile.getParent());
-            Files.writeString(lastBossFile, boss == null ? "" : boss, StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save slayer-last-boss.txt: " + e.getMessage());
-        }
+        Sky2MFiles.write(lastBossFile, () -> boss == null ? "" : boss, "[Sky2M] Could not save slayer-last-boss.txt: ");
     }
 
     private static void save() {
         Map<String, Map<String, Long>> copy = new HashMap<>(BESTS);
-        try {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(copy), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Could not save slayer-personal-bests.json: " + e.getMessage());
-        }
+        Sky2MFiles.write(file, () -> GSON.toJson(copy), "[Sky2M] Could not save slayer-personal-bests.json: ");
     }
 }
