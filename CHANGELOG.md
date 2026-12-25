@@ -48,6 +48,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Zombie Shootout lamp timer (Events > Carnival > Zombie Shootout, on with Zombie Shootout): a HUD with how long a lit Redstone Lamp stays lit, the lamp highlighted in red, and an optional line to it.
 
 ### Changed
+- Save what each run's score was made of in Run History (secrets, rooms, skill, speed, crypts, Mimic, Prince, Bats, Paul, deaths, puzzles), and write it to the game log when Sky2M's score differs from Hypixel's, so a wrong score shows which part was off.
 - Centre the Item Pickup Log's lines, like the RNG HUD's (Inventory > Item Pickup Log > Centre Lines, on by default; turn it off for the old left-aligned log).
 - Rename the ordered waypoints command /sho to /s2o, so it no longer clashes with SkyHanni (/shordered is gone too; /s2 sho still works).
 - Make Crystal Hollows waypoints stand out: a wide coloured column over each one, a thick outline, names and distances that grow with distance so they stay readable from far away, the one under your crosshair getting bigger and showing its coordinates, and an optional line to the nearest waypoint (Line To Nearest Waypoint).

@@ -91,6 +91,18 @@ public final class ScoreCalculator {
     private static int simTotalSecrets;
     /** Where the points to 300 went at the last calculation; null until there's been one. */
     private static ScoreLoss loss;
+    /** Every part of the last calculation, saved with the run in Run History; null until there's been one. */
+    private static Breakdown breakdown;
+
+    /**
+     * The parts {@link #recalculate} added up, so a score that differs from Hypixel's shows which part was off.
+     * {@code score} is {@code secrets + rooms + skill + bonus + speed}; skill already has puzzles and deaths taken off.
+     */
+    public record Breakdown(int score, int secrets, int rooms, int skill, int speed, int bonus,
+                            int crypts, boolean mimic, boolean prince, int bats, boolean paul,
+                            int deaths, int deathPenalty, Boolean firstDeathSpirit, int puzzles, int puzzlesDone,
+                            int completedRooms, int totalRooms, boolean bloodDone, boolean inBoss,
+                            double secretPercent, int seconds) {}
 
     /**
      * What's between the score and 300, in score points. The first five are points lost, and those minus the bonus score
@@ -146,6 +158,7 @@ public final class ScoreCalculator {
         maxPuzzles = 0;
         puzzlesDone = 0;
         score = 0;
+        breakdown = null;
         simTotalRooms = 0;
         simTotalSecrets = 0;
         loss = null;
@@ -398,7 +411,12 @@ public final class ScoreCalculator {
         int puzzlePenalty = Math.max(0, maxPuzzles - puzzlesDone) * 10;
         int deathPenalty = simActive() ? com.epic60869.sky2m.sim.roomsim.SimScore.deathPenalty() : deathPenalty(deathCount, firstDeathSpirit);
 
-        score = secretsScore + roomScore + Math.max(20, Math.min(100, 20 + skillRooms - puzzlePenalty - deathPenalty)) + bonus + speed;
+        int skill = Math.max(20, Math.min(100, 20 + skillRooms - puzzlePenalty - deathPenalty));
+        score = secretsScore + roomScore + skill + bonus + speed;
+        boolean mimic = mimicKilled() && floorNumber() > 5;
+        breakdown = new Breakdown(score, secretsScore, roomScore, skill, speed, bonus, Math.min(cryptsCount, 5), mimic,
+            princeKilled(), batsKilled, isPaul(), deathCount, deathPenalty, firstDeathSpirit, maxPuzzles, puzzlesDone,
+            completedRooms, totalRooms(), bloodDone, inBoss, secretPercentage, secondsElapsed);
         loss = scoreLoss(secretsScore, roomScore, skillRooms, puzzlePenalty, deathPenalty, speed, bonus, cryptsCount, floorNumber() > 5 && !mimicKilled());
 
         // Like NoammAddons, each milestone the score passes gets its own message (both when it jumps straight past 300).
@@ -410,6 +428,11 @@ public final class ScoreCalculator {
             had300 = true;
             milestone(300);
         }
+    }
+
+    /** The parts of the last calculated score; null before the first calculation. */
+    public static Breakdown breakdown() {
+        return breakdown;
     }
 
     /** The Score Display's "what's stopping 300" line; null before the first calculation. */

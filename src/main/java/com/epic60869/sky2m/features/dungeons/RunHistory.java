@@ -66,6 +66,8 @@ public final class RunHistory {
         public List<Device> devices = new ArrayList<>();
         public List<Member> party = new ArrayList<>();
         public boolean bestTime, bestScore;
+        /** The parts Sky2M's score was made of, to compare with Hypixel's; null for runs saved before it was kept. */
+        public ScoreCalculator.Breakdown scoreBreakdown;
         /** Who died, to what, where and when (Death Recap); null if it wasn't recorded. */
         public List<DeathRecap.DeathEntry> deathLog;
 
@@ -187,6 +189,11 @@ public final class RunHistory {
             run.secretPercent = ScoreCalculator.secretPercentage();
             run.crypts = ScoreCalculator.crypts();
             run.deaths = ScoreCalculator.deaths();
+            run.scoreBreakdown = ScoreCalculator.breakdown();
+            // Written to the log too, so a score that was off can be looked into from latest.log.
+            if (run.hypixelScore >= 0 && run.hypixelScore != run.score) {
+                org.slf4j.LoggerFactory.getLogger("Sky2M").info("[Sky2M] {} score {} but Hypixel said {}: {}", run.floor, run.score, run.hypixelScore, run.scoreBreakdown);
+            }
         }
         DungeonClass self = SelfClass.get();
         run.dungeonClass = self == null || self == DungeonClass.UNKNOWN ? null : self.displayName();
