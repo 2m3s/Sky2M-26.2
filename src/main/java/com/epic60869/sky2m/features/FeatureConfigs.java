@@ -4342,6 +4342,11 @@ public final class FeatureConfigs {
         public Alignment alignment = Alignment.TOP;
 
         @Expose
+        @ConfigOption(name = "Centre Lines", desc = "Centre each line in the log, like the RNG HUD's lines, instead of lining them up on the left.")
+        @ConfigEditorBoolean
+        public boolean centred = true;
+
+        @Expose
         @ConfigOption(name = "Layout", desc = "Drag to change the order of each line's parts; remove one to hide it.")
         @ConfigEditorDraggableList
         public List<Part> layout = new ArrayList<>(List.of(Part.AMOUNT, Part.ICON, Part.NAME));

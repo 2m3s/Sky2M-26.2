@@ -151,13 +151,14 @@ public final class ItemPickupLog {
             FeatureConfigs.ItemPickupLog c = config();
             return c != null && c.enabled;
         }, new Sky2MHuds.CustomHud() {
-            @Override public int width() { return Math.max(60, contentWidth(preview())); }
+            @Override public int width() { return Math.max(60, contentWidth(lines(preview()))); }
             @Override public int height() { return boxHeight(lines(preview()).size()); }
             @Override public boolean visible() { return !ADDED.isEmpty() || !REMOVED.isEmpty(); }
 
             @Override
             public void render(GuiGraphicsExtractor graphics, boolean preview) {
-                draw(graphics, lines(preview && preview()));
+                List<Line> shown = lines(preview && preview());
+                draw(graphics, shown, Math.max(60, contentWidth(shown)));
             }
         }, 4, 140);
     }
@@ -525,20 +526,46 @@ public final class ItemPickupLog {
         return COLUMN_HEIGHT;
     }
 
-    private static int contentWidth(boolean preview) {
+    private static int contentWidth(List<Line> lines) {
         Font font = Minecraft.getInstance().font;
         int w = 0;
-        for (Line l : lines(preview)) {
+        for (Line l : lines) {
             Component name = com.epic60869.sky2m.features.sbc.SbcItems.parseLegacy(l.name());
             w = Math.max(w, (l.text() ? 0 : font.width(l.amount()) + 16) + font.width(name) + 8);
         }
         return w;
     }
 
-    private static void draw(GuiGraphicsExtractor g, List<Line> lines) {
+    private static List<FeatureConfigs.ItemPickupLog.Part> layout() {
         FeatureConfigs.ItemPickupLog c = config();
-        List<FeatureConfigs.ItemPickupLog.Part> layout = c == null || c.layout.isEmpty()
+        return c == null || c.layout.isEmpty()
             ? List.of(FeatureConfigs.ItemPickupLog.Part.AMOUNT, FeatureConfigs.ItemPickupLog.Part.ICON, FeatureConfigs.ItemPickupLog.Part.NAME) : c.layout;
+    }
+
+    /** How wide one line is drawn, as {@link #draw} lays its parts out. */
+    private static int lineWidth(Font font, Line line, List<FeatureConfigs.ItemPickupLog.Part> layout) {
+        if (line.text()) return font.width(com.epic60869.sky2m.features.sbc.SbcItems.parseLegacy(line.name()));
+        int x = 0;
+        for (FeatureConfigs.ItemPickupLog.Part part : layout) {
+            x += switch (part) {
+                case AMOUNT -> font.width(line.amount()) + 3;
+                case ICON -> line.icon() == null || line.icon().isEmpty() ? font.width("?") + 3 : 13;
+                case NAME -> font.width(com.epic60869.sky2m.features.sbc.SbcItems.parseLegacy(line.name())) + 3;
+            };
+        }
+        return Math.max(0, x - 3);
+    }
+
+    /** Where a line starts: 0, or centred in the HUD's width (Centre Lines). Public for the game tests. */
+    public static int lineStart(int width, int lineWidth, boolean centred) {
+        return centred ? Math.max(0, (width - lineWidth) / 2) : 0;
+    }
+
+    /** {@code width}: the HUD's width, which centred lines are centred in. */
+    private static void draw(GuiGraphicsExtractor g, List<Line> lines, int width) {
+        FeatureConfigs.ItemPickupLog c = config();
+        List<FeatureConfigs.ItemPickupLog.Part> layout = layout();
+        boolean centred = c == null || c.centred;
         Font font = Minecraft.getInstance().font;
         int contentHeight = lines.size() * LINE_HEIGHT;
         int y = switch (alignment()) {
@@ -547,12 +574,13 @@ public final class ItemPickupLog {
             case BOTTOM -> COLUMN_HEIGHT - contentHeight;
         };
         for (Line line : lines) {
+            int start = lineStart(width, lineWidth(font, line, layout), centred);
             if (line.text()) {
-                g.text(font, com.epic60869.sky2m.features.sbc.SbcItems.parseLegacy(line.name()), 0, y + 1, 0xFFFFFFFF, true);
+                g.text(font, com.epic60869.sky2m.features.sbc.SbcItems.parseLegacy(line.name()), start, y + 1, 0xFFFFFFFF, true);
                 y += LINE_HEIGHT;
                 continue;
             }
-            int x = 0;
+            int x = start;
             for (FeatureConfigs.ItemPickupLog.Part part : layout) {
                 switch (part) {
                     case AMOUNT -> {
