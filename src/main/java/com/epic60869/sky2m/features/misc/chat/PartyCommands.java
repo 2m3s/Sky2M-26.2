@@ -95,6 +95,7 @@ public final class PartyCommands {
     /** How long /p list gets to answer, and how long after its last line the list counts as complete. */
     private static final long LIST_WAIT_MS = 800L;
     private static final long LIST_SETTLE_MS = 150L;
+    private static final String LIST_COMMAND = "party list";
     /** How long the API gets for the classes Sky2M doesn't know; anyone slower counts as unknown. */
     private static final long LOOKUP_MS = 1_200L;
 
@@ -113,7 +114,11 @@ public final class PartyCommands {
             Pending next = pending.peek();
             if (next == null || now < next.at() || now < lastSent + SEND_GAP_MS) return;
             pending.poll();
+            boolean list = next.command().equals(LIST_COMMAND) && listed != null;
             if (mc.getConnection() != null) mc.getConnection().sendCommand(next.command());
+            else if (list) listed = null;
+            // The wait for /p list's answer starts once it's sent.
+            if (list) missingAsked = now;
         });
     }
 
@@ -331,19 +336,11 @@ public final class PartyCommands {
         else missingWanted = true;
         if (listed != null) return;
         listed = new LinkedHashSet<>();
-        missingAsked = System.currentTimeMillis();
+        // Not timed out before it's sent: the tick sets this when /p list goes.
+        missingAsked = Long.MAX_VALUE;
         lastListLine = 0;
-        Minecraft.getInstance().execute(() -> {
-            var connection = Minecraft.getInstance().getConnection();
-            if (connection == null) {
-                listed = null;
-                return;
-            }
-            // A command, not chat: the answer needn't wait Hypixel's chat gap because of it.
-            long before = lastSent;
-            connection.sendCommand("party list");
-            lastSent = before;
-        });
+        // First in the queue, but a chat gap after your own !reinv: sent straight away it got "Woah slow down".
+        Minecraft.getInstance().execute(() -> pending.addFirst(new Pending(LIST_COMMAND, 0)));
     }
 
     private static void finishList() {
