@@ -527,6 +527,11 @@ public final class ProfitTracker {
         return id != null && id.endsWith("_BAIT");
     }
 
+    /** Whether the Fishing tracker counts this item, for the game test. */
+    public static boolean isFishingDrop(String id) {
+        return tracked(Preset.FISHING, id);
+    }
+
     private static boolean tracked(Preset preset, String id) {
         if (id == null || isBait(id)) return false;
         // SkyHanni's SlayerProfitTracker.isAllowedItem: only that slayer's own drop list counts.

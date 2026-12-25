@@ -80,7 +80,8 @@ public final class FishingData {
         add("Catfish", Rarity.RARE, "^Huh\\? A Catfish\\!$", false, true);
         add("Sea Leech", Rarity.RARE, "^Gross\\! A Sea Leech\\!$", false, true);
         add("Hub Guardian", Rarity.LEGENDARY, "^You\\'ve discovered a Hub Guardian of the sea[.!]$", true, true);
-        add("Deep Sea Protector", Rarity.EPIC, "^You have awoken the Deep Sea Protector, prepare for a battle\\!$", false, true);
+        // Hypixel renamed the Deep Sea Protector in 0.28 (2026-12-08), when it became a Hub sea creature.
+        add("Outpost Protector", Rarity.EPIC, "^You have awoken the (?:Outpost|Deep Sea) Protector, prepare for a battle\\!$", false, true);
         add("Agarimoo", Rarity.RARE, "^Your Chumcap Bucket trembles, it\\'s an Agarimoo\\.$", false, true);
         add("Inkling", Rarity.UNCOMMON, "^You get an inkling that you\\'ve caught\\.\\.\\. an Inkling!$", false, true);
         add("Manta Ray", Rarity.EPIC, "^A majestic creature rises from the water\\. It\\'s a Manta Ray\\.$", false, true);
@@ -342,7 +343,7 @@ public final class FishingData {
         BRINELING("Brineling", false),
         CARROT_KING("Carrot King", true),
         CATFISH("Catfish", false),
-        DEEP_SEA_PROTECTOR("Deep Sea Protector", false),
+        DEEP_SEA_PROTECTOR("Outpost Protector", false),
         DROWNED_CAPTAIN("Drowned Captain", false),
         DUMPSTER_DIVER("Dumpster Diver", false),
         ENT("Ent", false),
@@ -445,7 +446,7 @@ public final class FishingData {
         BRINELING("Brineling", false),
         CARROT_KING("Carrot King", true),
         CATFISH("Catfish", false),
-        DEEP_SEA_PROTECTOR("Deep Sea Protector", false),
+        DEEP_SEA_PROTECTOR("Outpost Protector", false),
         DROWNED_CAPTAIN("Drowned Captain", false),
         DUMPSTER_DIVER("Dumpster Diver", false),
         ENT("Ent", false),

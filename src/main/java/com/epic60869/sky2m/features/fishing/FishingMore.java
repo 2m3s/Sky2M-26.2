@@ -364,6 +364,11 @@ public final class FishingMore {
      * The Sea Creature Tracker's one on switch: every part of it (the HUD, the copy drawn over menus, its clickable
      * Category and Display Mode lines, and counting catches) checks this, so off is fully off.
      */
+    /** A sea creature's name now, for counts saved under an old one (the Deep Sea Protector is the Outpost Protector). */
+    public static String renamed(String name) {
+        return name.equals("Deep Sea Protector") ? "Outpost Protector" : name;
+    }
+
     static boolean trackerOn() {
         Config c = config();
         return c != null && c.seaCreatureTracker;
@@ -493,7 +498,7 @@ public final class FishingMore {
             JsonObject json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
             activeMs = json.has("activeMs") ? json.get("activeMs").getAsLong() : 0;
             if (json.has("counts")) {
-                for (Map.Entry<String, com.google.gson.JsonElement> e : json.getAsJsonObject("counts").entrySet()) counts.put(e.getKey(), e.getValue().getAsInt());
+                for (Map.Entry<String, com.google.gson.JsonElement> e : json.getAsJsonObject("counts").entrySet()) counts.merge(renamed(e.getKey()), e.getValue().getAsInt(), Integer::sum);
             }
         } catch (Exception e) {
             System.err.println("[Sky2M] Couldn't read the sea creature tracker: " + e.getMessage());

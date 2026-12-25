@@ -26,6 +26,9 @@
       "RAW_FISH-3",
       "ENCHANTED_RAW_FISH",
       "ENCHANTED_RAW_SALMON",
+      "ENCHANTED_COOKED_FISH",
+      "GLISTENING_SCALE",
+      "ENDSTONE_ROSE",
       "ENCHANTED_CLOWNFISH",
       "ENCHANTED_WET_SPONGE",
       "ENCHANTED_SPONGE",
@@ -92,6 +95,7 @@
       "ANGLER;6",
       "FISH_AFFINITY_TALISMAN",
       "WATER_HYDRA_HEAD",
+      "HYDRA_HEART",
       "LUCK_OF_THE_SEA;6",
       "ENCHANTED_WATER_LILY",
       "DIVER_FRAGMENT",
@@ -128,6 +132,7 @@
       "ATTRIBUTE_SHARD_EELASTIC;1",
       "ATTRIBUTE_SHARD_LOCH_HOOK;1",
       "ATTRIBUTE_SHARD_HUMANOID_RULER_NEW;1",
+      "ATTRIBUTE_SHARD_WITCHS_FORTUNE;1",
       "MOUND_OF_SEAGRASS",
       "VIBRANT_CORAL",
       "GILL_MEMBRANE",
@@ -137,12 +142,15 @@
       "ENCHANTED_FIG_LOG",
       "WET_BOOK",
       "WET_WATER",
-      "GILL_MEMBRANE",
       "PET_ITEM_FORAGING_SKILL_BOOST_EPIC",
       "FLEXBONE",
       "FISH_THE_FISH",
       "SWAMP_THE_FISH",
-      "PLASMA"
+      "PLASMA",
+      "INK_SPLAT",
+      "WALKER_SCUTE",
+      "SOGGY_SKULL",
+      "LEECH_SUCKER"
     ],
     "Lava": [
       "MAGMA_FISH",
@@ -270,7 +278,8 @@
       "GREEN_GIFT",
       "PROSPERITY;1",
       "DYE_ICEBERG",
-      "PARTY_GIFT"
+      "PARTY_GIFT",
+      "ESSENCE_ICE"
     ],
     "Spooky Festival": [
       "GREEN_CANDY",
@@ -508,7 +517,9 @@
       "ATTRIBUTE_SHARD_FISHERS_FORTUNE;1",
       "ATTRIBUTE_SHARD_TITANOBOA_TRACKER;1",
       "REINFORCED_NETTING",
-      "VEILSHROOM_BUNCH"
+      "VEILSHROOM_BUNCH",
+      "MIRIA_COUPON",
+      "MIRIA_PRIZE"
     ]
   }
 }
