@@ -13,7 +13,6 @@ import net.minecraft.client.multiplayer.ServerData;
 import java.io.Closeable;
 import java.io.EOFException;
 import java.io.IOException;
-import java.io.RandomAccessFile;
 import java.net.StandardProtocolFamily;
 import java.net.UnixDomainSocketAddress;
 import java.nio.ByteBuffer;
@@ -261,19 +260,25 @@ public final class DiscordPresence {
         static Pipe open(int index) throws IOException {
             String name = "discord-ipc-" + index;
             if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
-                RandomAccessFile file;
+                // An asynchronous channel (overlapped I/O): a read can time out and close() ends it at once. A plain file read
+                // on a pipe can't be interrupted, and closing the pipe would wait for Discord to answer.
+                java.nio.channels.AsynchronousFileChannel file;
                 try {
-                    file = new RandomAccessFile("\\\\.\\pipe\\" + name, "rw");
+                    file = java.nio.channels.AsynchronousFileChannel.open(Path.of("\\\\.\\pipe\\" + name),
+                        java.nio.file.StandardOpenOption.READ, java.nio.file.StandardOpenOption.WRITE);
                 } catch (IOException e) {
                     return null;
                 }
                 return new Pipe() {
-                    public void write(byte[] bytes) throws IOException { file.write(bytes); }
+                    public void write(byte[] bytes) throws IOException {
+                        ByteBuffer buffer = ByteBuffer.wrap(bytes);
+                        while (buffer.hasRemaining()) await(file.write(buffer, 0));
+                    }
 
                     public byte[] read(int length) throws IOException {
-                        byte[] out = new byte[length];
-                        file.readFully(out);
-                        return out;
+                        ByteBuffer buffer = ByteBuffer.allocate(length);
+                        while (buffer.hasRemaining()) if (await(file.read(buffer, 0)) < 0) throw new EOFException();
+                        return buffer.array();
                     }
 
                     public void close() throws IOException { file.close(); }
@@ -305,6 +310,22 @@ public final class DiscordPresence {
                 };
             }
             return null;
+        }
+
+        /** Waits for a pipe read or write, at most 10 seconds (Discord answers at once when it is working). */
+        private static int await(java.util.concurrent.Future<Integer> op) throws IOException {
+            try {
+                return op.get(10, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (java.util.concurrent.TimeoutException e) {
+                op.cancel(true);
+                throw new IOException("Discord didn't answer");
+            } catch (InterruptedException e) {
+                op.cancel(true);
+                Thread.currentThread().interrupt();
+                throw new java.io.InterruptedIOException();
+            } catch (java.util.concurrent.ExecutionException e) {
+                throw e.getCause() instanceof IOException io ? io : new IOException(e.getCause());
+            }
         }
 
         /** Where Discord puts its socket, including the Flatpak and Snap versions. */
