@@ -34,7 +34,8 @@ import com.epic60869.sky2m.features.misc.system.ServerInfo;
  * whoever is leader. Leadership is tracked from Hypixel's party messages. SBO's party commands
  * (https://github.com/SkyblockOverhaul/SBO, Apache-2.0) add !demote, !carrot, !time and the Diana ones (!chim, !since,
  * !profit, ...; see {@link com.epic60869.sky2m.features.combat.DianaPartyCommands}). !dt stops Auto Requeue and
- * !missing lists the dungeon classes nobody in the party plays.
+ * !missing lists the dungeon classes nobody in the party plays. !reinv reads /p list, disbands and invites everyone back
+ * in one /p command.
  */
 public final class PartyCommands {
     // (?:[^\w\s\[]+ )? skips a Hypixel emblem (☘, ☣, ...) before a name: "Party > [MVP++] ☘ Name: !warp".
@@ -85,8 +86,10 @@ public final class PartyCommands {
     private static final List<Consumer<String>> joinListeners = new CopyOnWriteArrayList<>();
     private static final List<Consumer<String>> kickListeners = new CopyOnWriteArrayList<>();
 
-    /** !missing: the names /p list has shown so far (you too), or null when nobody asked. */
+    /** !missing and !reinv: the names /p list has shown so far (you too), or null when nobody asked. */
     private static Set<String> listed;
+    /** What the /p list is for: !missing answers, !reinv disbands and invites everyone back. */
+    private static boolean missingWanted, reinviteWanted;
     private static long missingAsked;
     private static long lastListLine;
     /** How long /p list gets to answer, and how long after its last line the list counts as complete. */
@@ -106,7 +109,7 @@ public final class PartyCommands {
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             long now = System.currentTimeMillis();
-            if (listed != null && (lastListLine > 0 ? now - lastListLine >= LIST_SETTLE_MS : now - missingAsked >= LIST_WAIT_MS)) finishMissing();
+            if (listed != null && (lastListLine > 0 ? now - lastListLine >= LIST_SETTLE_MS : now - missingAsked >= LIST_WAIT_MS)) finishList();
             Pending next = pending.peek();
             if (next == null || now < next.at() || now < lastSent + SEND_GAP_MS) return;
             pending.poll();
@@ -171,7 +174,11 @@ public final class PartyCommands {
             case "time" -> config.time ? LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")) : null;
             case "dt", "downtime" -> config.downtime ? com.epic60869.sky2m.features.dungeons.AutoRequeue.downtime(sender) : null;
             case "missing" -> {
-                if (config.missing) askMissing();
+                if (config.missing) askList(false);
+                yield null;
+            }
+            case "reinv", "reinvite" -> {
+                if (config.reinvite) askList(true);
                 yield null;
             }
             default -> null;
@@ -316,10 +323,12 @@ public final class PartyCommands {
     }
 
     /**
-     * !missing: sends /p list, so the answer goes by who's in the party now (a kicked player isn't listed, so their
-     * class counts as missing). The list is read by {@link #trackMembers} and answered from {@link #finishMissing}.
+     * !missing and !reinv: sends /p list, so the answer goes by who's in the party now (a kicked player isn't listed,
+     * so their class counts as missing). The list is read by {@link #trackMembers} and used in {@link #finishList}.
      */
-    private static void askMissing() {
+    private static void askList(boolean reinvite) {
+        if (reinvite) reinviteWanted = true;
+        else missingWanted = true;
         if (listed != null) return;
         listed = new LinkedHashSet<>();
         missingAsked = System.currentTimeMillis();
@@ -337,13 +346,40 @@ public final class PartyCommands {
         });
     }
 
+    private static void finishList() {
+        Set<String> names = listed;
+        listed = null;
+        boolean missing = missingWanted, reinvite = reinviteWanted;
+        missingWanted = reinviteWanted = false;
+        if (missing) finishMissing(names);
+        if (reinvite) finishReinvite(names);
+    }
+
+    /**
+     * !reinv once /p list has answered: disbands and invites everyone it listed back with one "/p A B C". Only while
+     * the list shows you lead (disbanding someone else's party fails, and the invites would go to their party).
+     */
+    private static void finishReinvite(Set<String> names) {
+        String invite = reinviteCommand(names, me());
+        if (invite == null || !me().equalsIgnoreCase(leader)) return;
+        long now = System.currentTimeMillis();
+        lastCommand = now;
+        // Sent from the tick, the invite a chat gap after the disband.
+        pending.add(new Pending("party disband", now + REPLY_DELAY_MS));
+        pending.add(new Pending(invite, now + REPLY_DELAY_MS));
+    }
+
+    /** "p A B C": everyone the party list showed except you, or null when nobody else is in it. */
+    public static String reinviteCommand(java.util.Collection<String> names, String me) {
+        List<String> others = names.stream().filter(n -> !n.equalsIgnoreCase(me)).distinct().toList();
+        return others.isEmpty() ? null : "p " + String.join(" ", others);
+    }
+
     /**
      * Once /p list has answered: each member's class from their Party Finder join or the dungeon tab list (more up to
      * date), else their selected class from the API, looked up together. Without a list, what Sky2M already knows.
      */
-    private static void finishMissing() {
-        Set<String> names = listed;
-        listed = null;
+    private static void finishMissing(Set<String> names) {
         if (names.isEmpty()) {
             run("pc " + missingClasses());
             return;

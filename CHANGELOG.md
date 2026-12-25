@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Add the !reinv party command (Party Commands > !reinv, on by default): checks /p list, disbands the party and invites everyone back in one /p message, while you lead.
 - Add Jungle Temple Skip Waypoints for Crystal Nucleus runs (Mining > Crystal Hollows Waypoints, on by default): once both Kalhuiki Door Guardians have loaded, Temple Skip 1-3 mark the etherwarp spot and the route that skips the Jungle Temple's parkour to the Amethyst Crystal, joined by a line and dimmer past etherwarp range. After Mado's Nucleus Utilities.
 - Add /s2 prep: type an activity (Nucleus Runs, Kuudra tiers, mineshaft corpses, dragons, Arachne, slayers, sprays and more, with autofill) or any item (Skeleton Key) and an amount, and see everything you need, broken down like the Craft Helper against what's in your inventory, storage and sacks, with what the missing items cost to buy or to craft and the coins the runs cost. Track an item in the Craft Helper from there.
 - Show Divan's Alloy, Quick Claw, Jaderalds and Divan Fragments from a Crystal Nucleus bundle on the RNG HUD like a RARE DROP! as soon as the Loot Bundle message appears in chat, in their rarity colour with their price (Mining > Crystal Nucleus > Rare Loot on RNG HUD, on by default).
