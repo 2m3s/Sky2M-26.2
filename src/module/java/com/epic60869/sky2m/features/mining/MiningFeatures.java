@@ -36,6 +36,18 @@ public final class MiningFeatures {
         MAP_MARKER_SOURCES.add(source);
     }
 
+    private static final List<java.util.function.Predicate<String>> MAP_MARKER_FILTERS = new CopyOnWriteArrayList<>();
+
+    /** Adds a filter that hides map markers by their name (true hides it). For add-ons. */
+    public static void registerCrystalHollowsMapMarkerFilter(java.util.function.Predicate<String> hide) {
+        MAP_MARKER_FILTERS.add(hide);
+    }
+
+    private static boolean hiddenMarker(String label) {
+        for (var filter : MAP_MARKER_FILTERS) if (filter.test(label)) return true;
+        return false;
+    }
+
     static Map<BlockPos, Component> crystalHollowsMapMarkers() {
         Map<BlockPos, Component> markers = new LinkedHashMap<>();
         for (var source : MAP_MARKER_SOURCES) markers.putAll(source.get());
@@ -200,7 +212,9 @@ public final class MiningFeatures {
 
             PLACED.clear();
             PLACED.add(new int[]{0, 0, font.width("Crystal Hollows") + 4, 11}); // the title
-            for (Marker m : markers(font)) marker(g, font, m.name(), m.worldX(), m.worldZ(), m.colour());
+            for (Marker m : markers(font)) {
+                if (!hiddenMarker(m.name())) marker(g, font, m.name(), m.worldX(), m.worldZ(), m.colour());
+            }
 
             var player = Minecraft.getInstance().player;
             if (player != null && (!preview || Sky2MLocation.inCrystalHollows())) {
@@ -273,8 +287,8 @@ public final class MiningFeatures {
         }
 
         /**
-         * A dot with its name beside it, on whichever side keeps the name inside the map. Keep this signature: Sky2M
-         * Personal's HollowsMapMarkerMixin hooks it by name and arguments to hide markers.
+         * A dot with its name beside it, on whichever side keeps the name inside the map. Add-ons hide markers with
+         * {@code MiningFeatures.registerCrystalHollowsMapMarkerFilter} (a mixin can't reach module classes).
          */
         private static void marker(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, String label, double worldX, double worldZ, int colour) {
             int x = toMap(worldX);
