@@ -3,18 +3,27 @@ name: Build and Release
 # Every push to main is a release: "Build <n>", where n is the number of commits on main (the same number the mod
 # reports as its version, from build.gradle). No version numbers to bump. Players on the Every Build update channel are
 # told about each one; the Promote to Stable workflow marks a build as Stable for the Stable channel.
+#
+# Every push to testing is a pre-release, "Testing build <n>" (tag testing-<n>), for people who want to try it. A
+# pre-release is never GitHub's "latest"; the in-game updater shows it next to the main build as "Testing".
+#
+# Each release carries, next to the jar players download (sky2m-mod-<n>.jar, which includes the feature module):
+#   sky2m-module-<n>.jar   the feature module alone, which the game swaps in from the title screen without closing
+#   sky2m-<n>.json(.sig)   the manifest (build, core hash, file hashes) signed with the SKY2M_SIGNING_KEY secret;
+#                          games only install files listed in a manifest that key signed
 on:
   push:
     branches:
       - main
+      - testing
   workflow_dispatch:
 
 permissions:
   contents: write
 
-# One release at a time, in push order; a newer push doesn't cancel one already building.
+# One release at a time per branch, in push order; a newer push doesn't cancel one already building.
 concurrency:
-  group: release
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -40,34 +49,69 @@ jobs:
       - name: Build
         run: gradle build --no-daemon
 
-      - name: Release as Build <n>
+      - name: Write and sign the update manifest
         env:
-          GH_TOKEN: ${{ github.token }}
+          SKY2M_SIGNING_KEY: ${{ secrets.SKY2M_SIGNING_KEY }}
         run: |
           N=$(git rev-list --count HEAD)
-          JAR="build/libs/sky2m-mod-${N}.jar"
-          if [ ! -f "$JAR" ]; then
-            echo "Expected $JAR, found:"; ls build/libs
-            exit 1
+          MOD="build/libs/sky2m-mod-${N}.jar"
+          MODULE="build/libs/sky2m-module-${N}.jar"
+          for f in "$MOD" "$MODULE"; do
+            if [ ! -f "$f" ]; then echo "Expected $f, found:"; ls build/libs; exit 1; fi
+          done
+          CORE_HASH=$(unzip -p "$MOD" sky2m-core.json | jq -r .coreHash)
+          MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          jq -n --argjson build "$N" --arg mc "$MC" --arg core "$CORE_HASH" \
+            --arg modName "$(basename "$MOD")" --arg modSha "$(sha256sum "$MOD" | cut -d' ' -f1)" --argjson modSize "$(stat -c%s "$MOD")" \
+            --arg moduleName "$(basename "$MODULE")" --arg moduleSha "$(sha256sum "$MODULE" | cut -d' ' -f1)" --argjson moduleSize "$(stat -c%s "$MODULE")" \
+            '{build: $build, minecraft: $mc, coreHash: $core,
+              mod: {file: $modName, sha256: $modSha, size: $modSize},
+              module: {file: $moduleName, sha256: $moduleSha, size: $moduleSize}}' > "build/libs/sky2m-${N}.json"
+          if [ -n "$SKY2M_SIGNING_KEY" ]; then
+            umask 077
+            printf '%s\n' "$SKY2M_SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+            openssl pkeyutl -sign -inkey "$RUNNER_TEMP/key.pem" -rawin -in "build/libs/sky2m-${N}.json" | base64 -w0 > "build/libs/sky2m-${N}.json.sig"
+            rm -f "$RUNNER_TEMP/key.pem"
+          else
+            echo "::warning::SKY2M_SIGNING_KEY is not set: this release has no signed manifest, so games can't install it live"
           fi
-          if gh release view "build-${N}" >/dev/null 2>&1; then
-            echo "Build ${N} is already released"
+          cat "build/libs/sky2m-${N}.json"
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          N=$(git rev-list --count HEAD)
+          if [ "$BRANCH" = "main" ]; then
+            TAG="build-${N}"; TITLE="Build ${N}"; MATCH='build-*'; FLAGS="--latest"
+          else
+            TAG="testing-${N}"; TITLE="Testing build ${N}"; MATCH='testing-*'; FLAGS="--prerelease --latest=false"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TITLE is already released"
             exit 0
           fi
+          FILES="build/libs/sky2m-mod-${N}.jar build/libs/sky2m-module-${N}.jar build/libs/sky2m-${N}.json"
+          if [ -f "build/libs/sky2m-${N}.json.sig" ]; then FILES="$FILES build/libs/sky2m-${N}.json.sig"; fi
 
-          # The notes: the changelog lines added since the last build (or since v1.0.5 for the first one).
-          PREV=$(git describe --tags --abbrev=0 --match 'build-*' HEAD^ 2>/dev/null || git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true)
+          # The notes: the changelog lines added since this branch's last release (or main's last build, or v1.0.5).
+          PREV=$(git describe --tags --abbrev=0 --match "$MATCH" HEAD^ 2>/dev/null || git describe --tags --abbrev=0 --match 'build-*' HEAD^ 2>/dev/null || git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true)
           {
+            if [ "$BRANCH" != "main" ]; then
+              echo "Test build from the testing branch: may have bugs. In game, click Update Sky2M on the main menu and pick Testing, or put sky2m-mod-${N}.jar in your mods folder by hand."
+              echo
+            fi
             if [ -n "$PREV" ]; then
               git diff "$PREV" HEAD -- CHANGELOG.md | grep '^+- ' | sed 's/^+//' || true
               echo
-              echo "Changes since ${PREV}: https://github.com/${GITHUB_REPOSITORY}/compare/${PREV}...build-${N}"
+              echo "Changes since ${PREV}: https://github.com/${GITHUB_REPOSITORY}/compare/${PREV}...${TAG}"
             fi
           } > notes.md
-          if [ ! -s notes.md ]; then echo "Build ${N}." > notes.md; fi
+          if [ ! -s notes.md ]; then echo "${TITLE}." > notes.md; fi
 
-          gh release create "build-${N}" "$JAR" \
+          gh release create "$TAG" $FILES \
             --target "$GITHUB_SHA" \
-            --title "Build ${N}" \
+            --title "$TITLE" \
             --notes-file notes.md \
-            --latest
+            $FLAGS
