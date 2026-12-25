@@ -2130,6 +2130,11 @@ public final class FeatureConfigs {
         public boolean crystalWaypointsLine = false;
 
         @Expose
+        @ConfigOption(name = "Jungle Temple Skip Waypoints", desc = "Once both Kalhuiki Door Guardians have loaded, mark the etherwarp spot and the two spots of the route that skips the Jungle Temple's parkour to the Amethyst Crystal (Temple Skip 1-3, with a line between them; dimmer past etherwarp range). After Mado's Nucleus Utilities.")
+        @ConfigEditorBoolean
+        public boolean jungleTempleSkip = true;
+
+        @Expose
         @ConfigOption(name = "Auto-Find From Nametags", desc = "Mark King Yolkar, Odawa, Xalx, Corleone, the Key Guardian and the Jungle Temple door guardian as soon as their nametags load, even from a distance.")
         @ConfigEditorBoolean
         public boolean crystalWaypointsNametags = false;
