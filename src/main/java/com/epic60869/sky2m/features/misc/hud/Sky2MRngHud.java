@@ -109,7 +109,16 @@ public final class Sky2MRngHud {
         if (config() == null || Minecraft.getInstance().player == null) return;
         List<Line> drops = lines();
         if (drops.isEmpty()) return;
-        render(graphics, drops, com.epic60869.sky2m.features.core.Sky2MHuds.mapX(positionX(), width()), com.epic60869.sky2m.features.core.Sky2MHuds.mapY(positionY(), height()));
+        // Placed by the preview's box in the HUD editor: a shorter drop is centred where the preview was, rather than
+        // starting at its left edge.
+        int placed = Math.max(1, Math.round(contentWidth(preview()) * scale()));
+        int x = com.epic60869.sky2m.features.core.Sky2MHuds.mapX(positionX(), placed) + centredOffset(placed, width());
+        render(graphics, drops, x, com.epic60869.sky2m.features.core.Sky2MHuds.mapY(positionY(), height()));
+    }
+
+    /** How far right a HUD {@code width} wide is drawn so it's centred on one {@code placed} wide. Public for the game tests. */
+    public static int centredOffset(int placed, int width) {
+        return (placed - width) / 2;
     }
 
     private static List<Line> preview() {
