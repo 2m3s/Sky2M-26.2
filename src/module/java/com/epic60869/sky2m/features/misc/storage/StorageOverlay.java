@@ -224,28 +224,18 @@ public final class StorageOverlay {
         if (changed) StorageData.markDirty();
     }
 
-    private static final long EMPTY_PAGE_GRACE_MS = 2_000L;
-    private static Object pageSeenMenu;
-    private static long pageSeenAt;
-
     private static void rememberPage(StorageBackingHandle.Page handler, SortedMap<StoragePageSlot, StorageData.StorageInventory> data) {
         List<ItemStack> all = handler.handler().getItems();
         int end = Math.min(all.size(), handler.handler().getRowCount() * 9);
         if (end <= 9) return;
+        // A page reads empty until Hypixel sends its items, and saving it then wiped the saved copy. Hypixel sends a
+        // page's slots all at once, its top row (glass panes and buttons) included: an empty top row means the items
+        // haven't arrived yet. (This was a 2-second wait before, so a page that really was empty and was closed
+        // quickly kept showing the items it once held.)
+        if (all.subList(0, 9).stream().allMatch(ItemStack::isEmpty)) return;
         List<ItemStack> newStacks = new ArrayList<>(all.subList(9, end));
         StorageData.StorageInventory existing = data.get(handler.storagePageSlot());
         if (existing != null && existing.inventory != null && existing.inventory.sameAs(newStacks)) return;
-        long now = System.currentTimeMillis();
-        if (handler.handler() != pageSeenMenu) {
-            pageSeenMenu = handler.handler();
-            pageSeenAt = now;
-        }
-        // A page reads empty until Hypixel sends its items; saving it then wiped the saved copy, and every page had to
-        // be opened again. An empty page only replaces saved items once it has stayed empty for a while.
-        if (existing != null && existing.inventory != null && newStacks.stream().allMatch(ItemStack::isEmpty)
-            && existing.inventory.stacks().stream().anyMatch(s -> !s.isEmpty()) && now - pageSeenAt < EMPTY_PAGE_GRACE_MS) {
-            return;
-        }
         if (existing == null) {
             existing = new StorageData.StorageInventory(handler.storagePageSlot(), null);
             data.put(handler.storagePageSlot(), existing);
