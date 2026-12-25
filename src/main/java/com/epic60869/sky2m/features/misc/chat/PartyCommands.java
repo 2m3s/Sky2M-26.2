@@ -96,6 +96,12 @@ public final class PartyCommands {
     private static final long LIST_WAIT_MS = 800L;
     private static final long LIST_SETTLE_MS = 150L;
     private static final String LIST_COMMAND = "party list";
+    /** !reinv's invite in the queue: worked out when it's sent, leaving out anyone who invited you since the disband. */
+    private static final String REINVITE_COMMAND = "\u0000reinvite";
+    private static final Pattern INVITED_YOU = Pattern.compile("(?m)^" + PLAYER + " has invited you to join");
+    /** !reinv: who to invite back, and who has invited you since the disband (lower case). */
+    private static List<String> reinviting = List.of();
+    private static final Set<String> invitedYou = new LinkedHashSet<>();
     /** How long the API gets for the classes Sky2M doesn't know; anyone slower counts as unknown. */
     private static final long LOOKUP_MS = 1_200L;
 
@@ -114,6 +120,10 @@ public final class PartyCommands {
             Pending next = pending.peek();
             if (next == null || now < next.at() || now < lastSent + SEND_GAP_MS) return;
             pending.poll();
+            if (next.command().equals(REINVITE_COMMAND)) {
+                sendReinvite(mc);
+                return;
+            }
             boolean list = next.command().equals(LIST_COMMAND) && listed != null;
             if (mc.getConnection() != null) mc.getConnection().sendCommand(next.command());
             else if (list) listed = null;
@@ -130,6 +140,7 @@ public final class PartyCommands {
         String text = message.text();
         Matcher m;
         trackMembers(text);
+        if ((m = INVITED_YOU.matcher(text)).find()) invitedYou.add(m.group("name").toLowerCase(Locale.ROOT));
         if ((m = INVITED.matcher(text)).find() && m.group("me").equalsIgnoreCase(me())) leader = me();
         else if ((m = TRANSFERRED.matcher(text)).find()) leader = m.group("name");
         else if ((m = JOINED_OTHER.matcher(text)).find()) leader = m.group("name");
@@ -357,18 +368,37 @@ public final class PartyCommands {
      * the list shows you lead (disbanding someone else's party fails, and the invites would go to their party).
      */
     private static void finishReinvite(Set<String> names) {
-        String invite = reinviteCommand(names, me());
-        if (invite == null || !me().equalsIgnoreCase(leader)) return;
+        if (reinviteCommand(names, me()) == null || !me().equalsIgnoreCase(leader)) return;
         long now = System.currentTimeMillis();
         lastCommand = now;
+        reinviting = List.copyOf(names);
+        invitedYou.clear();
         // Sent from the tick, the invite a chat gap after the disband.
         pending.add(new Pending("party disband", now + REPLY_DELAY_MS));
-        pending.add(new Pending(invite, now + REPLY_DELAY_MS));
+        pending.add(new Pending(REINVITE_COMMAND, now + REPLY_DELAY_MS));
+    }
+
+    /**
+     * !reinv's "/p A B C". Anyone who invited you since the disband is left out: inviting them back would accept their
+     * invite and put you in their party.
+     */
+    private static void sendReinvite(Minecraft mc) {
+        String invite = reinviteCommand(reinviting, me(), invitedYou);
+        List<String> skipped = reinviting.stream().filter(n -> invitedYou.contains(n.toLowerCase(Locale.ROOT))).toList();
+        if (!skipped.isEmpty()) com.epic60869.sky2m.sim.util.ModChat.send("S2M", com.epic60869.sky2m.sim.util.ModChat.text(
+            "Not reinviting " + String.join(", ", skipped) + ": they invited you, and inviting them back would join their party."));
+        reinviting = List.of();
+        if (invite != null && mc.getConnection() != null) mc.getConnection().sendCommand(invite);
     }
 
     /** "p A B C": everyone the party list showed except you, or null when nobody else is in it. */
     public static String reinviteCommand(java.util.Collection<String> names, String me) {
-        List<String> others = names.stream().filter(n -> !n.equalsIgnoreCase(me)).distinct().toList();
+        return reinviteCommand(names, me, Set.of());
+    }
+
+    /** {@link #reinviteCommand(java.util.Collection, String)} leaving out the lower-case names in {@code skip}. */
+    public static String reinviteCommand(java.util.Collection<String> names, String me, Set<String> skip) {
+        List<String> others = names.stream().filter(n -> !n.equalsIgnoreCase(me) && !skip.contains(n.toLowerCase(Locale.ROOT))).distinct().toList();
         return others.isEmpty() ? null : "p " + String.join(" ", others);
     }
 
