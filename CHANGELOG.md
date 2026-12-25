@@ -114,6 +114,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix /pa saying there was no party invite to accept: Hypixel's invite message starts with a line of dashes, which Sky2M didn't read past.
 - Fix RNG HUD drops showing left of where you placed the HUD: a drop is now centred on the spot the HUD's preview was centred on in the HUD editor, however long its name is.
 - Fix Item Protection stopping you from putting a protected weapon into a Huntaxe (Sharpened Huntaxe and the rest).
 - Fix Crystal Hollows waypoint names being unreadable up close (and when you look at them): the waypoint's wide column now starts above the name and only shows from more than 24 blocks away.

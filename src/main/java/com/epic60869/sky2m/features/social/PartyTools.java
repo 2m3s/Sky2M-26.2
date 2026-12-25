@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  */
 public final class PartyTools {
     private static final String NAME = "(?:\\[[^]]+] )?(?:[^\\w\\s\\[]+ )?";
-    private static final Pattern INVITE = Pattern.compile("^" + NAME + "(?<inviter>\\w{1,16}) has invited you to join (?:their|" + NAME + "(?<leader>\\w{1,16})'s?) party!");
+    private static final Pattern INVITE = Pattern.compile("(?m)^" + NAME + "(?<inviter>\\w{1,16}) has invited you to join (?:their|" + NAME + "(?<leader>\\w{1,16})'s?) party!");
     private static final Pattern TRANSFER = Pattern.compile("^The party was transferred to " + NAME + "(?<now>\\w+) by " + NAME + "(?<by>\\w+)\\s*$");
     private static final long INVITE_LIFETIME_MS = 65_000L;
     /** How long /rp waits for /p list to be answered before disbanding. */
