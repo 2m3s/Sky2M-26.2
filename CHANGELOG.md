@@ -6,7 +6,7 @@ All notable changes to Sky2M are listed here, newest first.
 
 ### Added
 - Add /s2 prep: type an activity (Nucleus Runs, Kuudra tiers, mineshaft corpses, dragons, Arachne, slayers, sprays and more, with autofill) or any item (Skeleton Key) and an amount, and see everything you need, broken down like the Craft Helper against what's in your inventory, storage and sacks, with what the missing items cost to buy or to craft and the coins the runs cost. Track an item in the Craft Helper from there.
-- Show Divan's Alloy, Quick Claw, Jaderalds and Divan Fragments from a Crystal Nucleus bundle on the RNG HUD like a RARE DROP! when you pick the bundle up, in their rarity colour with their price (Mining > Crystal Nucleus > Rare Loot on RNG HUD, on by default).
+- Show Divan's Alloy, Quick Claw, Jaderalds and Divan Fragments from a Crystal Nucleus bundle on the RNG HUD like a RARE DROP! as soon as the Loot Bundle message appears in chat, in their rarity colour with their price (Mining > Crystal Nucleus > Rare Loot on RNG HUD, on by default).
 - Add a Crystal Nucleus button to /s2 tracker's Mining tab with every Crystal Nucleus bundle's loot you picked up and how many runs; All shows it with the rest of Mining.
 - Add a Nucleus tab to /s2 session with the day's Crystal Nucleus runs, loot (rarest first) and profit, counted apart from Mining.
 - Let Sky2M Personal show scanner waypoints on the Crystal Hollows map.
@@ -112,7 +112,7 @@ All notable changes to Sky2M are listed here, newest first.
 
 ### Fixed
 - Fix Crystal Hollows waypoint names being unreadable up close (and when you look at them): the waypoint's wide column now starts above the name and only shows from more than 24 blocks away.
-- Fix rare Crystal Nucleus loot (Jaderald, Divan Fragments, Divan's Alloy, Quick Claw) being easy to miss on the RNG HUD: it now shows the moment you pick the bundle up instead of when the gemstones' [Sacks] message arrives, and stays for 8 seconds.
+- Fix rare Crystal Nucleus loot (Jaderald, Divan Fragments, Divan's Alloy, Quick Claw) being easy to miss on the RNG HUD: it now shows as soon as the Loot Bundle message appears in chat instead of when the gemstones' [Sacks] message arrives, and stays for 8 seconds.
 - Fix the Crystal Nucleus Tracker HUD costing several milliseconds a frame (it looked up every item's rarity on each frame).
 - Fix the Sea Creature Tracker still showing or counting when turned off: off now turns off its HUD, its copy over menus, its clickable lines and its counting (its description no longer promises catches per hour).
 - Fix the profit trackers counting items again when you take them out of your sacks (/gfs) or put them back (dropping them, a sack menu), and counting armor you swap or gear you craft (like an Ember Ash Chestplate on the Mining tracker) as drops.

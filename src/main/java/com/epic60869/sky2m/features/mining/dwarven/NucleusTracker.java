@@ -207,6 +207,10 @@ public final class NucleusTracker {
 
     private static void finish(DwarvenConfig.Nucleus c) {
         if (c.tracker || SessionTracker.counting()) hold(current);
+        // The rare loot goes on the RNG HUD as soon as the Loot Bundle message is in chat; the tracker still counts it
+        // only once the bundle is picked up.
+        showRare(current);
+        rareShown = true;
         if (c.compactChat) {
             List<String> parts = new ArrayList<>();
             for (Map.Entry<String, Long> e : current.entrySet()) {
@@ -252,8 +256,8 @@ public final class NucleusTracker {
             if (loose(name).equals(gain)) match = name;
         }
         if (match == null) return;
-        // The bundle's own rare loot (or its Pickonimbus) arriving means it was just picked up: show the rare loot
-        // now, rather than once the gemstones' [Sacks] message comes in up to 30 seconds later.
+        // Normally already shown when the Loot Bundle message came; otherwise the bundle's own rare loot (or its
+        // Pickonimbus) arriving means it was just picked up, rather than once the [Sacks] message comes up to 30 s later.
         if (!rareShown && (isRare(match) || match.equals("Pickonimbus 2000"))) {
             rareShown = true;
             showRare(data.pending);
@@ -267,7 +271,7 @@ public final class NucleusTracker {
         collect(true);
     }
 
-    /** The bundle's rare loot, shown on the RNG HUD (like a RARE DROP!) when you pick the bundle up. */
+    /** The bundle's rare loot, shown on the RNG HUD (like a RARE DROP!) when the Loot Bundle message appears. */
     private static final Set<String> RARE = Set.of("Divan's Alloy", "Quick Claw", "Jaderald", "Divan Fragment");
     /** How long the rare loot stays on the RNG HUD (longer than a normal drop's 3 seconds). */
     private static final long RARE_MILLIS = 8000L;
@@ -292,7 +296,7 @@ public final class NucleusTracker {
         SessionTracker.nucleusRun(loot);
     }
 
-    /** Divan's Alloy, Quick Claw, Jaderalds and Divan Fragments in a bundle you picked up, on the RNG HUD. */
+    /** Divan's Alloy, Quick Claw, Jaderalds and Divan Fragments in a bundle, on the RNG HUD. */
     private static void showRare(Map<String, Long> loot) {
         DwarvenConfig.Nucleus c = DwarvenMining.nucleus();
         if (c == null || !c.rareTitle) return;
