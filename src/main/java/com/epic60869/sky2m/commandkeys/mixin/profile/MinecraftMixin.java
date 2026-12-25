@@ -18,8 +18,7 @@
 
 package com.epic60869.sky2m.commandkeys.mixin.profile;
 
-import com.epic60869.sky2m.commandkeys.CommandKeys;
-import com.epic60869.sky2m.commandkeys.config.Config;
+import com.epic60869.sky2m.core.hook.commandkeys.MinecraftMixinHooks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -51,8 +50,6 @@ public abstract class MinecraftMixin {
             boolean newWorld,
             CallbackInfo ci
     ) {
-        String world = worldStem.worldDataAndGenSettings().data().getLevelName();
-        Config.get().activateSpProfile(world);
-        CommandKeys.lastConnection = world;
+        MinecraftMixinHooks.SLOT.get().onWorldLoad(worldStem);
     }
 }

@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.epic60869.sky2m.core.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ArrayBackedEventMixin",
+    "HudElementRegistryMixin",
+    "KeyMappingCategoryMixin",
+    "KeyMappingRegistryMixin",
+    "PackRepositoryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

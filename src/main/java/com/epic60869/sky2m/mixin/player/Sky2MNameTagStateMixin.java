@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.player;
 
-import com.epic60869.sky2m.features.misc.nick.Sky2MNick;
+import com.epic60869.sky2m.core.hook.player.Sky2MNameTagStateMixinHooks;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
@@ -18,6 +18,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class Sky2MNameTagStateMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void sky2m$nickRenderState(Entity entity, EntityRenderState state, float partialTick, CallbackInfo ci) {
-        if (state.nameTag != null) state.nameTag = Sky2MNick.worldText(state.nameTag);
+        Sky2MNameTagStateMixinHooks.SLOT.get().nickRenderState(state);
     }
 }

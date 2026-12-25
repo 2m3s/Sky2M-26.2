@@ -1,11 +1,13 @@
 package com.epic60869.sky2m.mixin.chat;
 
-import com.epic60869.sky2m.features.misc.chat.SignAutofill;
-import com.epic60869.sky2m.features.misc.chat.SignCalculator;
+import com.epic60869.sky2m.core.hook.chat.Sky2MSignEditAccess;
+import com.epic60869.sky2m.core.hook.chat.Sky2MSignEditMixinHooks;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import org.spongepowered.asm.mixin.Final;
@@ -17,12 +19,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Misc > Sign Calculator ({@link SignCalculator}): the value above SkyBlock's number signs, and sending it.
- * Misc > Sign Autofill ({@link SignAutofill}): the suggested bazaar/auction price or amount, filled in and selected.
+ * Misc > Sign Calculator: the value above SkyBlock's number signs, and sending it.
+ * Misc > Sign Autofill: the suggested bazaar/auction price or amount, filled in and selected.
  * Misc > Enter Confirms Signs: Enter sends the sign like Done instead of moving to the next line.
  */
 @Mixin(AbstractSignEditScreen.class)
-public abstract class Sky2MSignEditMixin extends Screen {
+public abstract class Sky2MSignEditMixin extends Screen implements Sky2MSignEditAccess {
     @Shadow @Final private String[] messages;
     @Shadow private TextFieldHelper signField;
 
@@ -36,44 +38,60 @@ public abstract class Sky2MSignEditMixin extends Screen {
         super(title);
     }
 
+    @Override
+    public String[] sky2m$messages() {
+        return messages;
+    }
+
+    @Override
+    public TextFieldHelper sky2m$signField() {
+        return signField;
+    }
+
+    @Override
+    public void sky2m$setMessage(String message) {
+        setMessage(message);
+    }
+
+    @Override
+    public void sky2m$onDone() {
+        onDone();
+    }
+
+    @Override
+    public Font sky2m$font() {
+        return font;
+    }
+
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void sky2m$showValue(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        if (!SignCalculator.enabled() || !SignCalculator.isInputSign(messages)) return;
-        Component preview = SignCalculator.preview(messages[0]);
-        if (preview != null) graphics.centeredText(font, preview, width / 2, 55, 0xFFFFFFFF);
+        Sky2MSignEditMixinHooks.SLOT.get().showValue((AbstractSignEditScreen) (Object) this, graphics);
     }
 
     @Inject(method = "onDone", at = @At("HEAD"))
     private void sky2m$sendValue(CallbackInfo ci) {
-        if (!SignCalculator.enabled() || !SignCalculator.isInputSign(messages) || messages[0].isBlank()) return;
-        messages[0] = SignCalculator.result(messages[0], messages[2].contains("price"));
+        Sky2MSignEditMixinHooks.SLOT.get().sendValue((AbstractSignEditScreen) (Object) this);
     }
 
     // The menu that opened the sign is still the current screen while the sign screen is built.
     @Inject(method = "<init>(Lnet/minecraft/world/level/block/entity/SignBlockEntity;ZZLnet/minecraft/network/chat/Component;)V", at = @At("RETURN"))
     private void sky2m$prepareAutofill(SignBlockEntity sign, boolean front, boolean filtered, Component title, CallbackInfo ci) {
-        SignAutofill.onSignCreated(messages);
+        Sky2MSignEditMixinHooks.SLOT.get().prepareAutofill((AbstractSignEditScreen) (Object) this);
     }
 
     @Inject(method = "init", at = @At("TAIL"))
     private void sky2m$autofill(CallbackInfo ci) {
-        String suggestion = SignAutofill.takeSuggestion();
-        if (suggestion == null || !messages[0].isBlank() || signField == null) return;
-        setMessage(suggestion);
-        signField.selectAll();
+        Sky2MSignEditMixinHooks.SLOT.get().autofill((AbstractSignEditScreen) (Object) this);
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    private void sky2m$enterConfirms(net.minecraft.client.input.KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-        com.epic60869.sky2m.config.Sky2MConfig c = com.epic60869.sky2m.config.Sky2MConfig.current();
-        if (c == null || !c.inventory.signEnterConfirms || !event.isConfirmation() || !com.epic60869.sky2m.custom.util.Compat.isOnSkyblock()) return;
-        onDone();
-        cir.setReturnValue(true);
+    private void sky2m$enterConfirms(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        Sky2MSignEditMixinHooks.SLOT.get().enterConfirms((AbstractSignEditScreen) (Object) this, event, cir);
     }
 
     // After sky2m$sendValue, so a typed sum is already worked out.
     @Inject(method = "onDone", at = @At("HEAD"))
     private void sky2m$rememberAmount(CallbackInfo ci) {
-        SignAutofill.onSignDone(messages);
+        Sky2MSignEditMixinHooks.SLOT.get().rememberAmount((AbstractSignEditScreen) (Object) this);
     }
 }

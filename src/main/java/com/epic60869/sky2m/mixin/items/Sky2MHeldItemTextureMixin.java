@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package com.epic60869.sky2m.mixin.items;
 
-import com.epic60869.sky2m.features.helditem.HeldItemTextures;
+import com.epic60869.sky2m.core.hook.items.Sky2MHeldItemTextureMixinHooks;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,10 +14,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class Sky2MHeldItemTextureMixin {
     @ModifyVariable(method = "updateForTopItem", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private ItemStack sky2m$replaceItemTexture(ItemStack stack) {
-        try {
-            return HeldItemTextures.renderStack(stack);
-        } catch (Throwable e) {
-            return stack;
-        }
+        return Sky2MHeldItemTextureMixinHooks.SLOT.get().replaceItemTexture(stack);
     }
 }

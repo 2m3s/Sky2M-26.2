@@ -15,7 +15,12 @@ import net.minecraft.util.LightCoordsUtil;
 public class GuiEquipmentRenderer<S> extends PictureInPictureRenderer<GuiEquipmentRenderState<S>> {
 
 	private GuiEquipmentRenderer(PictureInPictureRendererRegistry.Context context) {}
+	// Lives in the core: Fabric only takes these renderers at startup, so a reloaded module reuses this one.
+	private static boolean registered;
+
 	public static void init() {
+		if (registered) return;
+		registered = true;
 		PictureInPictureRendererRegistry.register(GuiEquipmentRenderer::new);
 	}
 

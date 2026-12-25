@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.world;
 
-import com.epic60869.sky2m.config.Sky2MConfig;
+import com.epic60869.sky2m.core.hook.world.Sky2MHideBlockBreakParticlesMixinHooks;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,18 +16,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(ClientLevel.class)
 public abstract class Sky2MHideBlockBreakParticlesMixin {
-    private static boolean sky2m$hide() {
-        Sky2MConfig config = Sky2MConfig.current();
-        return config != null && config.misc.visualTweaks.hideBlockBreakParticles;
-    }
-
     @Inject(method = "addDestroyBlockEffect", at = @At("HEAD"), cancellable = true)
     private void sky2m$hideDestroyParticles(BlockPos pos, BlockState state, CallbackInfo ci) {
-        if (sky2m$hide()) ci.cancel();
+        if (Sky2MHideBlockBreakParticlesMixinHooks.SLOT.get().hide()) ci.cancel();
     }
 
     @Inject(method = "addBreakingBlockEffect", at = @At("HEAD"), cancellable = true)
     private void sky2m$hideBreakingParticles(BlockPos pos, Direction direction, CallbackInfo ci) {
-        if (sky2m$hide()) ci.cancel();
+        if (Sky2MHideBlockBreakParticlesMixinHooks.SLOT.get().hide()) ci.cancel();
     }
 }

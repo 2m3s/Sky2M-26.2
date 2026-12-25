@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.chat;
 
-import com.epic60869.sky2m.features.misc.items.ItemEmojis;
+import com.epic60869.sky2m.core.hook.chat.Sky2MChatLineBackgroundMixinHooks;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Final;
@@ -18,11 +18,11 @@ public abstract class Sky2MChatLineBackgroundMixin {
     /** SBC mentions: the highlight behind the line. */
     @Inject(method = "handleMessage", at = @At("HEAD"))
     private void sky2m$mentionHighlight(int textTop, float opacity, FormattedCharSequence content, CallbackInfoReturnable<Boolean> cir) {
-        com.epic60869.sky2m.features.sbc.SbcChatOverlay.drawLineBackground(graphics, textTop, opacity, content);
+        Sky2MChatLineBackgroundMixinHooks.SLOT.get().mentionHighlight(graphics, textTop, opacity, content);
     }
 
     @Inject(method = "handleMessage", at = @At("TAIL"))
     private void sky2m$itemEmojis(int textTop, float opacity, FormattedCharSequence content, CallbackInfoReturnable<Boolean> cir) {
-        ItemEmojis.drawChatIcons(graphics, content, textTop, opacity);
+        Sky2MChatLineBackgroundMixinHooks.SLOT.get().itemEmojis(graphics, textTop, opacity, content);
     }
 }

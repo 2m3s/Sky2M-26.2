@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.sim.roomsim.mixin;
 
-import com.epic60869.sky2m.sim.roomsim.SimState;
+import com.epic60869.sky2m.core.hook.sim.SimDurabilityMixinHooks;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,8 +21,6 @@ public abstract class SimDurabilityMixin {
     @Inject(method = "processDurabilityChange", at = @At("HEAD"), cancellable = true)
     private void sky2m$noWearInSim(int amount, ServerLevel level, ServerPlayer player,
             CallbackInfoReturnable<Integer> cir) {
-        if (player != null && SimState.isActive()) {
-            cir.setReturnValue(0);
-        }
+        SimDurabilityMixinHooks.SLOT.get().noWearInSim(player, cir);
     }
 }

@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.render;
 
-import com.epic60869.sky2m.features.qol.VisualTweaks;
+import com.epic60869.sky2m.core.hook.render.Sky2MVisualCloudMixinHooks;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class Sky2MVisualCloudMixin {
     @Inject(method = "addCloudsPass", at = @At("HEAD"), cancellable = true)
     private void sky2m$noClouds(FrameGraphBuilder frame, CloudStatus status, Vec3 camera, long time, float partial, int color, float height, int renderDistance, CallbackInfo ci) {
-        if (VisualTweaks.hideClouds()) ci.cancel();
+        if (Sky2MVisualCloudMixinHooks.SLOT.get().hideClouds()) ci.cancel();
     }
 }

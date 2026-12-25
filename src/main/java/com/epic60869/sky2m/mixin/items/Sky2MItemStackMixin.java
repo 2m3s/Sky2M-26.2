@@ -1,7 +1,6 @@
 package com.epic60869.sky2m.mixin.items;
 
-import com.epic60869.sky2m.custom.CustomConfigManager;
-import com.epic60869.sky2m.custom.util.Compat;
+import com.epic60869.sky2m.core.hook.items.Sky2MItemStackMixinHooks;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -13,13 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class Sky2MItemStackMixin {
     @ModifyReturnValue(method = "getHoverName", at = @At("RETURN"))
     private Component sky2m$customItemNames(Component original) {
-        if (Compat.isOnSkyblock() && !Compat.bypassCustomNames) {
-            // getHoverName is asked for all the time (every slot, tooltip and tick feature): nothing renamed, no lookup.
-            var names = CustomConfigManager.get().general.customItemNames;
-            Component custom = names.isEmpty() ? null : names.get(Compat.uuid((ItemStack) (Object) this));
-            return custom != null ? custom : original;
-        }
-
-        return original;
+        return Sky2MItemStackMixinHooks.SLOT.get().customItemNames((ItemStack) (Object) this, original);
     }
 }

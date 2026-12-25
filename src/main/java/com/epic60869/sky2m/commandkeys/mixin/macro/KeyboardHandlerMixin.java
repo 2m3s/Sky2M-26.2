@@ -22,7 +22,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.epic60869.sky2m.commandkeys.util.KeybindUtil;
+import com.epic60869.sky2m.core.hook.commandkeys.KeyboardHandlerMixinHooks;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.input.CharacterEvent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -45,7 +45,7 @@ public abstract class KeyboardHandlerMixin {
     private static long commandKeys$cancelCharTypedTime;
 
     /**
-     * Passes keyboard key press to {@link KeybindUtil#handleKey} and allows it to be canceled
+     * Passes keyboard key press to {@code KeybindUtil.handleKey} (through the hook slot) and allows it to be canceled
      * before being passed to the Minecraft callback.
      *
      * @see MouseHandlerMixin#wrapClick
@@ -59,7 +59,7 @@ public abstract class KeyboardHandlerMixin {
     )
     @SuppressWarnings("JavadocReference")
     private void wrapSet(InputConstants.Key key, boolean held, Operation<Void> original) {
-        int cancel = KeybindUtil.handleKey(key);
+        int cancel = KeyboardHandlerMixinHooks.SLOT.get().handleKey(key);
 
         commandKeys$cancelKeyPressed = (cancel == 2);
         if (commandKeys$cancelKeyPressed)

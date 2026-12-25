@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.features.dungeons.LeapMenu;
+import com.epic60869.sky2m.core.hook.gui.Sky2MLeapMenuBackgroundMixinHooks;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ public abstract class Sky2MLeapMenuBackgroundMixin {
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
     private void sky2m$hideLeapChest(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         ContainerScreen screen = (ContainerScreen) (Object) this;
-        if (!LeapMenu.isActive(screen)) return;
+        if (!Sky2MLeapMenuBackgroundMixinHooks.SLOT.get().leapMenuActive(screen)) return;
         graphics.fill(0, 0, screen.width, screen.height, 0x90000000);
         ci.cancel();
     }

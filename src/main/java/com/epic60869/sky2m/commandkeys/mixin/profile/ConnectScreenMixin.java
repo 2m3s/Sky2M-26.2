@@ -18,8 +18,7 @@
 
 package com.epic60869.sky2m.commandkeys.mixin.profile;
 
-import com.epic60869.sky2m.commandkeys.CommandKeys;
-import com.epic60869.sky2m.commandkeys.config.Config;
+import com.epic60869.sky2m.core.hook.commandkeys.ConnectScreenMixinHooks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -47,8 +46,6 @@ public abstract class ConnectScreenMixin {
             TransferState state,
             CallbackInfo ci
     ) {
-        String server = address.getHost();
-        Config.get().activateMpProfile(server);
-        CommandKeys.lastConnection = server;
+        ConnectScreenMixinHooks.SLOT.get().onConnect(address);
     }
 }

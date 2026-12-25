@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.render;
 
-import com.epic60869.sky2m.features.qol.VisualTweaks;
+import com.epic60869.sky2m.core.hook.render.Sky2MVisualEntityMixinHooks;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class Sky2MVisualEntityMixin {
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private <E extends Entity> void sky2m$hideEntities(E entity, Frustum frustum, double x, double y, double z, CallbackInfoReturnable<Boolean> cir) {
-        if (VisualTweaks.hideEntity(entity)) cir.setReturnValue(false);
+        if (Sky2MVisualEntityMixinHooks.SLOT.get().hideEntity(entity)) cir.setReturnValue(false);
     }
 }

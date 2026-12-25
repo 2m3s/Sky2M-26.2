@@ -21,8 +21,7 @@ package com.epic60869.sky2m.commandkeys.mixin.macro;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.epic60869.sky2m.commandkeys.util.KeybindUtil;
-import net.minecraft.client.KeyMapping;
+import com.epic60869.sky2m.core.hook.commandkeys.MouseHandlerMixinHooks;
 import net.minecraft.client.MouseHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MouseHandlerMixin {
 
     /**
-     * Passes mouse button click to {@link KeybindUtil#handleKey} and allows it to be canceled
+     * Passes mouse button click to {@code KeybindUtil.handleKey} (through the hook slot) and allows it to be canceled
      * before being passed to the Minecraft callback.
      *
      * @see KeyboardHandlerMixin#wrapSet
@@ -45,11 +44,6 @@ public abstract class MouseHandlerMixin {
     )
     @SuppressWarnings("JavadocReference")
     private void wrapClick(InputConstants.Key key, Operation<Void> original) {
-        int cancel = KeybindUtil.handleKey(key);
-        if (cancel == 2) {
-            KeyMapping.set(key, false);
-        } else {
-            original.call(key);
-        }
+        MouseHandlerMixinHooks.SLOT.get().wrapClick(key, original);
     }
 }

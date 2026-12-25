@@ -1,11 +1,10 @@
 package com.epic60869.sky2m.mixin.chat;
 
-import com.epic60869.sky2m.features.misc.chat.CommandAutofill;
+import com.epic60869.sky2m.core.hook.chat.Sky2MCommandAutofillMixinHooks;
+import com.epic60869.sky2m.core.hook.chat.Sky2MCommandSuggestionsAccess;
 import com.mojang.brigadier.suggestion.Suggestions;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -19,12 +18,12 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Command Autofill: after vanilla works out the suggestions for the chat input, swaps in Sky2M's own for
- * {@code /bz}, {@code /ahs}, {@code /viewrecipe}... (see {@link CommandAutofill}) as the pending suggestions, so the
- * popup, Tab, arrow keys and clicking work exactly as for server suggestions. Whatever the server or another mod
- * suggests for the same argument is merged in, now or when its answer arrives.
+ * {@code /bz}, {@code /ahs}, {@code /viewrecipe}... (see {@code CommandAutofill}) as the pending suggestions, so the
+ * popup, Tab, arrow keys and clicking work exactly as for server suggestions.
+ * Also gives the suggestion hooks (here and in {@link Sky2MEmojiSuggestionsMixin}) the private fields they need.
  */
 @Mixin(CommandSuggestions.class)
-public abstract class Sky2MCommandAutofillMixin {
+public abstract class Sky2MCommandAutofillMixin implements Sky2MCommandSuggestionsAccess {
     @Shadow
     @Final
     EditBox input;
@@ -47,25 +46,38 @@ public abstract class Sky2MCommandAutofillMixin {
     @Shadow
     private boolean allowSuggestions;
 
-    @Shadow
-    public abstract void showSuggestions(boolean narrateFirstSuggestion);
+    @Override
+    public EditBox sky2m$input() {
+        return input;
+    }
+
+    @Override
+    public Screen sky2m$screen() {
+        return screen;
+    }
+
+    @Override
+    public CompletableFuture<Suggestions> sky2m$pendingSuggestions() {
+        return pendingSuggestions;
+    }
+
+    @Override
+    public void sky2m$setPendingSuggestions(CompletableFuture<Suggestions> pending) {
+        pendingSuggestions = pending;
+    }
+
+    @Override
+    public boolean sky2m$keepingSuggestions() {
+        return suggestions != null && keepSuggestions;
+    }
+
+    @Override
+    public boolean sky2m$allowSuggestions() {
+        return allowSuggestions;
+    }
 
     @Inject(method = "updateCommandInfo", at = @At("TAIL"))
     private void sky2m$commandAutofill(CallbackInfo ci) {
-        if (!(screen instanceof ChatScreen)) return;
-        // Vanilla keeps the current list while Tab cycles through it.
-        if (suggestions != null && keepSuggestions) return;
-        String text = input.getValue();
-        int cursor = input.getCursorPosition();
-        if (cursor <= 0 || cursor > text.length()) return;
-        String uptoCursor = text.substring(0, cursor);
-        Suggestions ours = CommandAutofill.suggest(uptoCursor);
-        if (ours == null) return;
-
-        // Replace server suggestions instead of merging them. Hypixel's own AH/Bazaar
-        // search suggestions can otherwise take over the popup and show its search menu.
-        CompletableFuture<Suggestions> mine = CompletableFuture.completedFuture(ours);
-        pendingSuggestions = mine;
-        if (allowSuggestions && Minecraft.getInstance().options.autoSuggestions().get()) showSuggestions(false);
+        Sky2MCommandAutofillMixinHooks.SLOT.get().commandAutofill((CommandSuggestions) (Object) this);
     }
 }

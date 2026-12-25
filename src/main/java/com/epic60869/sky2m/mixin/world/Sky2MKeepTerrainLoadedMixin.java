@@ -1,7 +1,7 @@
 // Ported from Skysoft (https://github.com/Akinsoft/Skysoft), mixin/KeepTerrainLoadedPacketMixin.java, LGPL-3.0.
 package com.epic60869.sky2m.mixin.world;
 
-import com.epic60869.sky2m.features.misc.system.KeepTerrainLoaded;
+import com.epic60869.sky2m.core.hook.world.Sky2MKeepTerrainLoadedMixinHooks;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
@@ -21,21 +21,13 @@ public abstract class Sky2MKeepTerrainLoadedMixin {
         target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
         shift = At.Shift.AFTER), cancellable = true)
     private void sky2m$keepTerrain(ClientboundForgetLevelChunkPacket packet, CallbackInfo ci) {
-        try {
-            if (KeepTerrainLoaded.didRetain(this.level, packet.pos())) ci.cancel();
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Keep Terrain Loaded: " + e);
-        }
+        Sky2MKeepTerrainLoadedMixinHooks.SLOT.get().keepTerrain(this.level, packet, ci);
     }
 
     @Inject(method = "handleLevelChunkWithLight", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
         shift = At.Shift.AFTER))
     private void sky2m$cacheTerrain(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
-        try {
-            KeepTerrainLoaded.onServerChunk(this.level, packet);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Keep Terrain Loaded: " + e);
-        }
+        Sky2MKeepTerrainLoadedMixinHooks.SLOT.get().cacheTerrain(this.level, packet);
     }
 }

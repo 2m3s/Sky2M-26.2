@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.sim.roomsim.mixin;
 
-import com.epic60869.sky2m.sim.roomsim.SimState;
+import com.epic60869.sky2m.core.hook.sim.SimFluidMixinHooks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -22,8 +22,6 @@ public abstract class SimFluidMixin {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void sky2m$noFlowInSim(ServerLevel level, BlockPos pos, BlockState state, FluidState fluid,
             CallbackInfo ci) {
-        if (SimState.isActive()) {
-            ci.cancel();
-        }
+        SimFluidMixinHooks.SLOT.get().noFlowInSim(ci);
     }
 }

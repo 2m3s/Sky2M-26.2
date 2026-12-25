@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.features.misc.storage.StorageOverlay;
+import com.epic60869.sky2m.core.hook.gui.Sky2MScreenChangeMixinHooks;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.client.gui.Gui;
@@ -22,7 +22,7 @@ public abstract class Sky2MScreenChangeMixin {
 
     @Inject(method = "setScreen", at = @At("HEAD"))
     private void sky2m$onScreenChange(Screen newScreen, CallbackInfo ci, @Local(argsOnly = true) LocalRef<Screen> screenRef) {
-        Screen override = StorageOverlay.onScreenChange(this.screen, newScreen);
+        Screen override = Sky2MScreenChangeMixinHooks.SLOT.get().onScreenChange(this.screen, newScreen);
         if (override != null) screenRef.set(override);
     }
 }

@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.features.misc.items.CustomWardrobe;
+import com.epic60869.sky2m.core.hook.gui.Sky2MCustomWardrobeBackgroundMixinHooks;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class Sky2MCustomWardrobeBackgroundMixin {
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
     private void sky2m$hideWardrobeChest(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        if (CustomWardrobe.isActive((ContainerScreen) (Object) this)) ci.cancel();
+        if (Sky2MCustomWardrobeBackgroundMixinHooks.SLOT.get().hideBackground((ContainerScreen) (Object) this)) ci.cancel();
     }
 }

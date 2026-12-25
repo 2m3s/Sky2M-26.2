@@ -1,7 +1,6 @@
 package com.epic60869.sky2m.mixin.render;
 
-import com.epic60869.sky2m.features.core.Sky2MLocation;
-import com.epic60869.sky2m.features.mining.dwarven.DwarvenMining;
+import com.epic60869.sky2m.core.hook.render.Sky2MCarpetRetextureMixinHooks;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.world.level.block.Blocks;
@@ -23,7 +22,7 @@ public abstract class Sky2MCarpetRetextureMixin {
     @Inject(method = "get", at = @At("HEAD"), cancellable = true, require = 0)
     private void sky2m$redCarpets(BlockState state, CallbackInfoReturnable<BlockStateModel> cir) {
         if (!state.is(Blocks.CARPET.gray()) && !state.is(Blocks.CARPET.lightGray()) && !state.is(Blocks.CARPET.lightBlue())) return;
-        if (!DwarvenMining.redCarpets() || !Sky2MLocation.inDwarvenMines()) return;
+        if (!Sky2MCarpetRetextureMixinHooks.SLOT.get().redCarpets()) return;
         BlockStateModel red = this.modelByState.get(Blocks.CARPET.red().defaultBlockState());
         if (red != null) cir.setReturnValue(red);
     }

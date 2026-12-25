@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.render;
 
-import com.epic60869.sky2m.config.Sky2MConfig;
+import com.epic60869.sky2m.core.hook.render.Sky2MLowFireMixinHooks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -17,11 +17,7 @@ public abstract class Sky2MLowFireMixin {
 
     @Inject(method = "submitFire", at = @At("HEAD"))
     private static void sky2m$lowerFire(PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite sprite, CallbackInfo ci) {
-        Sky2MConfig config = Sky2MConfig.current();
-        sky2m$pushed = config != null && config.misc.visualTweaks.lowFire;
-        if (!sky2m$pushed) return;
-        poseStack.pushPose();
-        poseStack.translate(0f, -config.misc.visualTweaks.fireOffset, 0f);
+        sky2m$pushed = Sky2MLowFireMixinHooks.SLOT.get().lowerFire(poseStack);
     }
 
     @Inject(method = "submitFire", at = @At("TAIL"))

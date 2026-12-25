@@ -15,13 +15,14 @@
   "environment": "client",
   "entrypoints": {
     "preLaunch": [
-      "com.epic60869.sky2m.config.Sky2MMigration"
+      "com.epic60869.sky2m.core.Sky2MCore"
     ],
     "client": [
-      "com.epic60869.sky2m.Sky2MMod"
+      "com.epic60869.sky2m.core.Sky2MCore"
     ]
   },
   "mixins": [
+    "sky2m.core.mixins.json",
     "sky2m.mixins.json",
     "sky2m.commandkeys.mixins.json",
     "sky2m.sb.mixins.json",

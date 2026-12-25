@@ -4,7 +4,7 @@
  */
 package com.epic60869.sky2m.sim.roomsim.mixin;
 
-import com.epic60869.sky2m.sim.roomsim.SimState;
+import com.epic60869.sky2m.core.hook.sim.SimFovMixinHooks;
 
 import net.minecraft.client.player.AbstractClientPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,8 +36,6 @@ public abstract class SimFovMixin {
     @Inject(method = "getFieldOfViewModifier", at = @At("HEAD"), cancellable = true)
     private void killer560smod$flatFovInTheSim(boolean useFovSetting, float partialTick,
                                                CallbackInfoReturnable<Float> cir) {
-        if (SimState.isActive()) {
-            cir.setReturnValue(1.0f);
-        }
+        SimFovMixinHooks.SLOT.get().flatFovInTheSim(cir);
     }
 }

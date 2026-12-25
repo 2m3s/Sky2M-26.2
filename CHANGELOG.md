@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Add live updates: when a new Sky2M build is out, leave the server and click Update Sky2M in the main menu's bottom-left corner (green when a build is waiting, red when there's none: click it to check again), and it installs while the game stays open (a short resource reload, no restart). Sky2M screens still open (like its settings) are closed and saved first. Updates are only installed when signed with Sky2M's release key. A build that changes Sky2M's core downloads by itself and installs the next time you start the game. `/s2core` shows the running build.
 - Add Auto Rejoin (Misc > Hypixel & Commands, off by default): when your party leader disbands the party and invites you back (someone's !reinv or /rp), accept the invite for you after Auto Rejoin Time (5 seconds by default, 0-55).
 - Add the !reinv party command (Party Commands > !reinv, on by default): checks /p list, disbands the party and invites everyone back in one /p message, while you lead. Anyone who invites you after the disband isn't reinvited, so you aren't pulled into their party. Your own !reinv and !missing wait for Hypixel's chat gap before /p list, so they no longer get "Woah slow down".
 - Add Jungle Temple Skip Waypoints for Crystal Nucleus runs (Mining > Crystal Hollows Waypoints, on by default): once both Kalhuiki Door Guardians have loaded, Temple Skip 1-3 mark the etherwarp spot and the route that skips the Jungle Temple's parkour to the Amethyst Crystal, joined by a line and dimmer past etherwarp range. After Mado's Nucleus Utilities.
@@ -48,6 +49,8 @@ All notable changes to Sky2M are listed here, newest first.
 - Zombie Shootout lamp timer (Events > Carnival > Zombie Shootout, on with Zombie Shootout): a HUD with how long a lit Redstone Lamp stays lit, the lamp highlighted in red, and an optional line to it.
 
 ### Changed
+- Split Sky2M into a small core and a feature module inside the same jar, so features can be reloaded without restarting the game. It is still one mod and one jar.
+- Check for new builds every 10 minutes instead of every minute, and right away when you join a server or the Sky2M server announces one, so the check stays under GitHub's rate limit.
 - Save what each run's score was made of in Run History (secrets, rooms, skill, speed, crypts, Mimic, Prince, Bats, Paul, deaths, puzzles), and write it to the game log when Sky2M's score differs from Hypixel's, so a wrong score shows which part was off.
 - Centre the Item Pickup Log's lines, like the RNG HUD's (Inventory > Item Pickup Log > Centre Lines, on by default; turn it off for the old left-aligned log).
 - Rename the ordered waypoints command /sho to /s2o, so it no longer clashes with SkyHanni (/shordered is gone too; /s2 sho still works).

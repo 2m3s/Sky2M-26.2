@@ -1,14 +1,10 @@
 package com.epic60869.sky2m.sim.roomsim.mixin;
 
-import com.epic60869.sky2m.sim.roomsim.SimState;
-import com.epic60869.sky2m.sim.relay.SimRelay;
+import com.epic60869.sky2m.core.hook.sim.SimHypixelPacketMixinHooks;
 
 import io.netty.channel.ChannelFutureListener;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,16 +25,6 @@ public abstract class SimHypixelPacketMixin {
             at = @At("HEAD"), cancellable = true)
     private void sky2m$dropHypixelPackets(Packet<?> packet, ChannelFutureListener listener, boolean flush,
             CallbackInfo ci) {
-        if (packet instanceof ServerboundCustomPayloadPacket custom
-                && "hypixel".equals(custom.payload().type().id().getNamespace()) && toSimParty()) {
-            ci.cancel();
-        }
-    }
-
-    private static boolean toSimParty() {
-        Minecraft mc = Minecraft.getInstance();
-        ServerData server = mc.getCurrentServer();
-        return SimRelay.isJoined() || SimState.isGuest(mc)
-                || server != null && "Dungeon Sim party".equals(server.name);
+        SimHypixelPacketMixinHooks.SLOT.get().dropHypixelPackets(packet, ci);
     }
 }

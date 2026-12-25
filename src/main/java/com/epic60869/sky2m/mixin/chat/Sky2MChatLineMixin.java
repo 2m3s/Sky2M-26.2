@@ -1,9 +1,8 @@
 package com.epic60869.sky2m.mixin.chat;
 
-import com.epic60869.sky2m.features.misc.chat.CopyChat;
+import com.epic60869.sky2m.core.hook.chat.Sky2MChatLineMixinHooks;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.FormattedCharSequence;
-import org.joml.Vector2f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,22 +21,17 @@ public abstract class Sky2MChatLineMixin {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void sky2m$newFrame(CallbackInfo ci) {
-        CopyChat.beginFrame();
-        com.epic60869.sky2m.features.sbc.SbcChatOverlay.beginFrame();
+        Sky2MChatLineMixinHooks.SLOT.get().newFrame();
     }
 
     @Inject(method = "handleMessage", at = @At("HEAD"))
     private void sky2m$recordLine(int textTop, float opacity, FormattedCharSequence content, CallbackInfoReturnable<Boolean> cir) {
-        Vector2f top = graphics.pose().transformPosition(new Vector2f(0, textTop));
-        Vector2f bottom = graphics.pose().transformPosition(new Vector2f(0, textTop + 9));
-        CopyChat.recordLine(content, top.y, bottom.y);
-        com.epic60869.sky2m.features.sbc.SbcChatOverlay.recordLine(content, top.y, bottom.y);
-        com.epic60869.sky2m.features.sbc.SbcChatOverlay.drawLineBackground(graphics, textTop, opacity, content);
+        Sky2MChatLineMixinHooks.SLOT.get().recordLine(graphics, textTop, opacity, content);
     }
 
     /** Item emojis: their icons go into the gaps left for them in the line. */
     @Inject(method = "handleMessage", at = @At("TAIL"))
     private void sky2m$itemEmojis(int textTop, float opacity, FormattedCharSequence content, CallbackInfoReturnable<Boolean> cir) {
-        com.epic60869.sky2m.features.misc.items.ItemEmojis.drawChatIcons(graphics, content, textTop, opacity);
+        Sky2MChatLineMixinHooks.SLOT.get().itemEmojis(graphics, textTop, opacity, content);
     }
 }

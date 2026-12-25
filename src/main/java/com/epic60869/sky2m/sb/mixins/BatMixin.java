@@ -8,7 +8,7 @@ import net.minecraft.world.entity.ambient.AmbientCreature;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.level.Level;
 
-import com.epic60869.sky2m.sb.skyblock.dungeon.secrets.DungeonManager;
+import com.epic60869.sky2m.core.hook.sb.BatMixinHooks;
 
 @Mixin(Bat.class)
 public abstract class BatMixin extends AmbientCreature {
@@ -19,8 +19,6 @@ public abstract class BatMixin extends AmbientCreature {
 	@Override
 	public void onClientRemoval() {
 		super.onClientRemoval();
-		if (this.getHealth() <= 0) {
-			DungeonManager.onBatRemoved(this);
-		}
+		BatMixinHooks.SLOT.get().onClientRemoval((Bat) (Object) this);
 	}
 }

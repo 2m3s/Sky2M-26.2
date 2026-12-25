@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.world;
 
-import com.epic60869.sky2m.input.Sky2MMouseLock;
+import com.epic60869.sky2m.core.hook.world.Sky2MMouseHandlerMixinHooks;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,6 +16,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public class Sky2MMouseHandlerMixin {
     @WrapWithCondition(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
     private boolean sky2m$mouseLock(LocalPlayer player, double yaw, double pitch) {
-        return !Sky2MMouseLock.isLocked();
+        return Sky2MMouseHandlerMixinHooks.SLOT.get().mouseLock();
     }
 }

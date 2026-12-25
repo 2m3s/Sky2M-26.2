@@ -23,13 +23,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.item.ItemEntity;
 
-import com.epic60869.sky2m.sb.skyblock.dungeon.DungeonScore;
-import com.epic60869.sky2m.sb.skyblock.dungeon.puzzle.TeleportMaze;
-import com.epic60869.sky2m.sb.skyblock.dungeon.secrets.DungeonManager;
+import com.epic60869.sky2m.core.hook.sb.ClientPacketListenerMixinHooks;
 
 // Every hook here runs inside vanilla's packet handling, where an uncaught exception disconnects you with
-// "Network Protocol Error". Each one catches its own failures (including class-loading errors, e.g. when the jar is
-// replaced while the game is running) and logs them instead.
+// "Network Protocol Error". Each one catches its own failures (including class-loading errors, e.g. when the feature
+// module is swapped while the game is running) and logs them instead.
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
 	@Inject(method = "handleMovePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V", shift = At.Shift.AFTER))
@@ -41,12 +39,7 @@ public abstract class ClientPacketListenerMixin {
 	@Inject(method = "handleMovePlayer", at = @At(value = "RETURN"))
 	private void sky2m$onTeleport(ClientboundPlayerPositionPacket packet, CallbackInfo ci, @Share("playerBeforeTeleportBlockPos") LocalRef<BlockPos> beforeTeleport) {
 		try {
-			Minecraft minecraft = Minecraft.getInstance();
-			if (beforeTeleport.get() != null) {
-				TeleportMaze.INSTANCE.onTeleport(minecraft, beforeTeleport.get(), minecraft.player.blockPosition().immutable());
-			}
-			com.epic60869.sky2m.features.dungeons.OdinPuzzleSolvers.onTeleport(packet, beforeTeleport.get());
-			com.epic60869.sky2m.features.misc.visual.CustomSounds.onTeleportPacket();
+			ClientPacketListenerMixinHooks.SLOT.get().onTeleport(packet, beforeTeleport.get());
 		} catch (Exception | LinkageError e) {
 			sky2m$hookFailed("teleport", e);
 		}
@@ -55,8 +48,7 @@ public abstract class ClientPacketListenerMixin {
 	@Inject(method = "handleTakeItemEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;getItem()Lnet/minecraft/world/item/ItemStack;"))
 	private void sky2m$onItemPickup(ClientboundTakeItemEntityPacket packet, CallbackInfo ci, @Local(name = "itemEntity") ItemEntity itemEntity) {
 		try {
-			DungeonManager.onItemPickup(itemEntity);
-			com.epic60869.sky2m.features.dungeons.SecretChime.onItemPickup(itemEntity);
+			ClientPacketListenerMixinHooks.SLOT.get().onItemPickup(itemEntity);
 		} catch (Exception | LinkageError e) {
 			sky2m$hookFailed("item pickup", e);
 		}
@@ -66,11 +58,7 @@ public abstract class ClientPacketListenerMixin {
 	private Entity sky2m$onEntityDeath(Entity entity, @Local(name = "packet") ClientboundEntityEventPacket packet) {
 		if (packet.getEventId() == EntityEvent.DEATH) {
 			try {
-				DungeonScore.handleEntityDeath(entity);
-				com.epic60869.sky2m.features.dungeons.WitherBladeBats.onBatGone(entity);
-				com.epic60869.sky2m.features.combat.ZealotCounter.onEntityDeath(entity);
-				com.epic60869.sky2m.features.misc.visual.CustomSounds.onEntityDeath(entity);
-				com.epic60869.sky2m.features.misc.social.CarryTracker.onEntityDeath(entity);
+				ClientPacketListenerMixinHooks.SLOT.get().onEntityDeath(entity);
 			} catch (Exception | LinkageError e) {
 				sky2m$hookFailed("entity death", e);
 			}
@@ -82,7 +70,7 @@ public abstract class ClientPacketListenerMixin {
 	@Inject(method = "handleMapItemData", at = @At("RETURN"))
 	private void sky2m$onMapItemData(net.minecraft.network.protocol.game.ClientboundMapItemDataPacket packet, CallbackInfo ci) {
 		try {
-			com.epic60869.sky2m.sb.skyblock.dungeon.DungeonMapTexture.onMapItemDataUpdate(packet.mapId(), packet.colorPatch().isPresent());
+			ClientPacketListenerMixinHooks.SLOT.get().onMapItemData(packet);
 		} catch (Exception | LinkageError e) {
 			sky2m$hookFailed("map data", e);
 		}
@@ -91,11 +79,7 @@ public abstract class ClientPacketListenerMixin {
 	@Inject(method = "handleSoundEvent", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V", shift = At.Shift.AFTER), cancellable = true)
 	private void sky2m$onSound(ClientboundSoundPacket packet, CallbackInfo ci) {
 		try {
-			com.epic60869.sky2m.features.dungeons.DungeonRoutes.onSound(packet.getSound().value(), packet.getX(), packet.getY(), packet.getZ());
-			com.epic60869.sky2m.features.dungeons.SecretChime.onSound(packet.getSound().value(), packet.getX(), packet.getY(), packet.getZ(), packet.getVolume());
-			com.epic60869.sky2m.features.dungeons.RagAxe.onSound(packet.getSound().value(), packet.getPitch());
-			// Custom Sounds: your teleport and leap sounds swapped for your own.
-			if (com.epic60869.sky2m.features.misc.visual.CustomSounds.onSound(packet.getSound().value(), packet.getX(), packet.getY(), packet.getZ(), packet.getVolume(), packet.getPitch())) ci.cancel();
+			ClientPacketListenerMixinHooks.SLOT.get().onSound(packet, ci);
 		} catch (Exception | LinkageError e) {
 			sky2m$hookFailed("sound", e);
 		}

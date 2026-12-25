@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.features.misc.storage.CustomGui;
+import com.epic60869.sky2m.core.hook.gui.CustomGuiHolder;
+import com.epic60869.sky2m.core.hook.gui.Sky2MCustomGuiScreenMixinHooks;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Custom GUIs (the storage overlay): drawn first, the screen's own background skipped, and asked before closing. */
 @Mixin(Screen.class)
-public abstract class Sky2MCustomGuiScreenMixin implements CustomGui.Holder {
+public abstract class Sky2MCustomGuiScreenMixin implements CustomGuiHolder {
     @Shadow @Final protected Minecraft minecraft;
 
     @Shadow public abstract boolean isInGameUi();
@@ -31,27 +32,28 @@ public abstract class Sky2MCustomGuiScreenMixin implements CustomGui.Holder {
 
     @Shadow protected abstract void extractMenuBackground(GuiGraphicsExtractor graphics);
 
-    @Unique private CustomGui sky2m$customGui;
+    /** The feature module's CustomGui (Object: the core doesn't name module classes). */
+    @Unique private Object sky2m$customGui;
 
     @Override
-    public CustomGui sky2m$getCustomGui() {
+    public Object sky2m$getCustomGui() {
         return sky2m$customGui;
     }
 
     @Override
-    public void sky2m$setCustomGui(CustomGui gui) {
+    public void sky2m$setCustomGui(Object gui) {
         this.sky2m$customGui = gui;
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void sky2m$renderCustomGui(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        if (sky2m$customGui != null) sky2m$customGui.render(graphics, a, mouseX, mouseY);
+        if (sky2m$customGui != null) Sky2MCustomGuiScreenMixinHooks.SLOT.get().render((Screen) (Object) this, graphics, mouseX, mouseY, a);
     }
 
     @WrapWithCondition(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
     private boolean sky2m$replaceBackground(Screen instance, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        if (sky2m$customGui != null) {
+        if (sky2m$customGui != null && Sky2MCustomGuiScreenMixinHooks.SLOT.get().replacesBackground((Screen) (Object) this)) {
             sky2m$extractBackgroundCopy(graphics, a);
             return false;
         }
@@ -73,6 +75,6 @@ public abstract class Sky2MCustomGuiScreenMixin implements CustomGui.Holder {
 
     @Inject(method = "onClose", at = @At("HEAD"), cancellable = true)
     private void sky2m$onVoluntaryExit(CallbackInfo ci) {
-        if (sky2m$customGui != null && !sky2m$customGui.onVoluntaryExit()) ci.cancel();
+        if (sky2m$customGui != null) Sky2MCustomGuiScreenMixinHooks.SLOT.get().onClose((Screen) (Object) this, ci);
     }
 }

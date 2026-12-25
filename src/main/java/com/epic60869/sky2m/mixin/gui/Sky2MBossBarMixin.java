@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.features.dungeons.BloodCamp;
+import com.epic60869.sky2m.core.hook.gui.Sky2MBossBarMixinHooks;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.gui.components.BossHealthOverlay;
@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class Sky2MBossBarMixin {
     @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/LerpingBossEvent;getName()Lnet/minecraft/network/chat/Component;"))
     private Component sky2m$watcherBar(Component name, @Local LerpingBossEvent event) {
-        Component watcher = BloodCamp.watcherBarName(name, event.getProgress());
-        return watcher != name ? watcher : com.epic60869.sky2m.features.dungeons.BossBarHealth.barName(name, event.getProgress());
+        return Sky2MBossBarMixinHooks.SLOT.get().barName(name, event);
     }
 }

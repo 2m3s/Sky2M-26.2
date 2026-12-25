@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.render;
 
-import com.epic60869.sky2m.features.qol.VisualTweaks;
+import com.epic60869.sky2m.core.hook.render.Sky2MVisualFireMixinHooks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class Sky2MVisualFireMixin {
     @Inject(method = "submitFire", at = @At("HEAD"), cancellable = true)
     private static void sky2m$noFireOverlay(PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite sprite, CallbackInfo ci) {
-        if (VisualTweaks.hideFireOverlay()) ci.cancel();
+        if (Sky2MVisualFireMixinHooks.SLOT.get().hideFireOverlay()) ci.cancel();
     }
 }

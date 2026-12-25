@@ -13,7 +13,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
-import com.epic60869.sky2m.sb.events.WorldEvents;
+import com.epic60869.sky2m.core.hook.sb.BlockUpdateMixinHooks;
 
 /** Fires Skyblocker's block state update event for server block changes (used by device solvers). */
 @Mixin(ClientLevel.class)
@@ -25,6 +25,6 @@ public abstract class BlockUpdateMixin {
 
 	@Inject(method = "setServerVerifiedBlockState", at = @At("RETURN"))
 	private void sky2m$afterBlockUpdate(BlockPos pos, BlockState state, int flags, CallbackInfo ci, @Share("old") LocalRef<BlockState> oldState) {
-		WorldEvents.BLOCK_STATE_UPDATE.invoker().onBlockStateUpdate(pos, oldState.get(), state);
+		BlockUpdateMixinHooks.SLOT.get().onBlockStateUpdate(pos, oldState.get(), state);
 	}
 }

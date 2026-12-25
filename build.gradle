@@ -141,6 +141,26 @@ if (hasGameTests) afterEvaluate {
     }
 }
 
+// Game tests call feature classes directly, so they run with the module on the game's class path ("inline": no
+// reloading in tests) and its assets served from the build output.
+if (hasGameTests) afterEvaluate {
+    sourceSets.gametest.compileClasspath += sourceSets.module.output
+    sourceSets.gametest.runtimeClasspath += sourceSets.module.output
+    tasks.matching { it.name == 'runClientGameTest' || it.name == 'runBridgeClient' }.configureEach {
+        dependsOn 'moduleClasses'
+        if (it.name == 'runClientGameTest' && project.hasProperty('sky2mModuleStress')) {
+            // gradlew runClientGameTest -Psky2mModuleStress [-Psky2mStressSwaps=50]: only the module stress test, with
+            // the module loaded for real (from the build output) so it can be swapped again and again.
+            jvmArgs "-Dsky2m.module=${sourceSets.module.output.classesDirs.files.join(File.pathSeparator)}${File.pathSeparator}${sourceSets.module.output.resourcesDir}",
+                '-Dsky2m.gametest.only=module-stress',
+                "-Dsky2m.stress.swaps=${project.findProperty('sky2mStressSwaps') ?: 50}"
+            if (project.hasProperty('sky2mStressHeapDump')) jvmArgs "-Dsky2m.stress.heapDump=${project.property('sky2mStressHeapDump')}"
+        } else {
+            jvmArgs '-Dsky2m.module.inline=true', "-Dsky2m.module.resources=${sourceSets.module.output.resourcesDir}"
+        }
+    }
+}
+
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(Integer.parseInt(project.java_version))
     withSourcesJar()
@@ -148,13 +168,101 @@ java {
 
 def nopoEmojiGeneratedDir = file("$buildDir/generated/nopo-emojis")
 
+// Two parts, so features can be updated while the game runs:
+// - main (the core): the Fabric mod itself. Every mixin, the hook slots, the module loader and the updater. It changes
+//   rarely; a build that changes it is installed on the next start.
+// - module: every feature and all assets. Loaded by the core in its own class loader, and swapped for a newer build
+//   from the title screen without closing the game. It can use the core; the core never names a module class.
+def coreInfoDir = file("$buildDir/generated/sky2m-core")
+def moduleInfoDir = file("$buildDir/generated/sky2m-module-info")
+
 sourceSets {
-    main {
+    module {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
         resources {
             srcDir nopoEmojiGeneratedDir
+            srcDir moduleInfoDir
+        }
+    }
+    main {
+        resources {
+            srcDir coreInfoDir
         }
     }
 }
+
+// The core's hash: its sources and resources (line endings normalised) plus the Minecraft and Fabric versions. A module
+// only loads into a core with the same hash, and the release manifest carries it, so players' games know whether a new
+// build can be swapped in live or needs the next start. Hashing sources (not class files) gives the same hash on every
+// machine.
+def coreHash = providers.provider {
+    def digest = java.security.MessageDigest.getInstance('SHA-256')
+    def roots = [file('src/main/java'), file('src/main/resources')]
+    roots.each { File root ->
+        def files = []
+        root.eachFileRecurse(groovy.io.FileType.FILES) { files << it }
+        files.sort { root.toPath().relativize(it.toPath()).toString().replace('\\', '/') }.each { File f ->
+            digest.update(root.toPath().relativize(f.toPath()).toString().replace('\\', '/').getBytes('UTF-8'))
+            byte[] bytes = f.bytes
+            if (!f.name.endsWith('.png')) bytes = new String(bytes, 'UTF-8').replace('\r\n', '\n').getBytes('UTF-8')
+            digest.update(bytes)
+        }
+    }
+    ['minecraft_version', 'fabric_loader_version', 'fabric_api_version'].each { digest.update(project.property(it).toString().getBytes('UTF-8')) }
+    digest.digest().encodeHex().toString()
+}
+
+tasks.register('generateModuleInfo') {
+    inputs.dir 'src/main/java'
+    inputs.dir 'src/main/resources'
+    inputs.property 'build', version.toString()
+    outputs.dir coreInfoDir
+    outputs.dir moduleInfoDir
+    doLast {
+        def json = groovy.json.JsonOutput.toJson([build: (version.toString() ==~ /\d+/ ? version.toString() as int : 0), coreHash: coreHash.get(),
+                                                  minecraft: project.minecraft_version, repo: project.release_repo])
+        coreInfoDir.mkdirs()
+        moduleInfoDir.mkdirs()
+        new File(coreInfoDir, 'sky2m-core.json').text = json
+        new File(moduleInfoDir, 'sky2m-module.json').text = json
+    }
+}
+tasks.named('processResources') { dependsOn 'generateModuleInfo' }
+tasks.named('processModuleResources') { dependsOn 'generateModuleInfo', 'downloadNopoEmojiAssets', 'generateChangelog' }
+
+def moduleJar = tasks.register('moduleJar', Jar) {
+    archiveBaseName = 'sky2m-module'
+    archiveVersion = version.toString()
+    from sourceSets.module.output
+    from('LICENSE') { rename { "${it}_sky2m-module" } }
+}
+
+// The core jar carries the module of the same build, for the first start and for offline players.
+jar {
+    dependsOn moduleJar
+    from(moduleJar.flatMap { it.archiveFile }) {
+        into 'sky2m'
+        rename { 'module.jar' }
+    }
+}
+tasks.named('assemble') { dependsOn moduleJar }
+
+// Dev runs load the module from its build output in a reloadable class loader: rebuild it (gradlew moduleClasses)
+// and click "Reload Sky2M (dev)" on the title screen to see a change without restarting.
+loom {
+    runs {
+        client {
+            vmArg "-Dsky2m.module=${sourceSets.module.output.classesDirs.files.join(File.pathSeparator)}${File.pathSeparator}${sourceSets.module.output.resourcesDir}"
+            // gradlew runClient -Psky2mDevReload=3: reloads the module 3 times on the title screen, logs it, then exits.
+            if (project.hasProperty('sky2mDevReload')) {
+                vmArg "-Dsky2m.devAutoReload=${project.property('sky2mDevReload')}"
+                vmArg '-Dsky2m.devExitAfterReload=true'
+            }
+        }
+    }
+}
+tasks.matching { it.name == 'runClient' }.configureEach { dependsOn 'moduleClasses' }
 
 // Nopo emojis are drawn as fixed-size chat glyphs (and 9x9 suggestion previews), and
 // almost all of them are 18x18. A few upstream PNGs are huge (up to 1284x1167, or
@@ -246,7 +354,7 @@ tasks.register('downloadNopoEmojiAssets') {
     }
 }
 
-tasks.named('sourcesJar') { dependsOn tasks.named('downloadNopoEmojiAssets') }
+tasks.named('sourcesJar') { dependsOn tasks.named('downloadNopoEmojiAssets'), 'generateModuleInfo', 'generateChangelog' }
 
 // The changelog in the jar: "## Unreleased" in CHANGELOG.md becomes one "## <build> — <date>" section per build, each
 // line under the build that first had it (git blame finds the commit that added the line, and the build-<n> release
@@ -349,16 +457,26 @@ tasks.register('generateChangelog') {
 }
 
 processResources {
-    dependsOn tasks.named('downloadNopoEmojiAssets')
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {
         expand 'version': project.version
     }
-    // /s2 log reads the changelog from the jar: CHANGELOG.md with its Unreleased lines grouped by build.
-    dependsOn tasks.named('generateChangelog')
+}
+
+processModuleResources {
+    // /s2 log reads the changelog from the module: CHANGELOG.md with its Unreleased lines grouped by build.
     from(layout.buildDirectory.dir('generated/sky2m-changelog')) {
         into 'assets/sky2m'
     }
+}
+
+tasks.named('sourcesJar', Jar) {
+    from sourceSets.module.allSource
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.named('compileModuleJava', JavaCompile) {
+    options.compilerArgs += ['-g:source,lines', '-Xmaxerrs', '10000']
 }
 
 jar {
@@ -375,5 +493,5 @@ tasks.withType(JavaCompile).configureEach {
 // The mod's own classes keep file names and line numbers (crash reports and /s2 errors still point at the line) but
 // not local variable tables, which only a debugger reads and which were a large part of the class files.
 tasks.named('compileJava', JavaCompile) {
-    options.compilerArgs += ['-g:source,lines']
+    options.compilerArgs += ['-g:source,lines', '-Xmaxerrs', '10000']
 }

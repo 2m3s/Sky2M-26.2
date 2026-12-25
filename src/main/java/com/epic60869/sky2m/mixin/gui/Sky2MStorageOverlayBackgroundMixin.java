@@ -1,7 +1,6 @@
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.features.dungeons.CaseOpening;
-import com.epic60869.sky2m.features.dungeons.OdinTerminals;
+import com.epic60869.sky2m.core.hook.gui.Sky2MStorageOverlayBackgroundMixinHooks;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class Sky2MStorageOverlayBackgroundMixin {
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
     private void sky2m$hideChestUnderOverlay(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        var screen = (ContainerScreen) (Object) this;
-        if (CaseOpening.hidesMenu(screen) || OdinTerminals.hidesMenu(screen)) ci.cancel();
+        if (Sky2MStorageOverlayBackgroundMixinHooks.SLOT.get().hideBackground((ContainerScreen) (Object) this)) ci.cancel();
     }
 }

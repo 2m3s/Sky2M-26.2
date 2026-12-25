@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.render;
 
-import com.epic60869.sky2m.features.misc.visual.CustomSky;
+import com.epic60869.sky2m.core.hook.render.Sky2MCustomSkyMixinHooks;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SkyRenderer;
@@ -20,6 +20,6 @@ public abstract class Sky2MCustomSkyMixin {
     @Inject(method = "renderSunMoonAndStars", at = @At("HEAD"))
     private void sky2m$customSky(PoseStack pose, float sunAngle, float moonAngle, float starAngle, MoonPhase phase,
                                  float rainBrightness, float starBrightness, CallbackInfo ci) {
-        CustomSky.render(renderTarget, pose, sunAngle);
+        Sky2MCustomSkyMixinHooks.SLOT.get().customSky(renderTarget, pose, sunAngle);
     }
 }

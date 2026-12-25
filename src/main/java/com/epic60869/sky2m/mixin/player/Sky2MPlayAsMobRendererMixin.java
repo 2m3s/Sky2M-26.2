@@ -1,14 +1,12 @@
 package com.epic60869.sky2m.mixin.player;
 
-import com.epic60869.sky2m.features.misc.playasmob.CustomModels;
-import com.epic60869.sky2m.features.misc.playasmob.PlayAsMobRender;
+import com.epic60869.sky2m.core.hook.player.Sky2MPlayAsMobRendererMixinHooks;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -32,7 +30,7 @@ public abstract class Sky2MPlayAsMobRendererMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;scale(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V", shift = At.Shift.AFTER),
             require = 0)
     private void sky2m$mobSize(LivingEntityRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo ci) {
-        PlayAsMobRender.applySize(state, pose);
+        Sky2MPlayAsMobRendererMixinHooks.SLOT.get().mobSize(state, pose);
     }
 
     @WrapWithCondition(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
@@ -41,14 +39,7 @@ public abstract class Sky2MPlayAsMobRendererMixin {
     private boolean sky2m$customModel(SubmitNodeCollector collector, Model<?> model, Object state, PoseStack pose, RenderType type,
                                       int light, int overlay, int tint, TextureAtlasSprite sprite, int outline,
                                       ModelFeatureRenderer.CrumblingOverlay crumbling) {
-        PlayAsMobRender.Drawn custom = PlayAsMobRender.modelFor(state);
-        if (custom == null) return true;
-        try {
-            CustomModels.draw(custom.model(), custom.placement(), (AvatarRenderState) state, pose, collector, light, overlay);
-            return false;
-        } catch (Throwable t) {
-            return true;
-        }
+        return Sky2MPlayAsMobRendererMixinHooks.SLOT.get().customModel(collector, state, pose, light, overlay);
     }
 
     @WrapWithCondition(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
@@ -56,6 +47,6 @@ public abstract class Sky2MPlayAsMobRendererMixin {
             require = 0)
     private boolean sky2m$hideLayers(RenderLayer<?, ?> layer, PoseStack pose, SubmitNodeCollector collector, int light,
                                      EntityRenderState state, float yRot, float xRot) {
-        return PlayAsMobRender.modelFor(state) == null;
+        return Sky2MPlayAsMobRendererMixinHooks.SLOT.get().hideLayers(state);
     }
 }

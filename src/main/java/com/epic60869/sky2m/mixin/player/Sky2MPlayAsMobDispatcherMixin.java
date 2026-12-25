@@ -4,7 +4,7 @@
  */
 package com.epic60869.sky2m.mixin.player;
 
-import com.epic60869.sky2m.features.misc.playasmob.PlayAsMobRender;
+import com.epic60869.sky2m.core.hook.player.Sky2MPlayAsMobDispatcherMixinHooks;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
@@ -23,8 +23,6 @@ public abstract class Sky2MPlayAsMobDispatcherMixin {
     @Inject(method = "extractEntity(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;",
             at = @At("RETURN"), cancellable = true, require = 0)
     private void sky2m$playAsMob(Entity entity, float partialTick, CallbackInfoReturnable<EntityRenderState> cir) {
-        EntityRenderState original = cir.getReturnValue();
-        EntityRenderState swapped = PlayAsMobRender.swap((EntityRenderDispatcher) (Object) this, entity, original, partialTick);
-        if (swapped != original) cir.setReturnValue(swapped);
+        Sky2MPlayAsMobDispatcherMixinHooks.SLOT.get().playAsMob((EntityRenderDispatcher) (Object) this, entity, partialTick, cir);
     }
 }

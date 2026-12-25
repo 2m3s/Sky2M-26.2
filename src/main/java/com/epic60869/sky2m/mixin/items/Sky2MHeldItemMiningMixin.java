@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package com.epic60869.sky2m.mixin.items;
 
-import com.epic60869.sky2m.features.helditem.HeldItemTextures;
+import com.epic60869.sky2m.core.hook.items.Sky2MHeldItemMiningMixinHooks;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -17,11 +17,6 @@ public abstract class Sky2MHeldItemMiningMixin {
     @WrapOperation(method = "sameDestroyTarget", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/item/ItemStack;isSameItemSameComponents(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"))
     private boolean sky2m$sameDestroyTargetAfterItemUpdate(ItemStack current, ItemStack previous, Operation<Boolean> original) {
-        if (original.call(current, previous)) return true;
-        try {
-            return HeldItemTextures.shouldPreserveUpdate(previous, current);
-        } catch (Throwable e) {
-            return false;
-        }
+        return Sky2MHeldItemMiningMixinHooks.SLOT.get().sameDestroyTarget(current, previous, original);
     }
 }

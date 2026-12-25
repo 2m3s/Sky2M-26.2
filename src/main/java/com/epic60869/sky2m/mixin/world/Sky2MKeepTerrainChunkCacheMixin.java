@@ -1,7 +1,7 @@
 // Ported from Skysoft (https://github.com/Akinsoft/Skysoft), mixin/KeepTerrainLoadedClientChunkCacheMixin.java, LGPL-3.0.
 package com.epic60869.sky2m.mixin.world;
 
-import com.epic60869.sky2m.features.misc.system.KeepTerrainLoaded;
+import com.epic60869.sky2m.core.hook.world.Sky2MKeepTerrainChunkCacheMixinHooks;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,21 +18,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class Sky2MKeepTerrainChunkCacheMixin {
     @ModifyVariable(method = "updateViewRadius", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private int sky2m$expandTerrainCache(int viewDistance) {
-        int distance = viewDistance;
-        try {
-            distance = KeepTerrainLoaded.storageViewDistance(viewDistance);
-        } catch (Exception ignored) {
-        }
-        try {
-            KeepTerrainLoaded.beforeResize((ClientChunkCache) (Object) this, distance);
-        } catch (Exception e) {
-            System.err.println("[Sky2M] Keep Terrain Loaded: " + e);
-        }
-        return distance;
+        return Sky2MKeepTerrainChunkCacheMixinHooks.SLOT.get().expandTerrainCache((ClientChunkCache) (Object) this, viewDistance);
     }
 
     @Inject(method = "updateViewCenter", at = @At("TAIL"))
     private void sky2m$trackCenter(int x, int z, CallbackInfo ci) {
-        KeepTerrainLoaded.onViewCenter((ClientChunkCache) (Object) this, x, z);
+        Sky2MKeepTerrainChunkCacheMixinHooks.SLOT.get().trackCenter((ClientChunkCache) (Object) this, x, z);
     }
 }

@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.render;
 
-import com.epic60869.sky2m.features.qol.LevelGuide;
+import com.epic60869.sky2m.core.hook.render.Sky2MLevelGuideMixinHooks;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class Sky2MLevelGuideMixin {
     @Inject(method = "extractSlot", at = @At("HEAD"))
     private void sky2m$levelGuide(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        LevelGuide.renderSlot(graphics, slot);
+        Sky2MLevelGuideMixinHooks.SLOT.get().renderSlot(graphics, slot);
     }
 }

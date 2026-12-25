@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.player;
 
-import com.epic60869.sky2m.features.misc.playasmob.PlayAsMobRender;
+import com.epic60869.sky2m.core.hook.player.Sky2MFirstPersonModelMixinHooks;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,7 +26,7 @@ public abstract class Sky2MFirstPersonModelMixin {
             require = 0)
     private boolean sky2m$customRightArm(AvatarRenderer<?> renderer, PoseStack pose, SubmitNodeCollector collector,
                                          int light, Identifier skin, boolean sleeve) {
-        return !PlayAsMobRender.renderFirstPersonArm(HumanoidArm.RIGHT, pose, collector, light);
+        return Sky2MFirstPersonModelMixinHooks.SLOT.get().customRightArm(pose, collector, light);
     }
 
     @WrapWithCondition(method = "renderPlayerArm",
@@ -35,7 +34,7 @@ public abstract class Sky2MFirstPersonModelMixin {
             require = 0)
     private boolean sky2m$customLeftArm(AvatarRenderer<?> renderer, PoseStack pose, SubmitNodeCollector collector,
                                         int light, Identifier skin, boolean sleeve) {
-        return !PlayAsMobRender.renderFirstPersonArm(HumanoidArm.LEFT, pose, collector, light);
+        return Sky2MFirstPersonModelMixinHooks.SLOT.get().customLeftArm(pose, collector, light);
     }
 
     /** Just before vanilla draws the held item (the equip, swing and use transforms are already on the pose). */
@@ -45,7 +44,6 @@ public abstract class Sky2MFirstPersonModelMixin {
     private void sky2m$armHoldingItem(AbstractClientPlayer player, float partialTick, float pitch, InteractionHand hand,
                                       float attackAnim, ItemStack stack, float equipProgress, PoseStack pose,
                                       SubmitNodeCollector collector, int light, CallbackInfo ci) {
-        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
-        PlayAsMobRender.renderFirstPersonHeldArm(player, arm, pose, collector, light);
+        Sky2MFirstPersonModelMixinHooks.SLOT.get().armHoldingItem(player, hand, pose, collector, light);
     }
 }

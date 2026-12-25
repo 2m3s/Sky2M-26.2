@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.features.dungeons.LeapMenu;
+import com.epic60869.sky2m.core.hook.gui.Sky2MLeapMenuMixinHooks;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -15,16 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class Sky2MLeapMenuMixin {
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void sky2m$renderLeapMenu(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        if (!LeapMenu.isActive((AbstractContainerScreen<?>) (Object) this)) return;
-        LeapMenu.render(graphics, mouseX, mouseY);
-        ci.cancel();
+        Sky2MLeapMenuMixinHooks.SLOT.get().render((AbstractContainerScreen<?>) (Object) this, graphics, mouseX, mouseY, ci);
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void sky2m$clickLeapMenu(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
-        AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
-        if (!LeapMenu.isActive(screen)) return;
-        LeapMenu.click(screen, event.x(), event.y());
-        cir.setReturnValue(true);
+        Sky2MLeapMenuMixinHooks.SLOT.get().mouseClicked((AbstractContainerScreen<?>) (Object) this, event, cir);
     }
 }

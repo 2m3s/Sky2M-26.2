@@ -4,13 +4,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.features.misc.storage.CustomGui;
-import com.epic60869.sky2m.features.misc.storage.StorageOverlay;
+import com.epic60869.sky2m.core.hook.gui.CustomGuiHolder;
+import com.epic60869.sky2m.core.hook.gui.Sky2MCustomGuiContainerMixinHooks;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -27,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
-public abstract class Sky2MCustomGuiContainerMixin<T extends AbstractContainerMenu> implements CustomGui.Holder {
+public abstract class Sky2MCustomGuiContainerMixin<T extends AbstractContainerMenu> implements CustomGuiHolder {
     @Shadow @Final protected T menu;
     @Shadow protected int leftPos;
     @Shadow protected int topPos;
@@ -37,18 +36,13 @@ public abstract class Sky2MCustomGuiContainerMixin<T extends AbstractContainerMe
     @Unique private boolean sky2m$hasRememberedSlots;
 
     @Unique
-    private CustomGui sky2m$gui() {
-        return CustomGui.get((Screen) (Object) this);
+    private AbstractContainerScreen<?> sky2m$self() {
+        return (AbstractContainerScreen<?>) (Object) this;
     }
 
     @Override
     public void sky2m$fixSize() {
-        CustomGui override = sky2m$gui();
-        Screen self = (Screen) (Object) this;
-        int width = override != null ? override.getBounds().getFirst().width() : imageWidth;
-        int height = override != null ? override.getBounds().getFirst().height() : imageHeight;
-        this.leftPos = (self.width - width) / 2;
-        this.topPos = (self.height - height) / 2;
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().fixSize(sky2m$self(), imageWidth, imageHeight);
     }
 
     /** Where the storage overlay puts the screen (its slots are placed relative to this). */
@@ -61,92 +55,70 @@ public abstract class Sky2MCustomGuiContainerMixin<T extends AbstractContainerMe
     @Inject(method = "init", at = @At("TAIL"))
     private void sky2m$onInit(CallbackInfo ci) {
         sky2m$fixSize();
-        CustomGui override = sky2m$gui();
-        if (override != null) override.onInit();
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().onInit(sky2m$self());
     }
 
     @WrapOperation(method = "extractSlots", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V"))
     private void sky2m$aroundSlotRender(AbstractContainerScreen<?> instance, GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, Operation<Void> original) {
-        CustomGui override = sky2m$gui();
-        if (override != null) override.beforeSlotRender(graphics, slot);
-        original.call(instance, graphics, slot, mouseX, mouseY);
-        if (override != null) override.afterSlotRender(graphics, slot);
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().aroundSlotRender(instance, graphics, slot, mouseX, mouseY, original);
     }
 
     @WrapWithCondition(method = "extractContents", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"))
     private boolean sky2m$hideLabels(AbstractContainerScreen<T> instance, GuiGraphicsExtractor graphics, int xm, int ym) {
-        return sky2m$gui() == null;
+        return Sky2MCustomGuiContainerMixinHooks.SLOT.get().showLabels(sky2m$self());
     }
 
     @Inject(method = "hasClickedOutside", at = @At("HEAD"), cancellable = true)
     private void sky2m$isClickOutsideBounds(double mx, double my, int xo, int yo, CallbackInfoReturnable<Boolean> cir) {
-        CustomGui override = sky2m$gui();
-        if (override != null) cir.setReturnValue(override.isClickOutsideBounds(mx, my));
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().isClickOutsideBounds(sky2m$self(), mx, my, cir);
     }
 
     @Inject(method = "isHovering(IIIIDD)Z", at = @At("HEAD"), cancellable = true)
     private void sky2m$isPointWithinBounds(int left, int top, int w, int h, double xm, double ym, CallbackInfoReturnable<Boolean> cir) {
-        CustomGui override = sky2m$gui();
-        if (override != null) cir.setReturnValue(override.isPointWithinBounds(left + this.leftPos, top + this.topPos, w, h, xm, ym));
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().isPointWithinBounds(sky2m$self(), left, top, w, h, xm, ym, this.leftPos, this.topPos, cir);
     }
 
     @Inject(method = "isHovering(Lnet/minecraft/world/inventory/Slot;DD)Z", at = @At("HEAD"), cancellable = true)
     private void sky2m$isPointOverSlot(Slot slot, double xm, double ym, CallbackInfoReturnable<Boolean> cir) {
-        CustomGui override = sky2m$gui();
-        if (override != null) cir.setReturnValue(override.isPointOverSlot(slot, this.leftPos, this.topPos, xm, ym));
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().isPointOverSlot(sky2m$self(), slot, xm, ym, this.leftPos, this.topPos, cir);
     }
 
     @Inject(method = "extractContents", at = @At("HEAD"))
     private void sky2m$moveSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
-        CustomGui override = sky2m$gui();
-        if (override != null) {
-            for (Slot slot : menu.slots) {
-                if (!sky2m$hasRememberedSlots) ((CustomGui.RememberingSlot) slot).sky2m$rememberCoords();
-                override.moveSlot(slot);
-            }
-            sky2m$hasRememberedSlots = true;
-        } else if (sky2m$hasRememberedSlots) {
-            for (Slot slot : menu.slots) ((CustomGui.RememberingSlot) slot).sky2m$restoreCoords();
-            sky2m$hasRememberedSlots = false;
-        }
+        sky2m$hasRememberedSlots = Sky2MCustomGuiContainerMixinHooks.SLOT.get().moveSlots(sky2m$self(), menu, sky2m$hasRememberedSlots);
     }
 
     // ---------------------------------------------------------------- input (Firmament adds these with a class riser)
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void sky2m$mouseClicked(MouseButtonEvent click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
-        CustomGui override = sky2m$gui();
-        if (override != null && override.mouseClick(click, doubled)) cir.setReturnValue(true);
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().mouseClicked(sky2m$self(), click, doubled, cir);
     }
 
     @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
     private void sky2m$mouseReleased(MouseButtonEvent click, CallbackInfoReturnable<Boolean> cir) {
-        CustomGui override = sky2m$gui();
-        if (override != null && override.mouseReleased(click)) cir.setReturnValue(true);
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().mouseReleased(sky2m$self(), click, cir);
     }
 
     @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
     private void sky2m$mouseDragged(MouseButtonEvent click, double dx, double dy, CallbackInfoReturnable<Boolean> cir) {
-        CustomGui override = sky2m$gui();
-        if (override != null && override.mouseDragged(click, dx, dy)) cir.setReturnValue(true);
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().mouseDragged(sky2m$self(), click, dx, dy, cir);
     }
 
     @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
     private void sky2m$mouseScrolled(double mouseX, double mouseY, double h, double v, CallbackInfoReturnable<Boolean> cir) {
-        CustomGui override = sky2m$gui();
-        if (override != null && override.mouseScrolled(mouseX, mouseY, h, v)) cir.setReturnValue(true);
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().mouseScrolled(sky2m$self(), mouseX, mouseY, h, v, cir);
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void sky2m$keyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-        CustomGui override = sky2m$gui();
-        if (override != null && override.keyPressed(event)) cir.setReturnValue(true);
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().keyPressed(sky2m$self(), event, cir);
     }
 
     @Inject(method = "slotClicked", at = @At("HEAD"))
     private void sky2m$slotClicked(Slot slot, int slotId, int button, ContainerInput input, CallbackInfo ci) {
-        if (slot != null) StorageOverlay.onSlotClick(slot);
+        Sky2MCustomGuiContainerMixinHooks.SLOT.get().slotClicked(slot);
     }
 }

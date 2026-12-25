@@ -1,5 +1,6 @@
 package com.epic60869.sky2m.mixin.chat;
 
+import com.epic60869.sky2m.core.hook.chat.Sky2MCommandCaseMixinHooks;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -20,7 +21,7 @@ public abstract class Sky2MCommandCaseMixin {
     @ModifyVariable(method = "sendCommand", at = @At("HEAD"), argsOnly = true)
     private String sky2m$normaliseCase(String command) {
         // Misc > Warp Shortcuts: /dhub -> /warp dhub, and the Garden's /home, /barn and /tp <plot>.
-        return com.epic60869.sky2m.features.misc.system.WarpShortcuts.rewrite(sky2m$normalise(command));
+        return Sky2MCommandCaseMixinHooks.SLOT.get().rewrite(sky2m$normalise(command));
     }
 
     @ModifyVariable(method = "sendUnattendedCommand", at = @At("HEAD"), argsOnly = true)

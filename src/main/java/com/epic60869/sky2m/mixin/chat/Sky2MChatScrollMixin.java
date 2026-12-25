@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.chat;
 
-import com.epic60869.sky2m.config.Sky2MConfig;
+import com.epic60869.sky2m.core.hook.chat.Sky2MChatScrollMixinHooks;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -42,8 +42,7 @@ public abstract class Sky2MChatScrollMixin {
 
     @Unique
     private static boolean sky2m$enabled() {
-        Sky2MConfig c = Sky2MConfig.current();
-        return c != null && c.chat != null && c.chat.keepScrollPosition;
+        return Sky2MChatScrollMixinHooks.SLOT.get().enabled();
     }
 
     @Inject(method = "refreshTrimmedMessages", at = @At("HEAD"))

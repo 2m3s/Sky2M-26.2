@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.render;
 
-import com.epic60869.sky2m.features.fishing.FishingVisuals;
+import com.epic60869.sky2m.core.hook.render.Sky2MFluidModelMixinHooks;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidStateModelSet;
@@ -18,11 +18,13 @@ import java.util.Map;
 public abstract class Sky2MFluidModelMixin {
     @Inject(method = "bake", at = @At("RETURN"))
     private static void sky2m$bakeOpaqueWater(CallbackInfoReturnable<Map<Fluid, FluidModel>> cir) {
-        FishingVisuals.onModelsBaked(cir.getReturnValue());
+        Map<Fluid, FluidModel> models = cir.getReturnValue();
+        Sky2MFluidModelMixinHooks.Last.models = models;
+        Sky2MFluidModelMixinHooks.SLOT.get().onModelsBaked(models);
     }
 
     @ModifyReturnValue(method = "get", at = @At("RETURN"))
     private FluidModel sky2m$replaceLava(FluidModel original, FluidState state) {
-        return FishingVisuals.replacement(state, original);
+        return Sky2MFluidModelMixinHooks.SLOT.get().replaceLava(state, original);
     }
 }

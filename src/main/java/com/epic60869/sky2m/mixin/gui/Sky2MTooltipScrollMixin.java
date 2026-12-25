@@ -1,7 +1,6 @@
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.features.misc.system.ScrollableTooltips;
-import com.epic60869.sky2m.features.misc.storage.StorageOverlay;
+import com.epic60869.sky2m.core.hook.gui.Sky2MTooltipScrollMixinHooks;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.MouseHandler;
@@ -18,9 +17,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public class Sky2MTooltipScrollMixin {
     @WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseScrolled(DDDD)Z"))
     private boolean sky2m$scrollTooltip(Screen screen, double mouseX, double mouseY, double horizontal, double vertical, Operation<Boolean> original) {
-        return ScrollableTooltips.onMouseScroll(horizontal, vertical, () -> {
-            if (StorageOverlay.isOverlayScreen(screen) && screen.mouseScrolled(mouseX, mouseY, horizontal, vertical)) return true;
-            return original.call(screen, mouseX, mouseY, horizontal, vertical);
-        });
+        return Sky2MTooltipScrollMixinHooks.SLOT.get().mouseScrolled(screen, mouseX, mouseY, horizontal, vertical, original);
     }
 }

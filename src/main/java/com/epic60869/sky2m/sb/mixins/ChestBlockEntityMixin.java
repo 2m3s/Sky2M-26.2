@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import com.epic60869.sky2m.sb.skyblock.dungeon.secrets.DungeonManager;
+import com.epic60869.sky2m.core.hook.sb.ChestBlockEntityMixinHooks;
 
 @Mixin(ChestBlockEntity.class)
 public abstract class ChestBlockEntityMixin extends RandomizableContainerBlockEntity {
@@ -22,7 +22,6 @@ public abstract class ChestBlockEntityMixin extends RandomizableContainerBlockEn
 
 	@Inject(at = @At("HEAD"), method = "triggerEvent(II)Z")
 	public void sky2m$onSyncedBlockEvent(int type, int data, CallbackInfoReturnable<Boolean> cir) {
-		if (type != 1 || data <= 0) return; // should open lid
-		DungeonManager.onChestOpened(worldPosition);
+		ChestBlockEntityMixinHooks.SLOT.get().onSyncedBlockEvent(worldPosition, type, data);
 	}
 }

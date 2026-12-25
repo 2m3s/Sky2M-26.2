@@ -19,13 +19,13 @@
 package com.epic60869.sky2m.commandkeys.mixin.gui;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.epic60869.sky2m.commandkeys.gui.widget.field.MultiLineTextField;
+import com.epic60869.sky2m.core.hook.commandkeys.MultiLineEditBoxMixinHooks;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Allows {@link MultiLineTextField} instances to edit their text color, which is normally hardcoded
+ * Allows {@code MultiLineTextField} instances to edit their text color, which is normally hardcoded
  * as ARGB 0xFFE0E0E0.
  */
 @Mixin(MultiLineEditBox.class)
@@ -41,9 +41,6 @@ public abstract class MultiLineEditBoxMixin {
             )
     )
     private int modifyColor(int original) {
-        if ((Object) this instanceof MultiLineTextField multiLineTextField) {
-            return multiLineTextField.getTextColor();
-        }
-        return original;
+        return MultiLineEditBoxMixinHooks.SLOT.get().modifyColor((MultiLineEditBox) (Object) this, original);
     }
 }

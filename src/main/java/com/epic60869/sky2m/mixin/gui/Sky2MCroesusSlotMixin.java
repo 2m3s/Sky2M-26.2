@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.gui;
 
-import com.epic60869.sky2m.features.dungeons.extras.CroesusOverlay;
+import com.epic60869.sky2m.core.hook.gui.Sky2MCroesusSlotMixinHooks;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
@@ -17,6 +17,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class Sky2MCroesusSlotMixin {
     @Inject(method = "extractSlot", at = @At("HEAD"), cancellable = true)
     private void sky2m$hideClaimedRun(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        if (CroesusOverlay.hideSlot(slot)) ci.cancel();
+        if (Sky2MCroesusSlotMixinHooks.SLOT.get().hideSlot(slot)) ci.cancel();
     }
 }

@@ -1,6 +1,6 @@
 package com.epic60869.sky2m.mixin.render;
 
-import com.epic60869.sky2m.features.qol.VisualTweaks;
+import com.epic60869.sky2m.core.hook.render.Sky2MVisualFogMixinHooks;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class Sky2MVisualFogMixin {
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void sky2m$fogDistance(Camera camera, int renderDistance, DeltaTracker deltaTracker, float darkenWorld, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
-        float factor = VisualTweaks.fogFactor();
+        float factor = Sky2MVisualFogMixinHooks.SLOT.get().fogFactor();
         FogData fog = cir.getReturnValue();
         if (factor <= 1f || fog == null) return;
         fog.renderDistanceStart *= factor;
