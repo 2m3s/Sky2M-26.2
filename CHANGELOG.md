@@ -113,6 +113,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix Item Protection stopping you from putting a protected weapon into a Huntaxe (Sharpened Huntaxe and the rest).
 - Fix Crystal Hollows waypoint names being unreadable up close (and when you look at them): the waypoint's wide column now starts above the name and only shows from more than 24 blocks away.
 - Fix rare Crystal Nucleus loot (Jaderald, Divan Fragments, Divan's Alloy, Quick Claw) being easy to miss on the RNG HUD: it now shows as soon as the Loot Bundle message appears in chat instead of when the gemstones' [Sacks] message arrives, and stays for 8 seconds.
 - Fix the Crystal Nucleus Tracker HUD costing several milliseconds a frame (it looked up every item's rarity on each frame).

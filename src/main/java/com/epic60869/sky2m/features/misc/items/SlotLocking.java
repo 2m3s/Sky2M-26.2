@@ -161,6 +161,21 @@ public final class SlotLocking {
         String title = net.minecraft.ChatFormatting.stripFormatting(screen.getTitle().getString());
         if (title == null) return false;
         title = title.toLowerCase(java.util.Locale.ROOT);
+        if (safeTitle(title)) return true;
+        // A sub-menu opened from a safe one (the Wardrobe or Equipment reached through a Loadout has its own title):
+        // Hypixel's "Go Back" arrow says where it leads, like "To Loadouts" or "To Wardrobe".
+        String back = goBackTarget(screen);
+        if (back != null && !back.isEmpty() && !back.contains("shop") && !back.contains("sell")) {
+            for (String safe : new String[] {"loadout", "wardrobe", "armor sets", "equipment", "pets", "storage", "backpack",
+                "ender", "accessory", "sack", "quiver", "toolkit", "reclaim"}) {
+                if (back.contains(safe)) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a menu title (lower case, no colours) is a storage, equipment or utility menu. Public for the game tests. */
+    public static boolean safeTitle(String title) {
         // "armor sets": the Wardrobe's other title, "(1/2) Armor Sets" (same pattern as CustomWardrobe.TITLE).
         for (String safe : new String[] {"chest", "ender", "backpack", "bag", "storage", "sack", "wardrobe", "armor sets", "equipment",
             "loadout", "pets", "anvil", "reforge", "forge", "craft", "enchant", "accessory", "quiver", "vault", "museum",
@@ -170,18 +185,11 @@ public final class SlotLocking {
             // island furnaces and brewing stands, and fishing rod parts.
             "pet sitter", "composter", "fossil", "excavator", "gemstone", "runic", "fusion", "hunting box", "compactor",
             "deletor", "furnace", "brewing", "rod part",
+            // A Huntaxe's menu ("Sharpened Huntaxe - Dominus"), which takes the weapon it's applied to.
+            "huntaxe",
             // Loadouts: "Reclaim" holds what a loadout swap couldn't fit, to take back or put items into.
             "reclaim"}) {
             if (title.contains(safe)) return true;
-        }
-        // A sub-menu opened from a safe one (the Wardrobe or Equipment reached through a Loadout has its own title):
-        // Hypixel's "Go Back" arrow says where it leads, like "To Loadouts" or "To Wardrobe".
-        String back = goBackTarget(screen);
-        if (back != null && !back.isEmpty() && !back.contains("shop") && !back.contains("sell")) {
-            for (String safe : new String[] {"loadout", "wardrobe", "armor sets", "equipment", "pets", "storage", "backpack",
-                "ender", "accessory", "sack", "quiver", "toolkit", "reclaim"}) {
-                if (back.contains(safe)) return true;
-            }
         }
         return false;
     }
