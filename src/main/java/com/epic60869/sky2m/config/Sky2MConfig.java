@@ -1198,14 +1198,14 @@ public final class Sky2MConfig extends Config {
         public boolean partyShortcuts = false;
 
         @Expose
-        @ConfigOption(name = "Auto Rejoin", desc = "When the leader of the party you're in disbands it and invites you back within Auto Rejoin Time (someone's !reinv or /rp), accept the invite for you.")
+        @ConfigOption(name = "Auto Rejoin", desc = "When the leader of the party you're in disbands it and invites you back (someone's !reinv or /rp), accept the invite for you, Auto Rejoin Time after it came.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2307)
         public boolean autoRejoin = false;
 
         @Expose
-        @ConfigOption(name = "Auto Rejoin Time", desc = "How many seconds after the leader disbands the party their invite is still accepted by Auto Rejoin.")
-        @ConfigEditorSlider(minValue = 1, maxValue = 60, minStep = 1)
+        @ConfigOption(name = "Auto Rejoin Time", desc = "How many seconds Auto Rejoin waits before accepting the invite (0 accepts it straight away). Invites run out after 60 seconds.")
+        @ConfigEditorSlider(minValue = 0, maxValue = 55, minStep = 1)
         @ConfigAccordionId(id = 2307)
         public int autoRejoinSeconds = 5;
 

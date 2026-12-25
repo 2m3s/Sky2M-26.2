@@ -40,6 +40,11 @@ public final class PartyTools {
     /** Auto Rejoin: the leader who last disbanded your party, and when. */
     private static String disbandedBy;
     private static long disbandedAt;
+    /** Auto Rejoin: whose invite to accept, and when (Auto Rejoin Time after it came). */
+    private static String rejoinTarget;
+    private static long rejoinAt;
+    /** How soon after the disband the leader's invite has to come to count as a reinvite. */
+    private static final long REINVITE_WINDOW_MS = 15_000L;
 
     private PartyTools() {}
 
@@ -63,12 +68,18 @@ public final class PartyTools {
             currentLeader = null;
             repartyAt = 0;
             disbandedBy = null;
+            rejoinTarget = null;
         });
         Sky2MChat.onChat(PartyTools::onChat);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (repartyAt != 0 && System.currentTimeMillis() >= repartyAt) {
                 repartyAt = 0;
                 reparty();
+            }
+            if (rejoinTarget != null && System.currentTimeMillis() >= rejoinAt) {
+                String target = rejoinTarget;
+                rejoinTarget = null;
+                PartyCommands.queueCommand("party accept " + target);
             }
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
@@ -120,20 +131,25 @@ public final class PartyTools {
         }
     }
 
-    /** Auto Rejoin: accepts {@code inviter}'s invite if they disbanded your party within Auto Rejoin Time. */
+    /**
+     * Auto Rejoin: when {@code inviter} disbanded your party just before inviting you, accepts their invite Auto Rejoin
+     * Time later.
+     */
     private static void autoRejoin(String inviter) {
         com.epic60869.sky2m.config.Sky2MConfig c = com.epic60869.sky2m.config.Sky2MConfig.current();
         if (c == null || !c.misc.autoRejoin) return;
-        if (!rejoins(disbandedBy, disbandedAt, inviter, System.currentTimeMillis(), c.misc.autoRejoinSeconds)) return;
+        long now = System.currentTimeMillis();
+        if (!rejoins(disbandedBy, disbandedAt, inviter, now)) return;
         disbandedBy = null;
         inviteTarget = null;
-        PartyCommands.queueCommand("party accept " + inviter);
-        say("Rejoining " + inviter + "'s party.");
+        rejoinTarget = inviter;
+        rejoinAt = now + Math.max(0, c.misc.autoRejoinSeconds) * 1000L;
+        say("Rejoining " + inviter + "'s party in " + Math.max(0, c.misc.autoRejoinSeconds) + "s.");
     }
 
-    /** Whether an invite from {@code inviter} at {@code now} comes within {@code seconds} of them disbanding your party. */
-    public static boolean rejoins(String disbandedBy, long disbandedAt, String inviter, long now, int seconds) {
-        return disbandedBy != null && disbandedBy.equalsIgnoreCase(inviter) && now - disbandedAt <= seconds * 1000L;
+    /** Whether an invite from {@code inviter} at {@code now} comes soon after they disbanded your party. */
+    public static boolean rejoins(String disbandedBy, long disbandedAt, String inviter, long now) {
+        return disbandedBy != null && disbandedBy.equalsIgnoreCase(inviter) && now - disbandedAt <= REINVITE_WINDOW_MS;
     }
 
     private static void acceptLast() {
