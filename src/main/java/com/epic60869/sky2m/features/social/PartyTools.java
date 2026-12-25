@@ -20,11 +20,13 @@ import java.util.regex.Pattern;
  * Party shortcut commands, filling the gaps next to {@link PartyCommands} (the ! commands): /rp (reparty), /pa (accept
  * the last party invite), /pback (transfer the party back to the previous leader) and /pkick (kick with a reason said
  * in party chat). Ideas from SkyHanni's party commands and Skyblocker's reparty. Turn on in Chat > Social Tools.
+ * Auto Rejoin accepts the invite from a leader who just disbanded your party (their !reinv or /rp).
  */
 public final class PartyTools {
     private static final String NAME = "(?:\\[[^]]+] )?(?:[^\\w\\s\\[]+ )?";
     private static final Pattern INVITE = Pattern.compile("(?m)^" + NAME + "(?<inviter>\\w{1,16}) has invited you to join (?:their|" + NAME + "(?<leader>\\w{1,16})'s?) party!");
     private static final Pattern TRANSFER = Pattern.compile("^The party was transferred to " + NAME + "(?<now>\\w+) by " + NAME + "(?<by>\\w+)\\s*$");
+    private static final Pattern DISBANDED = Pattern.compile("(?m)^" + NAME + "(?<leader>\\w{1,16}) has disbanded the party!");
     private static final long INVITE_LIFETIME_MS = 65_000L;
     /** How long /rp waits for /p list to be answered before disbanding. */
     private static final long LIST_WAIT_MS = 1_500L;
@@ -35,6 +37,9 @@ public final class PartyTools {
     private static String previousLeader;
     private static String currentLeader;
     private static long repartyAt;
+    /** Auto Rejoin: the leader who last disbanded your party, and when. */
+    private static String disbandedBy;
+    private static long disbandedAt;
 
     private PartyTools() {}
 
@@ -57,6 +62,7 @@ public final class PartyTools {
             previousLeader = null;
             currentLeader = null;
             repartyAt = 0;
+            disbandedBy = null;
         });
         Sky2MChat.onChat(PartyTools::onChat);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -95,6 +101,13 @@ public final class PartyTools {
         if ((m = INVITE.matcher(text)).find()) {
             inviteTarget = m.group("leader") != null ? m.group("leader") : m.group("inviter");
             inviteAt = System.currentTimeMillis();
+            autoRejoin(inviteTarget);
+        } else if ((m = DISBANDED.matcher(text)).find()) {
+            String leader = m.group("leader");
+            disbandedBy = leader.equalsIgnoreCase(me()) ? null : leader;
+            disbandedAt = System.currentTimeMillis();
+            previousLeader = null;
+            currentLeader = null;
         } else if ((m = TRANSFER.matcher(text)).find()) {
             String now = m.group("now"), by = m.group("by");
             currentLeader = now.equalsIgnoreCase("you") ? me() : now;
@@ -105,6 +118,22 @@ public final class PartyTools {
             previousLeader = null;
             currentLeader = null;
         }
+    }
+
+    /** Auto Rejoin: accepts {@code inviter}'s invite if they disbanded your party within Auto Rejoin Time. */
+    private static void autoRejoin(String inviter) {
+        com.epic60869.sky2m.config.Sky2MConfig c = com.epic60869.sky2m.config.Sky2MConfig.current();
+        if (c == null || !c.misc.autoRejoin) return;
+        if (!rejoins(disbandedBy, disbandedAt, inviter, System.currentTimeMillis(), c.misc.autoRejoinSeconds)) return;
+        disbandedBy = null;
+        inviteTarget = null;
+        PartyCommands.queueCommand("party accept " + inviter);
+        say("Rejoining " + inviter + "'s party.");
+    }
+
+    /** Whether an invite from {@code inviter} at {@code now} comes within {@code seconds} of them disbanding your party. */
+    public static boolean rejoins(String disbandedBy, long disbandedAt, String inviter, long now, int seconds) {
+        return disbandedBy != null && disbandedBy.equalsIgnoreCase(inviter) && now - disbandedAt <= seconds * 1000L;
     }
 
     private static void acceptLast() {

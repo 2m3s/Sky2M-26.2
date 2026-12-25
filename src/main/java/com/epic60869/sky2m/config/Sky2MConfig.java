@@ -1198,6 +1198,18 @@ public final class Sky2MConfig extends Config {
         public boolean partyShortcuts = false;
 
         @Expose
+        @ConfigOption(name = "Auto Rejoin", desc = "When the leader of the party you're in disbands it and invites you back within Auto Rejoin Time (someone's !reinv or /rp), accept the invite for you.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 2307)
+        public boolean autoRejoin = false;
+
+        @Expose
+        @ConfigOption(name = "Auto Rejoin Time", desc = "How many seconds after the leader disbands the party their invite is still accepted by Auto Rejoin.")
+        @ConfigEditorSlider(minValue = 1, maxValue = 60, minStep = 1)
+        @ConfigAccordionId(id = 2307)
+        public int autoRejoinSeconds = 5;
+
+        @Expose
         @ConfigOption(name = "Warp Shortcuts", desc = "Type /dhub, /crypts, /garden and other warp names without /warp. In the Garden, /home warps to the Garden, /barn goes to the barn and /tp <plot> to a plot.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 2307)

@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Add Auto Rejoin (Misc > Hypixel & Commands, off by default): when your party leader disbands the party and invites you back within Auto Rejoin Time (5 seconds by default, 1-60), accept the invite for you, so someone's !reinv or /rp brings you straight back.
 - Add the !reinv party command (Party Commands > !reinv, on by default): checks /p list, disbands the party and invites everyone back in one /p message, while you lead. Your own !reinv and !missing wait for Hypixel's chat gap before /p list, so they no longer get "Woah slow down".
 - Add Jungle Temple Skip Waypoints for Crystal Nucleus runs (Mining > Crystal Hollows Waypoints, on by default): once both Kalhuiki Door Guardians have loaded, Temple Skip 1-3 mark the etherwarp spot and the route that skips the Jungle Temple's parkour to the Amethyst Crystal, joined by a line and dimmer past etherwarp range. After Mado's Nucleus Utilities.
 - Add /s2 prep: type an activity (Nucleus Runs, Kuudra tiers, mineshaft corpses, dragons, Arachne, slayers, sprays and more, with autofill) or any item (Skeleton Key) and an amount, and see everything you need, broken down like the Craft Helper against what's in your inventory, storage and sacks, with what the missing items cost to buy or to craft and the coins the runs cost. Track an item in the Craft Helper from there.
