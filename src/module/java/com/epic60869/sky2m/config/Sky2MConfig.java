@@ -1050,6 +1050,12 @@ public final class Sky2MConfig extends Config {
 
         @Expose
         @Accordion
+        @ConfigOption(name = "Swap Use Key", desc = "A key that moves Use Item/Place Block onto another key and back, for trophy fishing.")
+        @ConfigAccordionId(id = 2303)
+        public SwapUseKeySettings swapUseKey = new SwapUseKeySettings();
+
+        @Expose
+        @Accordion
         @ConfigOption(name = "Event Calendar", desc = "Upcoming SkyBlock events with countdowns (/s2 calendar), a HUD and reminders before the events you pick.")
         @ConfigAccordionId(id = 2303)
         public com.epic60869.sky2m.features.sbc.SbcConfig.EventCalendar eventCalendar = new com.epic60869.sky2m.features.sbc.SbcConfig.EventCalendar();
@@ -1438,6 +1444,18 @@ public final class Sky2MConfig extends Config {
         @ConfigOption(name = "Elite Rank", desc = "Also show your rank on the Elite (elitebot.dev) collection leaderboard and how much you need to pass the next player.")
         @ConfigEditorBoolean
         public boolean eliteRank = true;
+    }
+
+    public static final class SwapUseKeySettings {
+        @Expose
+        @ConfigOption(name = "Toggle Key", desc = "Press it (outside menus) to move Use Item/Place Block onto Use Moves To, and again to move it back.")
+        @ConfigEditorKeybind(defaultKey = -1)
+        public int toggleKey = -1;
+
+        @Expose
+        @ConfigOption(name = "Use Moves To", desc = "The key Use Item/Place Block moves to while swapped. If this is Attack's key, Attack moves to Use's key, so Left Click swaps the two. Only outside menus, and Minecraft's own key settings aren't changed.")
+        @ConfigEditorKeybind(defaultKey = -100)
+        public int useKey = -100;
     }
 
     public static final class ToggleSprintSettings {

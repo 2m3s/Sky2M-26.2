@@ -209,6 +209,7 @@ public final class Sky2MMod implements com.epic60869.sky2m.core.module.Sky2MModu
         com.epic60869.sky2m.features.helditem.HeldItem.init(configDir); lap("HeldItem.init");
         com.epic60869.sky2m.features.misc.system.ScrollableTooltips.init(); lap("ScrollableTooltips.init");
         com.epic60869.sky2m.features.misc.system.ToggleSprint.init(); lap("ToggleSprint.init");
+        com.epic60869.sky2m.features.misc.system.SwapUseKey.init(); lap("SwapUseKey.init");
         com.epic60869.sky2m.features.misc.system.WarpShortcuts.init(); lap("WarpShortcuts.init");
         com.epic60869.sky2m.features.misc.items.PricePaid.init(configDir); lap("PricePaid.init");
         com.epic60869.sky2m.features.economy.Economy.init(configDir); lap("Economy.init");
