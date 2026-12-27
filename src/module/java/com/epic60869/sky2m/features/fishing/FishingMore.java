@@ -100,7 +100,18 @@ public final class FishingMore {
     private static final Map<Integer, Long> standSeen = new LinkedHashMap<>();
     private static int nearbyMobs;
     private static long barnWarned;
+    /** When your oldest sea creature still alive was first seen, or 0. */
     private static long oldestSeen;
+    /** Your sea creatures still alive: nametag stand id to when it was first seen. */
+    private static final Map<Integer, Long> ownSeen = new LinkedHashMap<>();
+    /** Catches whose sea creature hasn't been found yet, where your bobber was and when. */
+    private static int pendingOwn;
+    private static long pendingAt;
+    private static Vec3 pendingPos;
+    private static final long CLAIM_WINDOW_MS = 4_000L;
+    private static final double CLAIM_RANGE = 12;
+    /** A sea creature nametag in range: its stand id, where it is and when it was first seen. */
+    public record Tag(int id, Vec3 pos, long firstSeen) {}
     /** Hypixel's sea creature caps (wiki: Sea Creatures): 10 per player on every island, 60 per lobby (30 on Galatea). */
     static final int PERSONAL_CAP = 10;
     private static final String CAP_MESSAGE = "There is not enough space for another Sea Creature!";
@@ -125,6 +136,9 @@ public final class FishingMore {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> {
             totems = List.of();
             standSeen.clear();
+            ownSeen.clear();
+            pendingOwn = 0;
+            oldestSeen = 0;
             nearbyMobs = 0;
             goldenThrow = 0;
             goldenDespawn = 0;
@@ -189,10 +203,10 @@ public final class FishingMore {
             () -> {
                 Config c = config();
                 long now = System.currentTimeMillis();
-                return capLines(Math.min(ownCatches.size(), nearbyMobs), nearbyMobs, globalCap(), now - capReachedAt < 15_000L,
+                return capLines(ownSeen.size(), nearbyMobs, globalCap(), now - capReachedAt < 15_000L,
                     oldestSeen == 0 ? 0 : now - oldestSeen, (long) (c.barnAlertSeconds * 1000L), c.capTimer);
             },
-            List.of(SbcItems.parseLegacy("§bSea Creatures: §a3§7/10 §8| §a12§7/60 §7nearby"), SbcItems.parseLegacy("§bOldest: §a2m 12s §7/ 6m")),
+            List.of(SbcItems.parseLegacy("§bSea Creatures: §a3 §8| §a12§7/60 §7nearby"), SbcItems.parseLegacy("§bOldest: §a2m 12s §7/ 6m")),
             8, 375);
         Sky2MHuds.setting("fishing_sharks", () -> config() != null && config().sharkCounter);
         Sky2MHuds.register("fishing_sharks", "Shark Fish Counter",
@@ -253,7 +267,14 @@ public final class FishingMore {
             if (now - lastSave > 30_000) save();
         }
         ownCatches.add(now);
-        if (doubleHook) ownCatches.add(now);
+        // The sea creature appears at your bobber: the next scans claim the new nametag(s) nearest to it as yours.
+        Player player = Minecraft.getInstance().player;
+        if (player != null) {
+            if (now - pendingAt > CLAIM_WINDOW_MS) pendingOwn = 0;
+            pendingOwn += doubleHook ? 2 : 1;
+            pendingAt = now;
+            pendingPos = player.fishing != null ? player.fishing.position() : player.position();
+        }
         for (int i = 0; i < SHARKS.length; i++) if (creature.name().equals(SHARKS[i])) sharkCounts[i] += doubleHook ? 2 : 1;
     }
 
@@ -309,9 +330,10 @@ public final class FishingMore {
         if (ticks % 10 == 0) {
             if (c.seaCreatureHealth) tickHealth(player, level, c);
             else if (!healthLines.isEmpty()) healthLines = List.of();
+            // Every half second, so a sea creature you catch is found at your bobber before it wanders off.
+            if (c.barnTimer || c.seaCreatureCap) tickBarn(player, level, c);
         }
         if (ticks % 20 == 0) {
-            if (c.barnTimer || c.seaCreatureCap) tickBarn(player, level, c);
             if (c.odgerWaypoint) scanTrophies(player);
         }
     }
@@ -642,26 +664,38 @@ public final class FishingMore {
         boolean barn = c.barnTimer && barnActive();
         if (!barn && !(c.seaCreatureCap && capShown())) {
             standSeen.clear();
+            ownSeen.clear();
             nearbyMobs = 0;
+            oldestSeen = 0;
             return;
         }
         List<Integer> present = new ArrayList<>();
+        List<Tag> fresh = new ArrayList<>();
         for (ArmorStand stand : level.getEntitiesOfClass(ArmorStand.class, player.getBoundingBox().inflate(48), Entity::hasCustomName)) {
             String name = Sky2MLocation.strip(stand.getCustomName().getString());
             if (!name.contains("❤") || !name.contains("/") || seaCreatureIn(name) == null) continue;
             present.add(stand.getId());
-            standSeen.putIfAbsent(stand.getId(), now);
+            long first = standSeen.computeIfAbsent(stand.getId(), id -> now);
+            if (!ownSeen.containsKey(stand.getId())) fresh.add(new Tag(stand.getId(), stand.position(), first));
         }
         standSeen.keySet().retainAll(present);
+        ownSeen.keySet().retainAll(present);
+        if (pendingOwn > 0 && now - pendingAt > CLAIM_WINDOW_MS) pendingOwn = 0;
+        if (pendingOwn > 0 && pendingPos != null) {
+            for (int id : claim(fresh, pendingPos, pendingAt, pendingOwn)) {
+                ownSeen.put(id, standSeen.get(id));
+                pendingOwn--;
+            }
+        }
         nearbyMobs = present.size();
-        oldestSeen = nearbyMobs == 0 ? 0 : standSeen.values().stream().min(Long::compare).orElse(0L);
+        oldestSeen = ownSeen.values().stream().min(Long::compare).orElse(0L);
         // The Sea Creature Timer brings the barn timer's time alert to every island.
         boolean timer = c.seaCreatureCap && c.capTimer && capShown();
         if (!(barn || timer) || nearbyMobs == 0 || now - barnWarned < 5000) return;
-        long age = now - oldestSeen;
+        long age = oldestSeen == 0 ? 0 : now - oldestSeen;
         String reason = null;
         if (c.barnTimeAlert && age >= c.barnAlertSeconds * 1000L) reason = "Fishing Time Limit!";
-        else if (barn && c.barnWarnPersonal && Math.min(ownCatches.size(), nearbyMobs) >= PERSONAL_CAP) reason = "Reached Personal Cap!";
+        else if (barn && c.barnWarnPersonal && ownSeen.size() >= PERSONAL_CAP) reason = "Reached Personal Cap!";
         else if (barn && c.barnWarnGlobal && nearbyMobs >= globalCap()) reason = "Reached Global Cap!";
         if (reason != null) {
             barnWarned = now;
@@ -671,11 +705,25 @@ public final class FishingMore {
 
     private static List<Component> barnLines() {
         long age = oldestSeen == 0 ? 0 : System.currentTimeMillis() - oldestSeen;
-        int own = Math.min(ownCatches.size(), nearbyMobs);
+        int own = ownSeen.size();
         Config c = config();
         String timeColour = c != null && c.barnTimeAlert && age >= c.barnAlertSeconds * 1000L ? "§c" : "§a";
         return List.of(SbcItems.parseLegacy(timeColour + dur(age) + " §8(" + (own >= PERSONAL_CAP ? "§c" : "§a") + own + "§7/"
             + (nearbyMobs >= globalCap() ? "§c" : "§a") + nearbyMobs + " §bsea creatures§8)"));
+    }
+
+    /**
+     * Which new nametags are the sea creatures you just caught: up to {@code count} of those first seen since the
+     * catch (give or take a scan), within {@link #CLAIM_RANGE} blocks of your bobber, nearest first. Others' sea
+     * creatures that were already around, or spawned away from your bobber, aren't yours.
+     */
+    public static List<Integer> claim(List<Tag> fresh, Vec3 bobber, long caughtAt, int count) {
+        return fresh.stream()
+            .filter(t -> t.firstSeen() >= caughtAt - 1_000L && t.pos().distanceTo(bobber) <= CLAIM_RANGE)
+            .sorted(java.util.Comparator.comparingDouble(t -> t.pos().distanceToSqr(bobber)))
+            .limit(Math.max(0, count))
+            .map(Tag::id)
+            .toList();
     }
 
     /** The lobby's sea creature cap: 30 on Galatea, 60 everywhere else. */
@@ -689,14 +737,14 @@ public final class FishingMore {
     }
 
     /**
-     * "Sea Creatures: 3/10 | 12/60 nearby" (yours against the personal cap, those nearby against the lobby cap) and
+     * "Sea Creatures: 3 | 12/60 nearby" (yours, red at the personal cap, and those nearby against the lobby cap) and
      * "Oldest: 2m 12s / 6m": how long the oldest nearby sea creature has been out, red from {@code alertMs}.
      */
     public static List<Component> capLines(int own, int nearby, int lobbyCap, boolean capReached, long oldestAgeMs, long alertMs, boolean timer) {
         String ownColour = own >= PERSONAL_CAP ? "§c" : own >= PERSONAL_CAP - 2 ? "§e" : "§a";
         String lobbyColour = nearby >= lobbyCap ? "§c" : nearby >= lobbyCap * 0.8 ? "§e" : "§a";
         List<Component> lines = new ArrayList<>();
-        lines.add(SbcItems.parseLegacy("§bSea Creatures: " + ownColour + own + "§7/" + PERSONAL_CAP + " §8| "
+        lines.add(SbcItems.parseLegacy("§bSea Creatures: " + ownColour + own + " §8| "
             + lobbyColour + nearby + "§7/" + lobbyCap + " §7nearby"));
         if (timer && nearby > 0) {
             lines.add(SbcItems.parseLegacy("§bOldest: " + (oldestAgeMs >= alertMs ? "§c" : "§a") + dur(oldestAgeMs) + " §7/ 6m"));
@@ -914,12 +962,12 @@ public final class FishingMore {
         public boolean barnWarnGlobal = true;
 
         @Expose
-        @ConfigOption(name = "Sea Creature Cap", desc = "While you fish on any island, a HUD with your sea creatures against the personal cap (10) and those nearby against the lobby cap (60, 30 on Galatea; only counts mobs in range). Move it in /s2 gui.")
+        @ConfigOption(name = "Sea Creature Cap", desc = "While you fish on any island, a HUD with how many of your own sea creatures are alive (red at the personal cap of 10) and how many are nearby against the lobby cap (60, 30 on Galatea; only counts mobs in range). A sea creature is yours when it appears at your bobber as you catch it, and stops counting when it dies or despawns. Move it in /s2 gui.")
         @ConfigEditorBoolean
         public boolean seaCreatureCap = true;
 
         @Expose
-        @ConfigOption(name = "Sea Creature Timer", desc = "Adds how long the oldest nearby sea creature has been out to the Sea Creature Cap HUD (they despawn after 6 minutes), red from Barn Alert Seconds, and gives the Barn Time Alert title on every island.")
+        @ConfigOption(name = "Sea Creature Timer", desc = "Adds how long your oldest sea creature has been out to the Sea Creature Cap HUD (they despawn after 6 minutes), red from Barn Alert Seconds, and gives the Barn Time Alert title on every island. Other players' sea creatures don't count.")
         @ConfigEditorBoolean
         public boolean capTimer = true;
 
