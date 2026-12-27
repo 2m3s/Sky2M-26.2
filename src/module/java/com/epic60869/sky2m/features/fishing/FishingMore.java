@@ -95,7 +95,7 @@ public final class FishingMore {
     private static boolean trophyInInventory;
     private static final RepoPattern TROPHY_COUNT = RepoPattern.of("fishing.FishingMore.TROPHY_COUNT", "^(Bronze|Silver|Gold|Diamond) \\u2714 \\((\\d+)\\)");
 
-    // Barn timer
+    // Barn timer and Sea Creature Cap
     private static final List<Long> ownCatches = new ArrayList<>();
     private static final Map<Integer, Long> standSeen = new LinkedHashMap<>();
     private static int nearbyMobs;
@@ -103,6 +103,8 @@ public final class FishingMore {
     private static long oldestSeen;
     /** Hypixel's sea creature caps (wiki: Sea Creatures): 10 per player on every island, 60 per lobby (30 on Galatea). */
     static final int PERSONAL_CAP = 10;
+    private static final String CAP_MESSAGE = "There is not enough space for another Sea Creature!";
+    private static long capReachedAt;
 
     // Sharks
     private static final String[] SHARKS = {"Nurse Shark", "Blue Shark", "Tiger Shark", "Great White Shark"};
@@ -181,6 +183,17 @@ public final class FishingMore {
             FishingMore::barnLines,
             List.of(SbcItems.parseLegacy("§a2m 12s §8(§a3§7/§a12 §bsea creatures§8)")),
             8, 360);
+        Sky2MHuds.setting("fishing_sc_cap", () -> config() != null && config().seaCreatureCap);
+        Sky2MHuds.register("fishing_sc_cap", "Sea Creature Cap",
+            () -> config() != null && config().seaCreatureCap && capShown(),
+            () -> {
+                Config c = config();
+                long now = System.currentTimeMillis();
+                return capLines(Math.min(ownCatches.size(), nearbyMobs), nearbyMobs, globalCap(), now - capReachedAt < 15_000L,
+                    oldestSeen == 0 ? 0 : now - oldestSeen, (long) (c.barnAlertSeconds * 1000L), c.capTimer);
+            },
+            List.of(SbcItems.parseLegacy("§bSea Creatures: §a3§7/10 §8| §a12§7/60 §7nearby"), SbcItems.parseLegacy("§bOldest: §a2m 12s §7/ 6m")),
+            8, 375);
         Sky2MHuds.setting("fishing_sharks", () -> config() != null && config().sharkCounter);
         Sky2MHuds.register("fishing_sharks", "Shark Fish Counter",
             () -> config() != null && config().sharkCounter && sharkTotal() > 0 && holdingRod(),
@@ -251,6 +264,14 @@ public final class FishingMore {
         if (c == null || !Sky2MLocation.onSkyblock()) return;
         String text = message.text();
         long now = System.currentTimeMillis();
+        if (text.startsWith(CAP_MESSAGE)) {
+            capReachedAt = now;
+            if (c.seaCreatureCap && c.capWarning) {
+                Sky2MAlerts.title(Component.literal("Sea Creature Cap!").withStyle(ChatFormatting.RED),
+                    Component.literal("Kill some to fish more").withStyle(ChatFormatting.GRAY));
+            }
+            return;
+        }
         if (text.startsWith("You spot a Golden Fish surface from beneath the lava!")) {
             goldenLastSeen = now;
             goldenInteractions = 0;
@@ -290,7 +311,7 @@ public final class FishingMore {
             else if (!healthLines.isEmpty()) healthLines = List.of();
         }
         if (ticks % 20 == 0) {
-            if (c.barnTimer) tickBarn(player, level, c);
+            if (c.barnTimer || c.seaCreatureCap) tickBarn(player, level, c);
             if (c.odgerWaypoint) scanTrophies(player);
         }
     }
@@ -618,7 +639,8 @@ public final class FishingMore {
     private static void tickBarn(Player player, ClientLevel level, Config c) {
         long now = System.currentTimeMillis();
         ownCatches.removeIf(t -> now - t > 360_000L);
-        if (!barnActive()) {
+        boolean barn = c.barnTimer && barnActive();
+        if (!barn && !(c.seaCreatureCap && capShown())) {
             standSeen.clear();
             nearbyMobs = 0;
             return;
@@ -633,12 +655,14 @@ public final class FishingMore {
         standSeen.keySet().retainAll(present);
         nearbyMobs = present.size();
         oldestSeen = nearbyMobs == 0 ? 0 : standSeen.values().stream().min(Long::compare).orElse(0L);
-        if (nearbyMobs == 0 || now - barnWarned < 5000) return;
+        // The Sea Creature Timer brings the barn timer's time alert to every island.
+        boolean timer = c.seaCreatureCap && c.capTimer && capShown();
+        if (!(barn || timer) || nearbyMobs == 0 || now - barnWarned < 5000) return;
         long age = now - oldestSeen;
         String reason = null;
         if (c.barnTimeAlert && age >= c.barnAlertSeconds * 1000L) reason = "Fishing Time Limit!";
-        else if (c.barnWarnPersonal && Math.min(ownCatches.size(), nearbyMobs) >= PERSONAL_CAP) reason = "Reached Personal Cap!";
-        else if (c.barnWarnGlobal && nearbyMobs >= globalCap()) reason = "Reached Global Cap!";
+        else if (barn && c.barnWarnPersonal && Math.min(ownCatches.size(), nearbyMobs) >= PERSONAL_CAP) reason = "Reached Personal Cap!";
+        else if (barn && c.barnWarnGlobal && nearbyMobs >= globalCap()) reason = "Reached Global Cap!";
         if (reason != null) {
             barnWarned = now;
             Sky2MAlerts.title(Component.literal(reason).withStyle(ChatFormatting.RED), null);
@@ -657,6 +681,28 @@ public final class FishingMore {
     /** The lobby's sea creature cap: 30 on Galatea, 60 everywhere else. */
     public static int globalCap() {
         return Sky2MLocation.areaIs("Galatea") ? 30 : 60;
+    }
+
+    /** The Sea Creature Cap HUD shows while you fish: holding a rod, a cast out, or a catch in the last 6 minutes. */
+    private static boolean capShown() {
+        return Sky2MLocation.onSkyblock() && (holdingRod() || fishing() || !ownCatches.isEmpty());
+    }
+
+    /**
+     * "Sea Creatures: 3/10 | 12/60 nearby" (yours against the personal cap, those nearby against the lobby cap) and
+     * "Oldest: 2m 12s / 6m": how long the oldest nearby sea creature has been out, red from {@code alertMs}.
+     */
+    public static List<Component> capLines(int own, int nearby, int lobbyCap, boolean capReached, long oldestAgeMs, long alertMs, boolean timer) {
+        String ownColour = own >= PERSONAL_CAP ? "§c" : own >= PERSONAL_CAP - 2 ? "§e" : "§a";
+        String lobbyColour = nearby >= lobbyCap ? "§c" : nearby >= lobbyCap * 0.8 ? "§e" : "§a";
+        List<Component> lines = new ArrayList<>();
+        lines.add(SbcItems.parseLegacy("§bSea Creatures: " + ownColour + own + "§7/" + PERSONAL_CAP + " §8| "
+            + lobbyColour + nearby + "§7/" + lobbyCap + " §7nearby"));
+        if (timer && nearby > 0) {
+            lines.add(SbcItems.parseLegacy("§bOldest: " + (oldestAgeMs >= alertMs ? "§c" : "§a") + dur(oldestAgeMs) + " §7/ 6m"));
+        }
+        if (capReached) lines.add(SbcItems.parseLegacy("§c§lCAP REACHED §7- kill some to fish more"));
+        return lines;
     }
 
     // ------------------------------------------------------------------------------------------------ sharks
@@ -866,6 +912,21 @@ public final class FishingMore {
         @ConfigOption(name = "Warn Global Cap", desc = "A title when you reach the global sea creature cap (60, only counts mobs in range).")
         @ConfigEditorBoolean
         public boolean barnWarnGlobal = true;
+
+        @Expose
+        @ConfigOption(name = "Sea Creature Cap", desc = "While you fish on any island, a HUD with your sea creatures against the personal cap (10) and those nearby against the lobby cap (60, 30 on Galatea; only counts mobs in range). Move it in /s2 gui.")
+        @ConfigEditorBoolean
+        public boolean seaCreatureCap = true;
+
+        @Expose
+        @ConfigOption(name = "Sea Creature Timer", desc = "Adds how long the oldest nearby sea creature has been out to the Sea Creature Cap HUD (they despawn after 6 minutes), red from Barn Alert Seconds, and gives the Barn Time Alert title on every island.")
+        @ConfigEditorBoolean
+        public boolean capTimer = true;
+
+        @Expose
+        @ConfigOption(name = "Cap Reached Alert", desc = "A title when Hypixel says there is not enough space for another sea creature.")
+        @ConfigEditorBoolean
+        public boolean capWarning = true;
 
         @Expose
         @ConfigOption(name = "Shark Fish Counter", desc = "HUD counting the sharks you catch (Nurse, Blue, Tiger, Great White), reset when the Fishing Festival ends.")
