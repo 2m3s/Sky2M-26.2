@@ -123,6 +123,7 @@ All notable changes to Sky2M are listed here, newest first.
 - Remove the DVD Screensaver and the Trail.
 
 ### Fixed
+- Fix the Barn Fishing Timer using a 60 sea creature lobby cap on Galatea (30 there) and counting a Double Hook as one sea creature toward your personal cap.
 - Fix emptied Ender Chest pages and backpacks still showing their old items in the storage overlay when they were opened and closed quickly.
 - Fix Discord Rich Presence getting stuck on Windows when Discord doesn't answer: Sky2M now gives up after 10 seconds and tries again later.
 - Fix the Fishing Profit Tracker missing the new Hub fishing drops (Walker Scute, Soggy Skull, Leech Sucker, Ink Splat, Glistening Scale, Hydra Heart and the rest of SkyHanni's current fishing list), and the Sea Creature Tracker missing the Outpost Protector, the Deep Sea Protector's new name; its old counts are kept.

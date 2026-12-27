@@ -101,6 +101,8 @@ public final class FishingMore {
     private static int nearbyMobs;
     private static long barnWarned;
     private static long oldestSeen;
+    /** Hypixel's sea creature caps (wiki: Sea Creatures): 10 per player on every island, 60 per lobby (30 on Galatea). */
+    static final int PERSONAL_CAP = 10;
 
     // Sharks
     private static final String[] SHARKS = {"Nurse Shark", "Blue Shark", "Tiger Shark", "Great White Shark"};
@@ -238,6 +240,7 @@ public final class FishingMore {
             if (now - lastSave > 30_000) save();
         }
         ownCatches.add(now);
+        if (doubleHook) ownCatches.add(now);
         for (int i = 0; i < SHARKS.length; i++) if (creature.name().equals(SHARKS[i])) sharkCounts[i] += doubleHook ? 2 : 1;
     }
 
@@ -634,8 +637,8 @@ public final class FishingMore {
         long age = now - oldestSeen;
         String reason = null;
         if (c.barnTimeAlert && age >= c.barnAlertSeconds * 1000L) reason = "Fishing Time Limit!";
-        else if (c.barnWarnPersonal && Math.min(ownCatches.size(), nearbyMobs) >= 10) reason = "Reached Personal Cap!";
-        else if (c.barnWarnGlobal && nearbyMobs >= 60) reason = "Reached Global Cap!";
+        else if (c.barnWarnPersonal && Math.min(ownCatches.size(), nearbyMobs) >= PERSONAL_CAP) reason = "Reached Personal Cap!";
+        else if (c.barnWarnGlobal && nearbyMobs >= globalCap()) reason = "Reached Global Cap!";
         if (reason != null) {
             barnWarned = now;
             Sky2MAlerts.title(Component.literal(reason).withStyle(ChatFormatting.RED), null);
@@ -647,8 +650,13 @@ public final class FishingMore {
         int own = Math.min(ownCatches.size(), nearbyMobs);
         Config c = config();
         String timeColour = c != null && c.barnTimeAlert && age >= c.barnAlertSeconds * 1000L ? "§c" : "§a";
-        return List.of(SbcItems.parseLegacy(timeColour + dur(age) + " §8(" + (own >= 10 ? "§c" : "§a") + own + "§7/"
-            + (nearbyMobs >= 60 ? "§c" : "§a") + nearbyMobs + " §bsea creatures§8)"));
+        return List.of(SbcItems.parseLegacy(timeColour + dur(age) + " §8(" + (own >= PERSONAL_CAP ? "§c" : "§a") + own + "§7/"
+            + (nearbyMobs >= globalCap() ? "§c" : "§a") + nearbyMobs + " §bsea creatures§8)"));
+    }
+
+    /** The lobby's sea creature cap: 30 on Galatea, 60 everywhere else. */
+    public static int globalCap() {
+        return Sky2MLocation.areaIs("Galatea") ? 30 : 60;
     }
 
     // ------------------------------------------------------------------------------------------------ sharks
