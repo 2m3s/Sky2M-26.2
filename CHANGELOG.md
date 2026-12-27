@@ -5,6 +5,7 @@ All notable changes to Sky2M are listed here, newest first.
 ## Unreleased
 
 ### Added
+- Add Year of the Seal Beach Ball helpers (Events > Year of the Seal, on by default), after SkyHanni's: in the Hub, a line along your thrown Bouncy Beach Ball's path and where it's heading, a box at head height under it (green when you're under it) with the bounce count and its rating, and a Beach Ball Tracker HUD with the balls used, Fishy Treats earned, treats per ball and per hour (`/s2 resetbeachballtracker`, also in `/s2 trackers`).
 - Add Swap Use Key (Misc > Swap Use Key): press its Toggle Key to move Use Item/Place Block onto another key (Left Click by default, which swaps it with Attack) and press it again to move it back, for trophy fishing. Minecraft's own key settings stay as they are.
 - Add live updates: when a new Sky2M build is out, leave the server and click Update Sky2M in the main menu's bottom-left corner (green when a build is waiting, red when there's none: click it to check again), and it installs while the game stays open (a short resource reload, no restart). Sky2M screens still open (like its settings) are closed and saved first. Updates are only installed when signed with Sky2M's release key. A build that changes Sky2M's core downloads by itself and installs the next time you start the game. `/s2core` shows the running build.
 - Add test builds: every push to the testing branch is released on GitHub as a pre-release for testers. Clicking Update Sky2M on the main menu lets you pick Main or Testing: the newer build is green, the other red.

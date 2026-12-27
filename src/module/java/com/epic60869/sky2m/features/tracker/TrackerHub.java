@@ -83,6 +83,7 @@ public final class TrackerHub {
         command("gifts", "Gift Profit Tracker", "Events", "s2 resetgifttracker");
         command("frozen_treasure", "Frozen Treasure Tracker", "Events", "s2 resetfrozentreasure");
         command("hoppity_eggs", "Hoppity Eggs Found", "Events", "s2 resethoppityeggs");
+        command("beach_balls", "Beach Ball Tracker", "Events", "s2 resetbeachballtracker");
     }
 
     private TrackerHub() {}

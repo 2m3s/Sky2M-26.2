@@ -4,11 +4,13 @@ import com.google.gson.annotations.Expose;
 import io.github.notenoughupdates.moulconfig.annotations.Accordion;
 import io.github.notenoughupdates.moulconfig.annotations.Category;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean;
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorColour;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider;
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 
 /**
- * The Events category: Diana and the mayor (see FeatureConfigs), Hoppity's Hunt, the Chocolate Factory, the Carnival, the Great Spook and the winter events.
+ * The Events category: Diana and the mayor (see FeatureConfigs), Hoppity's Hunt, the Chocolate Factory, the Carnival, the Great Spook, the winter events,
+ * the Harvest Feast and the Year of the Seal.
  * Ported from SkyHanni's event features (https://github.com/hannibal002/SkyHanni, features/event/ and
  * features/inventory/chocolatefactory/, LGPL-2.1). HUD positions and scales are set in /s2 gui.
  */
@@ -44,6 +46,37 @@ public final class EventsConfig {
     @Expose
     @Category(name = "Harvest Feast", desc = "In-season crops and the crop rotation.")
     public HarvestFeast harvestFeast = new HarvestFeast();
+
+    @Expose
+    @Category(name = "Year of the Seal", desc = "Beach Ball line, landing spot and tracker.")
+    public YearOfTheSeal yearOfTheSeal = new YearOfTheSeal();
+
+    public static final class YearOfTheSeal {
+        @Expose
+        @ConfigOption(name = "Beach Ball Line", desc = "In the Hub, draws the path of your thrown Bouncy Beach Ball since it last bounced off your head, and where it is heading. Not for the Giant Beach Ball.")
+        @ConfigEditorBoolean
+        public boolean beachBallLine = true;
+
+        @Expose
+        @ConfigOption(name = "Beach Ball Line Color", desc = "The colour of the Beach Ball Line. The path it already took is drawn a little darker.")
+        @ConfigEditorColour
+        public String lineColour = "0:245:255:0:196";
+
+        @Expose
+        @ConfigOption(name = "Beach Ball Landing Spot", desc = "Shows a box under the Beach Ball at head height (green when you are under it, orange when close, red when not) with the bounce count and its rating.")
+        @ConfigEditorBoolean
+        public boolean landingSpot = true;
+
+        @Expose
+        @ConfigOption(name = "Beach Ball Tracker", desc = "Counts the Beach Balls and Giant Beach Balls you use and the Fishy Treats they earn, with treats per ball and per hour. Shows in the Hub while you hold a ball or just after one. Move it in /s2 gui. Reset it with /s2 resetbeachballtracker.")
+        @ConfigEditorBoolean
+        public boolean tracker = true;
+
+        @Expose
+        @ConfigOption(name = "Hide After Inactivity", desc = "Hide the Beach Ball Tracker this many minutes after your last ball, unless you are holding one.")
+        @ConfigEditorSlider(minValue = 1, maxValue = 30, minStep = 1)
+        public int hideAfterInactivity = 5;
+    }
 
     public static final class HarvestFeast {
         @Expose

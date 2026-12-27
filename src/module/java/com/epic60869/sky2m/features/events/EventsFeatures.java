@@ -62,9 +62,14 @@ public final class EventsFeatures {
         JerryFeatures.init();
         WinterGifting.init();
         HarvestFeast.init();
+        BeachBalls.init();
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
             for (String root : Compat.COMMAND_ROOTS) {
                 dispatcher.register(ClientCommands.literal(root)
+                    .then(ClientCommands.literal("resetbeachballtracker").executes(c -> {
+                        BeachBalls.resetTracker();
+                        return 1;
+                    }))
                     .then(ClientCommands.literal("resetgifttracker").executes(c -> {
                         WinterGifting.resetTracker();
                         return 1;

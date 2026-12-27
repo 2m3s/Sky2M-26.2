@@ -112,7 +112,7 @@ public final class CombatExtras {
     }
 
     /** The texture hash of a base64 skull property (the part of the texture URL after "texture/"), or "". */
-    static String textureHash(String base64) {
+    public static String textureHash(String base64) {
         if (base64 == null || base64.isEmpty()) return "";
         try {
             Matcher m = TEXTURE_HASH.matcher(new String(Base64.getDecoder().decode(base64), StandardCharsets.UTF_8));
@@ -123,7 +123,7 @@ public final class CombatExtras {
     }
 
     /** The texture hash of the skull on an armor stand's head, or "". */
-    static String headHash(ArmorStand stand) {
+    public static String headHash(ArmorStand stand) {
         return textureHash(Compat.getHeadTexture(stand.getItemBySlot(EquipmentSlot.HEAD)));
     }
 
